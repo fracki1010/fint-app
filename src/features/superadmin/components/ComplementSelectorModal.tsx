@@ -1,11 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import {
-  Loader2,
-  Check,
-  X,
-  ShoppingBag,
-  Zap,
-} from "lucide-react";
+import { Loader2, Check, X, ShoppingBag, Zap } from "lucide-react";
 import { useComplementCatalog } from "@features/complements/hooks/useComplementCatalog";
 import { useSuperAdminPricing } from "@features/superadmin/hooks/useSuperAdmin";
 
@@ -57,8 +51,10 @@ export default function ComplementSelectorModal({
     const appBase = pricing?.appBasePrice || 8000;
     const complementsTotal = localSelected.reduce((sum, id) => {
       const item = catalog?.complements.find((c) => c.id === id);
+
       return sum + (item?.price || 0);
     }, 0);
+
     return appBase + complementsTotal;
   }, [localSelected, catalog, pricing]);
 
@@ -67,24 +63,29 @@ export default function ComplementSelectorModal({
   return (
     <>
       {/* Backdrop */}
-      <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+      <div
+        className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
+        onClick={onClose}
+      />
 
       {/* Modal */}
       <div className="fixed inset-4 z-50 m-auto flex max-h-[90vh] max-w-2xl flex-col overflow-hidden rounded-3xl border border-divider bg-content1 shadow-2xl lg:inset-x-auto lg:inset-y-8">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-divider px-6 py-4">
           <div className="flex items-center gap-3">
-            <ShoppingBag size={20} className="text-primary" />
+            <ShoppingBag className="text-primary" size={20} />
             <div>
-              <h2 className="text-base font-bold text-foreground">Complementos</h2>
+              <h2 className="text-base font-bold text-foreground">
+                Complementos
+              </h2>
               <p className="text-xs text-default-500">
                 Activá los complementos que este cliente necesita
               </p>
             </div>
           </div>
           <button
-            onClick={onClose}
             className="flex h-8 w-8 items-center justify-center rounded-xl text-default-400 hover:bg-content2 hover:text-foreground transition"
+            onClick={onClose}
           >
             <X size={18} />
           </button>
@@ -94,7 +95,7 @@ export default function ComplementSelectorModal({
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {loading || pricingLoading ? (
             <div className="flex h-40 items-center justify-center">
-              <Loader2 size={24} className="animate-spin text-primary" />
+              <Loader2 className="animate-spin text-primary" size={24} />
             </div>
           ) : catalog?.complements.length === 0 ? (
             <p className="text-center text-sm text-default-500 py-8">
@@ -103,16 +104,17 @@ export default function ComplementSelectorModal({
           ) : (
             catalog?.complements.map((item) => {
               const isActive = localSelected.includes(item.id);
+
               return (
                 <button
                   key={item.id}
-                  type="button"
-                  onClick={() => toggle(item.id)}
                   className={`group relative flex w-full items-start gap-4 rounded-2xl border-2 p-5 text-left transition-all ${
                     isActive
                       ? "border-primary bg-primary/5"
                       : "border-divider hover:border-primary/30 hover:bg-content2/50"
                   }`}
+                  type="button"
+                  onClick={() => toggle(item.id)}
                 >
                   {/* Check icon */}
                   <div
@@ -179,9 +181,11 @@ export default function ComplementSelectorModal({
         <div className="border-t border-divider px-6 py-4 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Zap size={16} className="text-primary" />
+              <Zap className="text-primary" size={16} />
               <span className="text-xs text-default-500">
-                {localSelected.length} complemento{localSelected.length !== 1 ? "s" : ""} activo{localSelected.length !== 1 ? "s" : ""}
+                {localSelected.length} complemento
+                {localSelected.length !== 1 ? "s" : ""} activo
+                {localSelected.length !== 1 ? "s" : ""}
               </span>
             </div>
             <p className="text-lg font-bold text-foreground">
@@ -191,17 +195,17 @@ export default function ComplementSelectorModal({
           </div>
           <div className="flex gap-3">
             <button
-              onClick={onClose}
               className="flex-1 rounded-xl border border-divider bg-content2 px-4 py-2.5 text-sm font-semibold text-foreground transition hover:bg-content3"
+              onClick={onClose}
             >
               Cancelar
             </button>
             <button
+              className="flex-1 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
               onClick={() => {
                 onSave(localSelected);
                 onClose();
               }}
-              className="flex-1 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
             >
               Guardar complementos
             </button>

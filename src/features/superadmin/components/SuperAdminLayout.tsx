@@ -40,6 +40,7 @@ export default function SuperAdminLayout({ children }: SuperAdminLayoutProps) {
     if (path === "/superadmin") {
       return location.pathname === "/superadmin";
     }
+
     return location.pathname.startsWith(path);
   };
 
@@ -83,15 +84,16 @@ export default function SuperAdminLayout({ children }: SuperAdminLayoutProps) {
           {navItems.map((item) => {
             const active = isActive(item.path);
             const Icon = item.icon;
+
             return (
               <Link
                 key={item.path}
-                to={item.path}
                 className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-[color,background-color,border-color,box-shadow,opacity,transform] ${
                   active
                     ? "bg-primary/15 text-primary border border-primary/20"
                     : "text-default-400 hover:bg-content2 hover:text-foreground"
                 }`}
+                to={item.path}
               >
                 <Icon size={18} />
                 {item.label}
@@ -103,15 +105,15 @@ export default function SuperAdminLayout({ children }: SuperAdminLayoutProps) {
         {/* Footer */}
         <div className="border-t border-divider px-3 py-4 space-y-1">
           <button
-            onClick={() => toggleTheme()}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-default-400 transition-[color,background-color,border-color,box-shadow,opacity,transform] hover:bg-content2 hover:text-foreground"
+            onClick={() => toggleTheme()}
           >
             {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
             {theme === "dark" ? "Modo claro" : "Modo oscuro"}
           </button>
           <button
-            onClick={() => logout()}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-default-400 transition-[color,background-color,border-color,box-shadow,opacity,transform] hover:bg-danger/10 hover:text-danger"
+            onClick={() => logout()}
           >
             <LogOut size={18} />
             Cerrar sesión
@@ -137,20 +139,25 @@ export default function SuperAdminLayout({ children }: SuperAdminLayoutProps) {
             </div>
             <div className="flex items-center gap-3">
               <div className="hidden text-right sm:block">
-                <p className="text-sm font-semibold text-foreground">{user?.fullName || "Admin"}</p>
+                <p className="text-sm font-semibold text-foreground">
+                  {user?.fullName || "Admin"}
+                </p>
                 <p className="text-[11px] text-default-400">{user?.email}</p>
               </div>
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">
-                {user?.fullName?.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2) || "SA"}
+                {user?.fullName
+                  ?.split(" ")
+                  .map((n) => n[0])
+                  .join("")
+                  .toUpperCase()
+                  .slice(0, 2) || "SA"}
               </div>
             </div>
           </div>
         </div>
 
         {/* Page Content */}
-        <div className="p-4 lg:p-6">
-          {children}
-        </div>
+        <div className="p-4 lg:p-6">{children}</div>
       </main>
     </div>
   );

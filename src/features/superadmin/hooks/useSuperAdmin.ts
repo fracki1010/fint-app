@@ -55,7 +55,10 @@ export function useTenants(filters?: {
   const { data, isLoading, error } = useQuery({
     queryKey: ["superadmin", "tenants", filters],
     queryFn: async () => {
-      const response = await api.get("/superadmin/tenants", { params: filters });
+      const response = await api.get("/superadmin/tenants", {
+        params: filters,
+      });
+
       return response.data;
     },
   });
@@ -74,6 +77,7 @@ export function useTenant(id?: string) {
     enabled: !!id,
     queryFn: async () => {
       const response = await api.get(`/superadmin/tenants/${id}`);
+
       return response.data;
     },
   });
@@ -82,8 +86,15 @@ export function useTenant(id?: string) {
     tenant: data?.tenant as Tenant | undefined,
     adminUser: data?.adminUser,
     settings: data?.settings as { supportEmail?: string } | undefined,
-    stats: (data?.stats as TenantStats) || { totalUsers: 0, totalProducts: 0, totalOrders: 0 },
-    usagePercentages: (data?.usagePercentages as UsagePercentages) || { users: 0, products: 0 },
+    stats: (data?.stats as TenantStats) || {
+      totalUsers: 0,
+      totalProducts: 0,
+      totalOrders: 0,
+    },
+    usagePercentages: (data?.usagePercentages as UsagePercentages) || {
+      users: 0,
+      products: 0,
+    },
     loading: isLoading,
     error: error?.message || null,
   };
@@ -109,6 +120,7 @@ export function useSuperAdminAnalytics() {
     queryKey: ["superadmin", "analytics"],
     queryFn: async () => {
       const response = await api.get("/superadmin/analytics");
+
       return response.data;
     },
   });
@@ -159,6 +171,7 @@ export function useSuperAdminPricing() {
     queryKey: ["superadmin", "pricing"],
     queryFn: async () => {
       const response = await api.get("/superadmin/pricing");
+
       return response.data;
     },
   });
@@ -182,6 +195,7 @@ export function useAuditLogs(filters?: {
     queryKey: ["superadmin", "audit", filters],
     queryFn: async () => {
       const response = await api.get("/superadmin/audit", { params: filters });
+
       return response.data;
     },
   });
