@@ -50,6 +50,7 @@ export default function MobileLayout() {
   const { can, roleLabel } = usePermissions();
   const { hasFeature } = usePlanFeatures();
   const isSucursal = user?.role === "sucursal";
+  const sucursalPlacePath = user?.location ? `/locations/${user.location}` : "/locations";
   const { theme, toggleTheme } = useThemeStore();
   const { state: drawer, handlers: drawerHandlers, open: openDrawer, close: closeDrawer } = useDrawerGesture();
   const handleDrawerNav = (path: string) => {
@@ -59,7 +60,7 @@ export default function MobileLayout() {
 
   const operationNav = isSucursal ? [
     { path: "/sales", label: "Ventas", icon: ReceiptText },
-    { path: "/locations", label: "Stock de mi lugar", icon: MapPin },
+    { path: sucursalPlacePath, label: "Stock de mi lugar", icon: MapPin },
   ] : [
     { path: "/", label: "Inicio", icon: LayoutGrid },
   ];
@@ -307,7 +308,7 @@ export default function MobileLayout() {
           {(isSucursal
             ? [
                 { key: "sales", label: "Ventas", icon: ReceiptText, path: "/sales" },
-                { key: "stock", label: "Stock", icon: Package, path: "/locations" },
+                { key: "stock", label: "Stock", icon: Package, path: sucursalPlacePath },
               ]
             : [
                 { key: "home", label: "Inicio", icon: LayoutGrid, path: "/" },
