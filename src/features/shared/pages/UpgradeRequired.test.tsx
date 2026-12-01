@@ -13,19 +13,28 @@ vi.mock("@shared/hooks/usePlanFeatures", () => ({
 }));
 
 import { usePlanFeatures } from "@shared/hooks/usePlanFeatures";
+
 import UpgradeRequired from "./UpgradeRequired";
 
 describe("UpgradeRequired", () => {
   it("shows complement CTA for feature that needs a complement", () => {
     (usePlanFeatures as any).mockReturnValue({
       plan: "app_base",
-      features: ["client_account", "supplier_account", "quotes", "banking", "financial_center"],
+      features: [
+        "client_account",
+        "supplier_account",
+        "quotes",
+        "banking",
+        "financial_center",
+      ],
     });
 
     render(<UpgradeRequired feature="team_management" />);
 
     expect(screen.getByText("Función no disponible")).toBeTruthy();
-    expect(screen.getByText("Gestión de Equipo no está incluida en tu plan actual.")).toBeTruthy();
+    expect(
+      screen.getByText("Gestión de Equipo no está incluida en tu plan actual."),
+    ).toBeTruthy();
     expect(screen.getByText("Team 10")).toBeTruthy();
     expect(screen.getByText(/Activar Team 10/)).toBeTruthy();
   });
@@ -33,7 +42,13 @@ describe("UpgradeRequired", () => {
   it("shows Edición estándar CTA for feature included in Edición estándar", () => {
     (usePlanFeatures as any).mockReturnValue({
       plan: "app_base",
-      features: ["client_account", "supplier_account", "quotes", "banking", "financial_center"],
+      features: [
+        "client_account",
+        "supplier_account",
+        "quotes",
+        "banking",
+        "financial_center",
+      ],
     });
 
     render(<UpgradeRequired feature="quotes" />);
@@ -67,6 +82,7 @@ describe("UpgradeRequired", () => {
     render(<UpgradeRequired feature="recipes" />);
 
     const ctaButton = screen.getByText(/Activar Módulo de Producción/);
+
     fireEvent.click(ctaButton);
 
     expect(mockNavigate).toHaveBeenCalledWith("/admin/company");
