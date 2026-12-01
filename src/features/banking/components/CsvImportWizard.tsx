@@ -1,4 +1,6 @@
-import { useState, useRef } from 'react';
+import type { CsvPreviewData, CsvImportData } from "../types/banking";
+
+import { useState, useRef } from "react";
 import {
   Upload,
   FileText,
@@ -10,20 +12,15 @@ import {
   Loader2,
   Table,
   Ban,
-} from 'lucide-react';
-import { Button } from '@heroui/button';
-import { Chip } from '@heroui/chip';
-import {
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-} from '@heroui/modal';
-import { usePreviewCsv, useImportCsv } from '../hooks/useBanking';
-import { formatCurrency } from '@shared/utils/currency';
-import type { CsvPreviewData, CsvImportData } from '../types/banking';
+} from "lucide-react";
+import { Button } from "@heroui/button";
+import { Chip } from "@heroui/chip";
+import { Modal, ModalContent, ModalHeader, ModalBody } from "@heroui/modal";
+import { formatCurrency } from "@shared/utils/currency";
 
-type WizardStep = 'upload' | 'preview' | 'confirm' | 'result';
+import { usePreviewCsv, useImportCsv } from "../hooks/useBanking";
+
+type WizardStep = "upload" | "preview" | "confirm" | "result";
 
 interface CsvImportWizardProps {
   accountId: string;
@@ -31,8 +28,12 @@ interface CsvImportWizardProps {
   onClose: () => void;
 }
 
-export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardProps) {
-  const [step, setStep] = useState<WizardStep>('upload');
+export function CsvImportWizard({
+  accountId,
+  isOpen,
+  onClose,
+}: CsvImportWizardProps) {
+  const [step, setStep] = useState<WizardStep>("upload");
   const [file, setFile] = useState<File | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [previewData, setPreviewData] = useState<CsvPreviewData | null>(null);
@@ -48,18 +49,20 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
 
     // Validate file type
     const isValid =
-      selectedFile.type === 'text/csv' ||
-      selectedFile.type === 'application/vnd.ms-excel' ||
-      selectedFile.name.toLowerCase().endsWith('.csv');
+      selectedFile.type === "text/csv" ||
+      selectedFile.type === "application/vnd.ms-excel" ||
+      selectedFile.name.toLowerCase().endsWith(".csv");
 
     if (!isValid) {
-      alert('Por favor seleccioná un archivo CSV válido');
+      alert("Por favor seleccioná un archivo CSV válido");
+
       return;
     }
 
     // Validate size (10MB max)
     if (selectedFile.size > 10 * 1024 * 1024) {
-      alert('El archivo es demasiado grande. Tamaño máximo: 10MB');
+      alert("El archivo es demasiado grande. Tamaño máximo: 10MB");
+
       return;
     }
 
@@ -70,6 +73,7 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
     e.preventDefault();
     setDragOver(false);
     const droppedFile = e.dataTransfer.files[0];
+
     handleFileSelect(droppedFile);
   };
 
@@ -87,8 +91,9 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
 
     try {
       const result = await previewMutation.mutateAsync(file);
+
       setPreviewData(result);
-      setStep('preview');
+      setStep("preview");
     } catch {
       // Error is handled by the mutation
     }
@@ -99,8 +104,9 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
 
     try {
       const result = await importMutation.mutateAsync(file);
+
       setImportResult(result);
-      setStep('result');
+      setStep("result");
     } catch {
       // Error is handled by the mutation
     }
@@ -108,7 +114,7 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
 
   const handleClose = () => {
     // Reset state
-    setStep('upload');
+    setStep("upload");
     setFile(null);
     setPreviewData(null);
     setImportResult(null);
@@ -116,10 +122,10 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
   };
 
   const handleBack = () => {
-    if (step === 'preview') {
-      setStep('upload');
-    } else if (step === 'confirm') {
-      setStep('preview');
+    if (step === "preview") {
+      setStep("upload");
+    } else if (step === "confirm") {
+      setStep("preview");
     }
   };
 
@@ -128,7 +134,12 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
   const isImporting = importMutation.isPending;
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} size="2xl" scrollBehavior="inside">
+    <Modal
+      isOpen={isOpen}
+      scrollBehavior="inside"
+      size="2xl"
+      onClose={handleClose}
+    >
       <ModalContent>
         <ModalHeader className="flex items-center gap-2">
           <Upload className="w-5 h-5 text-primary" />
@@ -137,19 +148,19 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
         <ModalBody className="pb-6">
           {/* Step indicator */}
           <div className="flex items-center justify-center gap-2 mb-6">
-            {(['upload', 'preview', 'confirm', 'result'] as WizardStep[]).map(
+            {(["upload", "preview", "confirm", "result"] as WizardStep[]).map(
               (s, idx) => (
                 <div key={s} className="flex items-center gap-2">
                   <div
                     className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
                       step === s
-                        ? 'bg-primary text-white'
-                        : ['preview', 'confirm', 'result'].indexOf(step) >= idx
-                          ? 'bg-success/20 text-success'
-                          : 'bg-default-100 text-default-400'
+                        ? "bg-primary text-white"
+                        : ["preview", "confirm", "result"].indexOf(step) >= idx
+                          ? "bg-success/20 text-success"
+                          : "bg-default-100 text-default-400"
                     }`}
                   >
-                    {['preview', 'confirm', 'result'].indexOf(step) >= idx &&
+                    {["preview", "confirm", "result"].indexOf(step) >= idx &&
                     step !== s ? (
                       <CheckCircle2 className="w-4 h-4" />
                     ) : (
@@ -159,9 +170,9 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
                   {idx < 3 && (
                     <div
                       className={`w-8 h-0.5 ${
-                        ['preview', 'confirm', 'result'].indexOf(step) > idx
-                          ? 'bg-success'
-                          : 'bg-default-200'
+                        ["preview", "confirm", "result"].indexOf(step) > idx
+                          ? "bg-success"
+                          : "bg-default-200"
                       }`}
                     />
                   )}
@@ -171,20 +182,20 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
           </div>
 
           {/* Step 1: Upload */}
-          {step === 'upload' && (
+          {step === "upload" && (
             <div className="space-y-4">
               <div
-                onDrop={handleDrop}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onClick={() => fileInputRef.current?.click()}
                 className={`border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-colors ${
                   dragOver
-                    ? 'border-primary bg-primary/5'
+                    ? "border-primary bg-primary/5"
                     : file
-                      ? 'border-success bg-success/5'
-                      : 'border-default-300 hover:border-primary hover:bg-default-50'
+                      ? "border-success bg-success/5"
+                      : "border-default-300 hover:border-primary hover:bg-default-50"
                 }`}
+                onClick={() => fileInputRef.current?.click()}
+                onDragLeave={handleDragLeave}
+                onDragOver={handleDragOver}
+                onDrop={handleDrop}
               >
                 {file ? (
                   <div className="flex flex-col items-center gap-2">
@@ -194,8 +205,8 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
                       {(file.size / 1024).toFixed(1)} KB
                     </p>
                     <Button
-                      variant="light"
                       size="sm"
+                      variant="light"
                       onPress={() => {
                         setFile(null);
                         // Open file picker after clearing selection
@@ -218,10 +229,12 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
                 )}
                 <input
                   ref={fileInputRef}
-                  type="file"
                   accept=".csv"
                   className="hidden"
-                  onChange={(e) => handleFileSelect(e.target.files?.[0] || null)}
+                  type="file"
+                  onChange={(e) =>
+                    handleFileSelect(e.target.files?.[0] || null)
+                  }
                 />
               </div>
 
@@ -231,8 +244,8 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
                 </Button>
                 <Button
                   color="primary"
-                  onPress={handleNextToPreview}
                   isDisabled={!isUploadComplete || previewMutation.isPending}
+                  onPress={handleNextToPreview}
                 >
                   {previewMutation.isPending ? (
                     <>
@@ -252,8 +265,9 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
                 <div className="flex items-center gap-2 p-3 bg-danger/10 text-danger rounded-lg text-sm">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>
-                    {(previewMutation.error as any)?.response?.data?.error?.message ||
-                      'Error al procesar el archivo. Verificá que sea un CSV válido.'}
+                    {(previewMutation.error as any)?.response?.data?.error
+                      ?.message ||
+                      "Error al procesar el archivo. Verificá que sea un CSV válido."}
                   </span>
                 </div>
               )}
@@ -261,16 +275,15 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
           )}
 
           {/* Step 2: Preview */}
-          {step === 'preview' && previewData && (
+          {step === "preview" && previewData && (
             <div className="space-y-4">
               {/* Bank detection */}
               <div className="flex items-center gap-2 p-3 bg-primary/5 rounded-lg">
                 <Table className="w-5 h-5 text-primary" />
                 <span className="text-sm">
-                  Banco detectado:{' '}
-                  <strong>{previewData.detectedBank}</strong>
+                  Banco detectado: <strong>{previewData.detectedBank}</strong>
                 </span>
-                <Chip size="sm" variant="flat" className="ml-auto">
+                <Chip className="ml-auto" size="sm" variant="flat">
                   {previewData.totalRows} filas totales
                 </Chip>
               </div>
@@ -295,7 +308,7 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
               {previewData.validRows.length > 0 && (
                 <div>
                   <p className="text-sm font-medium text-foreground mb-2">
-                    Vista previa de las primeras{' '}
+                    Vista previa de las primeras{" "}
                     {Math.min(20, previewData.validRows.length)} filas válidas
                   </p>
                   <div className="overflow-x-auto border rounded-lg">
@@ -330,12 +343,12 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
                             </td>
                             <td
                               className={`py-2 px-3 text-right font-medium whitespace-nowrap ${
-                                row.type === 'debit'
-                                  ? 'text-danger'
-                                  : 'text-success'
+                                row.type === "debit"
+                                  ? "text-danger"
+                                  : "text-success"
                               }`}
                             >
-                              {row.type === 'debit' ? '-' : '+'}
+                              {row.type === "debit" ? "-" : "+"}
                               {formatCurrency(row.amount)}
                             </td>
                           </tr>
@@ -350,7 +363,8 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
               {previewData.errorRows.length > 0 && (
                 <div>
                   <p className="text-sm font-medium text-danger mb-2">
-                    {previewData.errorRows.length} filas con errores (serán omitidas)
+                    {previewData.errorRows.length} filas con errores (serán
+                    omitidas)
                   </p>
                   <div className="space-y-1">
                     {previewData.errorRows.slice(0, 5).map((errRow, idx) => (
@@ -361,17 +375,18 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
                         <XCircle className="w-4 h-4 text-danger shrink-0 mt-0.5" />
                         <div>
                           <span className="text-default-500">
-                            Fila {errRow.rowNumber}:{' '}
+                            Fila {errRow.rowNumber}:{" "}
                           </span>
                           <span className="text-danger">
-                            {errRow.errors.join(', ')}
+                            {errRow.errors.join(", ")}
                           </span>
                         </div>
                       </div>
                     ))}
                     {previewData.errorRows.length > 5 && (
                       <p className="text-xs text-default-400 pl-6">
-                        ...y {previewData.errorRows.length - 5} filas más con errores
+                        ...y {previewData.errorRows.length - 5} filas más con
+                        errores
                       </p>
                     )}
                   </div>
@@ -385,8 +400,8 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
                 </Button>
                 <Button
                   color="primary"
-                  onPress={() => setStep('confirm')}
                   isDisabled={previewData.validRows.length === 0}
+                  onPress={() => setStep("confirm")}
                 >
                   Continuar
                   <ChevronRight className="w-4 h-4 ml-1" />
@@ -396,14 +411,17 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
           )}
 
           {/* Step 3: Confirm */}
-          {step === 'confirm' && previewData && (
+          {step === "confirm" && previewData && (
             <div className="space-y-4">
               <div className="flex items-center gap-2 p-4 bg-primary/5 rounded-lg">
                 <AlertCircle className="w-5 h-5 text-primary" />
                 <div>
-                  <p className="font-medium text-foreground">¿Confirmar importación?</p>
+                  <p className="font-medium text-foreground">
+                    ¿Confirmar importación?
+                  </p>
                   <p className="text-sm text-default-500">
-                    Se van a importar los datos del archivo CSV a tu cuenta bancaria
+                    Se van a importar los datos del archivo CSV a tu cuenta
+                    bancaria
                   </p>
                 </div>
               </div>
@@ -411,7 +429,9 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
               <div className="space-y-2">
                 <div className="flex justify-between py-2 border-b">
                   <span className="text-default-500">Banco detectado</span>
-                  <span className="font-medium">{previewData.detectedBank}</span>
+                  <span className="font-medium">
+                    {previewData.detectedBank}
+                  </span>
                 </div>
                 <div className="flex justify-between py-2 border-b">
                   <span className="text-default-500">Total de filas</span>
@@ -431,25 +451,35 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
                 </div>
                 {previewData.errorRows.length > 0 && (
                   <p className="text-xs text-default-400">
-                    Las filas con errores serán omitidas. Solo se importarán las filas
-                    válidas.
+                    Las filas con errores serán omitidas. Solo se importarán las
+                    filas válidas.
                   </p>
                 )}
               </div>
 
               <div className="flex justify-between pt-2">
-                <Button variant="flat" onPress={handleBack} isDisabled={isImporting}>
+                <Button
+                  isDisabled={isImporting}
+                  variant="flat"
+                  onPress={handleBack}
+                >
                   <ChevronLeft className="w-4 h-4 mr-1" />
                   Volver
                 </Button>
                 <div className="flex gap-2">
-                  <Button variant="flat" onPress={handleClose} isDisabled={isImporting}>
+                  <Button
+                    isDisabled={isImporting}
+                    variant="flat"
+                    onPress={handleClose}
+                  >
                     Cancelar
                   </Button>
                   <Button
                     color="primary"
+                    isDisabled={
+                      previewData.validRows.length === 0 || isImporting
+                    }
                     onPress={handleConfirmImport}
-                    isDisabled={previewData.validRows.length === 0 || isImporting}
                   >
                     {isImporting ? (
                       <>
@@ -457,7 +487,7 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
                         Importando...
                       </>
                     ) : (
-                      'Confirmar Importación'
+                      "Confirmar Importación"
                     )}
                   </Button>
                 </div>
@@ -466,7 +496,7 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
           )}
 
           {/* Step 4: Result */}
-          {step === 'result' && importResult && (
+          {step === "result" && importResult && (
             <div className="space-y-4">
               {/* Success banner */}
               <div className="flex items-center gap-3 p-4 bg-success/10 rounded-lg">
@@ -475,7 +505,9 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
                   <p className="font-medium text-foreground">
                     Importación completada
                   </p>
-                  <p className="text-sm text-default-500">{importResult.message}</p>
+                  <p className="text-sm text-default-500">
+                    {importResult.message}
+                  </p>
                 </div>
               </div>
 
@@ -485,7 +517,9 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
                   <p className="text-2xl font-bold text-success">
                     {importResult.created}
                   </p>
-                  <p className="text-xs text-default-500">Transacciones importadas</p>
+                  <p className="text-xs text-default-500">
+                    Transacciones importadas
+                  </p>
                 </div>
                 <div className="flex-1 p-3 bg-default-50 rounded-lg text-center">
                   <p className="text-2xl font-bold text-default-600">
@@ -493,10 +527,17 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
                   </p>
                   <p className="text-xs text-default-500">Filas totales</p>
                 </div>
-                <div className="flex-1 p-3 rounded-lg text-center"
-                  style={importResult.errors.length > 0 ? { backgroundColor: 'rgba(220, 38, 38, 0.05)' } : undefined}
+                <div
+                  className="flex-1 p-3 rounded-lg text-center"
+                  style={
+                    importResult.errors.length > 0
+                      ? { backgroundColor: "rgba(220, 38, 38, 0.05)" }
+                      : undefined
+                  }
                 >
-                  <p className={`text-2xl font-bold ${importResult.errors.length > 0 ? 'text-danger' : 'text-default-400'}`}>
+                  <p
+                    className={`text-2xl font-bold ${importResult.errors.length > 0 ? "text-danger" : "text-default-400"}`}
+                  >
                     {importResult.errors.length}
                   </p>
                   <p className="text-xs text-default-500">Filas omitidas</p>
@@ -518,10 +559,10 @@ export function CsvImportWizard({ accountId, isOpen, onClose }: CsvImportWizardP
                         <Ban className="w-4 h-4 text-danger shrink-0 mt-0.5" />
                         <div>
                           <span className="text-default-500">
-                            Fila {errRow.rowNumber}:{' '}
+                            Fila {errRow.rowNumber}:{" "}
                           </span>
                           <span className="text-danger">
-                            {errRow.errors.join(', ')}
+                            {errRow.errors.join(", ")}
                           </span>
                         </div>
                       </div>

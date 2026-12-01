@@ -1,7 +1,7 @@
 // ── Bank Account Types ──
 
-export type BankAccountType = 'checking' | 'savings';
-export type BankCurrency = 'ARS' | 'USD' | 'EUR';
+export type BankAccountType = "checking" | "savings";
+export type BankCurrency = "ARS" | "USD" | "EUR";
 
 export interface BankAccount {
   _id: string;
@@ -41,14 +41,19 @@ export interface UpdateBankAccountRequest {
 
 // ── Bank Transaction Types ──
 
-export type TransactionType = 'debit' | 'credit';
-export type TransactionStatus = 'pending' | 'cleared' | 'reconciled';
-export type MatchedEntryType = 'ClientAccountEntry' | 'SupplierAccountEntry' | 'Order';
+export type TransactionType = "debit" | "credit";
+export type TransactionStatus = "pending" | "cleared" | "reconciled";
+export type MatchedEntryType =
+  | "ClientAccountEntry"
+  | "SupplierAccountEntry"
+  | "Order";
 
 export interface BankTransaction {
   _id: string;
   tenant: string;
-  bankAccount: string | { _id: string; name: string; bank: string; accountNumber: string };
+  bankAccount:
+    | string
+    | { _id: string; name: string; bank: string; accountNumber: string };
   date: string;
   description: string;
   amount: number;

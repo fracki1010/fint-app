@@ -1,4 +1,10 @@
-import { useState, useMemo } from 'react';
+import type {
+  MatchCandidate,
+  MatchedEntryType,
+  BankTransaction,
+} from "../types/banking";
+
+import { useState, useMemo } from "react";
 import {
   Loader2,
   Search,
@@ -7,20 +13,19 @@ import {
   UserCheck,
   Truck,
   ShoppingCart,
-} from 'lucide-react';
-import { Button } from '@heroui/button';
-import { Chip } from '@heroui/chip';
-import { Input } from '@heroui/input';
-import { Select, SelectItem } from '@heroui/select';
+} from "lucide-react";
+import { Button } from "@heroui/button";
+import { Chip } from "@heroui/chip";
+import { Input } from "@heroui/input";
+import { Select, SelectItem } from "@heroui/select";
 import {
   Modal,
   ModalContent,
   ModalHeader,
   ModalBody,
   ModalFooter,
-} from '@heroui/modal';
-import { formatCurrency } from '@shared/utils/currency';
-import type { MatchCandidate, MatchedEntryType, BankTransaction } from '../types/banking';
+} from "@heroui/modal";
+import { formatCurrency } from "@shared/utils/currency";
 
 interface CandidateSelectorProps {
   isOpen: boolean;
@@ -28,27 +33,35 @@ interface CandidateSelectorProps {
   transaction: BankTransaction | null;
   candidates: MatchCandidate[] | undefined;
   isLoading: boolean;
-  onConfirmMatch: (transactionId: string, matchedEntryType: MatchedEntryType, matchedEntryId: string) => void;
+  onConfirmMatch: (
+    transactionId: string,
+    matchedEntryType: MatchedEntryType,
+    matchedEntryId: string,
+  ) => void;
   isMatching: boolean;
 }
 
 const TYPE_CONFIG: Record<
   MatchedEntryType,
-  { label: string; color: 'primary' | 'warning' | 'secondary'; icon: React.ReactNode }
+  {
+    label: string;
+    color: "primary" | "warning" | "secondary";
+    icon: React.ReactNode;
+  }
 > = {
   ClientAccountEntry: {
-    label: 'Pago Cliente',
-    color: 'primary',
+    label: "Pago Cliente",
+    color: "primary",
     icon: <UserCheck className="w-3 h-3" />,
   },
   SupplierAccountEntry: {
-    label: 'Pago Proveedor',
-    color: 'warning',
+    label: "Pago Proveedor",
+    color: "warning",
     icon: <Truck className="w-3 h-3" />,
   },
   Order: {
-    label: 'Orden',
-    color: 'secondary',
+    label: "Orden",
+    color: "secondary",
     icon: <ShoppingCart className="w-3 h-3" />,
   },
 };
@@ -62,14 +75,16 @@ export default function CandidateSelector({
   onConfirmMatch,
   isMatching,
 }: CandidateSelectorProps) {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [typeFilter, setTypeFilter] = useState<string>('');
-  const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [typeFilter, setTypeFilter] = useState<string>("");
+  const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(
+    null,
+  );
 
   // Reset state when modal opens with a new transaction
   const handleClose = () => {
-    setSearchTerm('');
-    setTypeFilter('');
+    setSearchTerm("");
+    setTypeFilter("");
     setSelectedCandidateId(null);
     onClose();
   };
@@ -84,6 +99,7 @@ export default function CandidateSelector({
       // Exact matches first
       const aExact = a.amount === txAmount ? 0 : 1;
       const bExact = b.amount === txAmount ? 0 : 1;
+
       if (aExact !== bExact) return aExact - bExact;
 
       // Then by proximity (within ±10%)
@@ -91,6 +107,7 @@ export default function CandidateSelector({
       const bRatio = Math.abs(b.amount - txAmount) / txAmount;
       const aInRange = aRatio <= 0.1 ? 0 : 1;
       const bInRange = bRatio <= 0.1 ? 0 : 1;
+
       if (aInRange !== bInRange) return aInRange - bInRange;
 
       // Then by proximity ascending
@@ -108,6 +125,7 @@ export default function CandidateSelector({
 
     if (searchTerm.trim()) {
       const term = searchTerm.toLowerCase();
+
       result = result.filter(
         (c) =>
           c.description.toLowerCase().includes(term) ||
@@ -122,6 +140,7 @@ export default function CandidateSelector({
     if (!transaction || !selectedCandidateId) return;
 
     const candidate = candidates?.find((c) => c.id === selectedCandidateId);
+
     if (!candidate) return;
 
     onConfirmMatch(transaction._id, candidate.type, candidate.id);
@@ -129,7 +148,12 @@ export default function CandidateSelector({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} size="3xl" scrollBehavior="inside">
+    <Modal
+      isOpen={isOpen}
+      scrollBehavior="inside"
+      size="3xl"
+      onClose={handleClose}
+    >
       <ModalContent>
         <ModalHeader className="flex items-center gap-2 border-b">
           <Filter className="w-5 h-5 text-primary" />
@@ -137,10 +161,19 @@ export default function CandidateSelector({
             <p className="text-lg font-semibold">Seleccionar candidato</p>
             {transaction && (
               <p className="text-sm text-default-500 font-normal mt-0.5">
-                Buscando match para: <span className="font-medium text-foreground">{transaction.description}</span>
-                {' — '}
-                <span className={transaction.type === 'debit' ? 'text-danger' : 'text-success'}>
-                  {transaction.type === 'debit' ? '-' : '+'}
+                Buscando match para:{" "}
+                <span className="font-medium text-foreground">
+                  {transaction.description}
+                </span>
+                {" — "}
+                <span
+                  className={
+                    transaction.type === "debit"
+                      ? "text-danger"
+                      : "text-success"
+                  }
+                >
+                  {transaction.type === "debit" ? "-" : "+"}
                   {formatCurrency(transaction.amount)}
                 </span>
               </p>
@@ -152,22 +185,25 @@ export default function CandidateSelector({
           {/* Filters */}
           <div className="flex items-center gap-3 mb-4">
             <Input
-              placeholder="Buscar candidatos..."
-              value={searchTerm}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchTerm(e.target.value)}
-              startContent={<Search className="w-4 h-4 text-default-400" />}
-              size="sm"
               className="flex-1"
+              placeholder="Buscar candidatos..."
+              size="sm"
+              startContent={<Search className="w-4 h-4 text-default-400" />}
+              value={searchTerm}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setSearchTerm(e.target.value)
+              }
             />
             <Select
+              className="w-44"
               label="Tipo"
               selectedKeys={typeFilter ? [typeFilter] : []}
+              size="sm"
               onSelectionChange={(keys) => {
                 const val = Array.from(keys)[0] as string;
-                setTypeFilter(val || '');
+
+                setTypeFilter(val || "");
               }}
-              size="sm"
-              className="w-44"
             >
               <SelectItem key="">Todos</SelectItem>
               <SelectItem key="ClientAccountEntry">Pago Cliente</SelectItem>
@@ -184,11 +220,13 @@ export default function CandidateSelector({
           ) : filteredCandidates.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <Search className="w-12 h-12 text-default-300 mb-3" />
-              <p className="text-default-500 font-medium">No se encontraron candidatos</p>
+              <p className="text-default-500 font-medium">
+                No se encontraron candidatos
+              </p>
               <p className="text-sm text-default-400 mt-1">
                 {searchTerm || typeFilter
-                  ? 'Probá cambiando los filtros'
-                  : 'No hay registros internos en este período para conciliar'}
+                  ? "Probá cambiando los filtros"
+                  : "No hay registros internos en este período para conciliar"}
               </p>
             </div>
           ) : (
@@ -200,23 +238,27 @@ export default function CandidateSelector({
                 const amountDiff = transaction
                   ? Math.abs(candidate.amount - transaction.amount)
                   : 0;
-                const isExactMatch = transaction && candidate.amount === transaction.amount;
-                const isCloseMatch = transaction && amountDiff / transaction.amount <= 0.1;
+                const isExactMatch =
+                  transaction && candidate.amount === transaction.amount;
+                const isCloseMatch =
+                  transaction && amountDiff / transaction.amount <= 0.1;
 
                 return (
                   <div
                     key={candidate.id}
                     className={`flex items-center gap-4 p-3 rounded-lg border cursor-pointer transition-colors ${
                       isSelected
-                        ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
-                        : 'border-default-200 hover:border-default-300 hover:bg-default-50'
+                        ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                        : "border-default-200 hover:border-default-300 hover:bg-default-50"
                     }`}
                     onClick={() => setSelectedCandidateId(candidate.id)}
                   >
                     {/* Radio indicator */}
                     <div
                       className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
-                        isSelected ? 'border-primary bg-primary' : 'border-default-300'
+                        isSelected
+                          ? "border-primary bg-primary"
+                          : "border-default-300"
                       }`}
                     >
                       {isSelected && <Check className="w-3 h-3 text-white" />}
@@ -224,10 +266,10 @@ export default function CandidateSelector({
 
                     {/* Type badge */}
                     <Chip
-                      size="sm"
-                      variant="flat"
                       color={config.color}
+                      size="sm"
                       startContent={config.icon}
+                      variant="flat"
                     >
                       {config.label}
                     </Chip>
@@ -238,7 +280,8 @@ export default function CandidateSelector({
                         {candidate.description}
                       </p>
                       <p className="text-xs text-default-400">
-                        {candidate.date} {candidate.source ? `• ${candidate.source}` : ''}
+                        {candidate.date}{" "}
+                        {candidate.source ? `• ${candidate.source}` : ""}
                       </p>
                     </div>
 
@@ -248,12 +291,22 @@ export default function CandidateSelector({
                         {formatCurrency(candidate.amount)}
                       </p>
                       {isExactMatch && (
-                        <Chip size="sm" variant="flat" color="success" className="mt-0.5">
+                        <Chip
+                          className="mt-0.5"
+                          color="success"
+                          size="sm"
+                          variant="flat"
+                        >
                           Exacto
                         </Chip>
                       )}
                       {!isExactMatch && isCloseMatch && (
-                        <Chip size="sm" variant="flat" color="warning" className="mt-0.5">
+                        <Chip
+                          className="mt-0.5"
+                          color="warning"
+                          size="sm"
+                          variant="flat"
+                        >
                           Cercano
                         </Chip>
                       )}
@@ -278,8 +331,8 @@ export default function CandidateSelector({
           </Button>
           <Button
             color="primary"
-            onPress={handleConfirm}
             isDisabled={!selectedCandidateId || isMatching}
+            onPress={handleConfirm}
           >
             {isMatching ? (
               <>
@@ -287,7 +340,7 @@ export default function CandidateSelector({
                 Conciliando...
               </>
             ) : (
-              'Confirmar Match'
+              "Confirmar Match"
             )}
           </Button>
         </ModalFooter>
