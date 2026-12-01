@@ -1,5 +1,6 @@
-import { Input } from "@heroui/input";
 import type { Setting } from "@features/settings/hooks/useSettings";
+
+import { Input } from "@heroui/input";
 
 interface GeneralSectionProps {
   formData: Partial<Setting>;

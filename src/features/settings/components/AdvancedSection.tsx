@@ -1,4 +1,5 @@
 import type { NavigateFunction } from "react-router-dom";
+
 import { Button } from "@heroui/button";
 import { ArrowUpRight } from "lucide-react";
 

@@ -1,6 +1,7 @@
+import type { Setting } from "@features/settings/hooks/useSettings";
+
 import { Input } from "@heroui/input";
 import { Select, SelectItem } from "@heroui/select";
-import type { Setting } from "@features/settings/hooks/useSettings";
 
 interface InventorySectionProps {
   formData: Partial<Setting>;
@@ -33,10 +34,7 @@ export default function InventorySection({
         value={formData.lowStockThreshold?.toString() || "5"}
         variant="bordered"
         onChange={(e) =>
-          handleInputChange(
-            "lowStockThreshold",
-            parseInt(e.target.value) || 5,
-          )
+          handleInputChange("lowStockThreshold", parseInt(e.target.value) || 5)
         }
       />
 

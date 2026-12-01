@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Input } from "@heroui/input";
 import { Switch } from "@heroui/switch";
-import { PriceTier, PriceTierConfig, DEFAULT_TIER_PERCENTAGES } from "@shared/types";
+import { PriceTier, PriceTierConfig } from "@shared/types";
+import { DEFAULT_TIER_PERCENTAGES } from "@features/settings/types";
 import { Tags, Info, Percent } from "lucide-react";
 
 interface PriceTierConfigSectionProps {
@@ -17,14 +18,43 @@ const DEFAULT_CONFIG: PriceTierConfig = {
   especial: { name: "Especial", enabled: true, percentage: 90 },
 };
 
-const TIER_ORDER: PriceTier[] = ["retail", "wholesale", "distributor", "premium", "especial"];
+const TIER_ORDER: PriceTier[] = [
+  "retail",
+  "wholesale",
+  "distributor",
+  "premium",
+  "especial",
+];
 
-const TIER_LABELS: Record<PriceTier, { label: string; description: string; color: string }> = {
-  retail: { label: "Minorista (Retail)", description: "Precio estándar para ventas al público general", color: "primary" },
-  wholesale: { label: "Mayorista (Wholesale)", description: "Precio especial para compras al por mayor", color: "success" },
-  distributor: { label: "Distribuidor (Distributor)", description: "Precio preferencial para distribuidores", color: "warning" },
-  premium: { label: "Premium", description: "Precio para línea premium", color: "secondary" },
-  especial: { label: "Especial", description: "Precio especial/promocional", color: "danger" },
+const TIER_LABELS: Record<
+  PriceTier,
+  { label: string; description: string; color: string }
+> = {
+  retail: {
+    label: "Minorista (Retail)",
+    description: "Precio estándar para ventas al público general",
+    color: "primary",
+  },
+  wholesale: {
+    label: "Mayorista (Wholesale)",
+    description: "Precio especial para compras al por mayor",
+    color: "success",
+  },
+  distributor: {
+    label: "Distribuidor (Distributor)",
+    description: "Precio preferencial para distribuidores",
+    color: "warning",
+  },
+  premium: {
+    label: "Premium",
+    description: "Precio para línea premium",
+    color: "secondary",
+  },
+  especial: {
+    label: "Especial",
+    description: "Precio especial/promocional",
+    color: "danger",
+  },
 };
 
 export function PriceTierConfigSection({
@@ -41,6 +71,7 @@ export function PriceTierConfigSection({
       ...localConfig,
       [tier]: { ...localConfig[tier], name },
     };
+
     setLocalConfig(updated);
     onChange(updated);
   };
@@ -48,8 +79,12 @@ export function PriceTierConfigSection({
   const handlePercentageChange = (tier: PriceTier, percentage: number) => {
     const updated = {
       ...localConfig,
-      [tier]: { ...localConfig[tier], percentage: Math.max(1, Math.min(500, percentage || 100)) },
+      [tier]: {
+        ...localConfig[tier],
+        percentage: Math.max(1, Math.min(500, percentage || 100)),
+      },
     };
+
     setLocalConfig(updated);
     onChange(updated);
   };
@@ -62,6 +97,7 @@ export function PriceTierConfigSection({
       ...localConfig,
       [tier]: { ...localConfig[tier], enabled },
     };
+
     setLocalConfig(updated);
     onChange(updated);
   };
@@ -71,12 +107,15 @@ export function PriceTierConfigSection({
       {/* Header */}
       <div className="rounded-2xl border border-divider/10 bg-content2/30 p-4">
         <div className="flex items-center gap-2">
-          <Tags size={18} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">Listas de Precios</h3>
+          <Tags className="text-primary" size={18} />
+          <h3 className="text-sm font-bold text-foreground">
+            Listas de Precios
+          </h3>
         </div>
         <p className="mt-2 text-xs text-default-500">
-          Configurá los nombres y habilitación de las listas de precios. 
-          Los precios se asignan por producto y se aplican según la lista configurada para cada cliente.
+          Configurá los nombres y habilitación de las listas de precios. Los
+          precios se asignan por producto y se aplican según la lista
+          configurada para cada cliente.
         </p>
       </div>
 
@@ -117,39 +156,50 @@ export function PriceTierConfigSection({
                 </div>
 
                 <Switch
-                  isSelected={tierConfig.enabled}
-                  onValueChange={(checked) => handleEnabledChange(tier, checked)}
-                  isDisabled={isRetail}
-                  size="sm"
                   aria-label={`Habilitar ${tierMeta.label}`}
+                  isDisabled={isRetail}
+                  isSelected={tierConfig.enabled}
+                  size="sm"
+                  onValueChange={(checked) =>
+                    handleEnabledChange(tier, checked)
+                  }
                 />
               </div>
 
               {tierConfig.enabled && (
                 <div className="mt-4 flex gap-3">
                   <Input
-                    label="Nombre"
-                    placeholder={TIER_LABELS[tier].label.split(" ")[0]}
-                    value={tierConfig.name}
-                    onChange={(e) => handleNameChange(tier, e.target.value)}
-                    variant="bordered"
-                    size="sm"
                     className="flex-1"
                     classNames={{ input: "text-sm", label: "text-xs" }}
+                    label="Nombre"
+                    placeholder={TIER_LABELS[tier].label.split(" ")[0]}
+                    size="sm"
+                    value={tierConfig.name}
+                    variant="bordered"
+                    onChange={(e) => handleNameChange(tier, e.target.value)}
                   />
                   {!isRetail && (
                     <Input
-                      label="% sobre Minorista"
-                      type="number"
-                      min={1}
-                      max={500}
-                      value={String(tierConfig.percentage || DEFAULT_TIER_PERCENTAGES[tier])}
-                      onChange={(e) => handlePercentageChange(tier, Number(e.target.value))}
-                      variant="bordered"
-                      size="sm"
                       className="w-28"
-                      endContent={<Percent size={14} className="text-default-400" />}
-                      classNames={{ input: "text-sm text-right", label: "text-xs" }}
+                      classNames={{
+                        input: "text-sm text-right",
+                        label: "text-xs",
+                      }}
+                      endContent={
+                        <Percent className="text-default-400" size={14} />
+                      }
+                      label="% sobre Minorista"
+                      max={500}
+                      min={1}
+                      size="sm"
+                      type="number"
+                      value={String(
+                        tierConfig.percentage || DEFAULT_TIER_PERCENTAGES[tier],
+                      )}
+                      variant="bordered"
+                      onChange={(e) =>
+                        handlePercentageChange(tier, Number(e.target.value))
+                      }
                     />
                   )}
                 </div>
@@ -161,11 +211,11 @@ export function PriceTierConfigSection({
 
       {/* Info note */}
       <div className="flex items-start gap-2 rounded-xl border border-divider/20 bg-content2/20 p-3">
-        <Info size={14} className="mt-0.5 shrink-0 text-default-400" />
+        <Info className="mt-0.5 shrink-0 text-default-400" size={14} />
         <p className="text-xs text-default-500">
-          <strong className="text-foreground">Nota:</strong> Los precios de cada lista se configuran 
-          individualmente en cada producto. Los clientes sin lista asignada usarán automáticamente 
-          los precios de Minorista.
+          <strong className="text-foreground">Nota:</strong> Los precios de cada
+          lista se configuran individualmente en cada producto. Los clientes sin
+          lista asignada usarán automáticamente los precios de Minorista.
         </p>
       </div>
     </div>

@@ -1,3 +1,6 @@
+import type { Setting } from "@features/settings/hooks/useSettings";
+import type { WhatsAppStatus } from "@features/sales/hooks/useWhatsApp";
+
 import { useState } from "react";
 import { Button } from "@heroui/button";
 import { Input } from "@heroui/input";
@@ -12,8 +15,6 @@ import {
   Wifi,
   X,
 } from "lucide-react";
-import type { Setting } from "@features/settings/hooks/useSettings";
-import type { WhatsAppStatus } from "@features/sales/hooks/useWhatsApp";
 
 interface WhatsAppSectionProps {
   formData: Partial<Setting>;
@@ -30,10 +31,7 @@ interface WhatsAppSectionProps {
 }
 
 function normalizePhoneDigits(value: string) {
-  return value
-    .toString()
-    .trim()
-    .replace(/[^\d]/g, "");
+  return value.toString().trim().replace(/[^\d]/g, "");
 }
 
 const STATUS_LABEL_MAP: Record<string, string> = {
@@ -76,8 +74,11 @@ export default function WhatsAppSection({
   const whatsappNumberFormat = formData.whatsappNumberFormat || "AR";
   const isBusy = isStarting || isStopping || isRestarting;
   const whatsappConnectionStatus = whatsappStatus?.status || "stopped";
-  const statusLabel = STATUS_LABEL_MAP[whatsappConnectionStatus] || whatsappConnectionStatus;
-  const statusClass = STATUS_CLASS_MAP[whatsappConnectionStatus] || "bg-default-200 text-default-700";
+  const statusLabel =
+    STATUS_LABEL_MAP[whatsappConnectionStatus] || whatsappConnectionStatus;
+  const statusClass =
+    STATUS_CLASS_MAP[whatsappConnectionStatus] ||
+    "bg-default-200 text-default-700";
 
   const whatsappAdminNumberDisplay = normalizePhoneDigits(
     (formData.whatsappAdminNumber || "").toString(),
@@ -92,6 +93,7 @@ export default function WhatsAppSection({
 
   const handleAddAuthorizedNumber = () => {
     const nextNumber = normalizePhoneDigits(newAuthorizedNumber);
+
     if (!nextNumber) return;
 
     const current = Array.isArray(formData.whatsappAuthorizedNumbers)
@@ -181,9 +183,7 @@ export default function WhatsAppSection({
               }
               label="Numero administrador"
               placeholder={
-                whatsappNumberFormat === "AR"
-                  ? "2622517447"
-                  : "5491122334455"
+                whatsappNumberFormat === "AR" ? "2622517447" : "5491122334455"
               }
               size="sm"
               value={formData.whatsappAdminNumber || ""}
@@ -200,17 +200,13 @@ export default function WhatsAppSection({
                 description="Agrega un numero y luego pulsa Agregar."
                 label="Nuevo autorizado"
                 placeholder={
-                  whatsappNumberFormat === "AR"
-                    ? "2622517447"
-                    : "5491122334455"
+                  whatsappNumberFormat === "AR" ? "2622517447" : "5491122334455"
                 }
                 size="sm"
                 value={newAuthorizedNumber}
                 variant="bordered"
                 onChange={(e) =>
-                  setNewAuthorizedNumber(
-                    normalizePhoneDigits(e.target.value),
-                  )
+                  setNewAuthorizedNumber(normalizePhoneDigits(e.target.value))
                 }
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
@@ -374,9 +370,7 @@ export default function WhatsAppSection({
           <Button
             className="justify-start"
             color="primary"
-            variant={
-              formData.allowDeliveryWithoutPayment ? "flat" : "solid"
-            }
+            variant={formData.allowDeliveryWithoutPayment ? "flat" : "solid"}
             onClick={() =>
               handleInputChange("allowDeliveryWithoutPayment", false)
             }
@@ -386,9 +380,7 @@ export default function WhatsAppSection({
           <Button
             className="justify-start"
             color="warning"
-            variant={
-              formData.allowDeliveryWithoutPayment ? "solid" : "flat"
-            }
+            variant={formData.allowDeliveryWithoutPayment ? "solid" : "flat"}
             onClick={() =>
               handleInputChange("allowDeliveryWithoutPayment", true)
             }

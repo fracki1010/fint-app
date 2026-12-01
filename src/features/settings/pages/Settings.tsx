@@ -7,6 +7,7 @@ import {
   Smartphone,
   Boxes,
   LogOut,
+  RefreshCw,
   ArrowUpRight,
   X,
   Palette,
@@ -15,7 +16,6 @@ import {
 import { useNavigate } from "react-router-dom";
 import { Button } from "@heroui/button";
 import { Drawer, DrawerBody, DrawerContent } from "@heroui/drawer";
-
 import { useIsDesktop } from "@shared/hooks/useIsDesktop";
 import { useSettings, Setting } from "@features/settings/hooks/useSettings";
 import { useWhatsApp } from "@features/sales/hooks/useWhatsApp";
@@ -23,6 +23,8 @@ import { useAuth } from "@features/auth/hooks/useAuth";
 import { usePlanFeatures } from "@shared/hooks/usePlanFeatures";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { getErrorMessage } from "@shared/utils/errors";
+import { forceAppUpdate } from "@shared/utils/appUpdate";
+import VoucherConfigSection from "@features/vouchers/components/VoucherConfigSection";
 
 import SettingsSection from "../components/SettingsSection";
 import GeneralSection from "../components/GeneralSection";
@@ -31,7 +33,6 @@ import InventorySection from "../components/InventorySection";
 import AppearanceSection from "../components/AppearanceSection";
 import WhatsAppSection from "../components/WhatsAppSection";
 import AdvancedSection from "../components/AdvancedSection";
-import VoucherConfigSection from "@features/vouchers/components/VoucherConfigSection";
 
 type SettingsSectionKey =
   | "empresa"
@@ -76,10 +77,7 @@ export default function SettingsPage() {
   };
 
   const normalizePhoneDigits = (value: string) =>
-    value
-      .toString()
-      .trim()
-      .replace(/[^\d]/g, "");
+    value.toString().trim().replace(/[^\d]/g, "");
 
   const handleSaveWhatsAppAccess = async () => {
     setSavingWhatsAppAccess(true);
@@ -89,16 +87,18 @@ export default function SettingsPage() {
         whatsappAdminNumber: normalizePhoneDigits(
           (formData.whatsappAdminNumber || "").toString(),
         ),
-        whatsappAuthorizedNumbers: (
-          Array.isArray(formData.whatsappAuthorizedNumbers)
-            ? formData.whatsappAuthorizedNumbers
-            : []
+        whatsappAuthorizedNumbers: (Array.isArray(
+          formData.whatsappAuthorizedNumbers,
+        )
+          ? formData.whatsappAuthorizedNumbers
+          : []
         )
           .map((value) => normalizePhoneDigits(value.toString()))
           .filter(Boolean),
       };
 
       const updated = await updateSettings(payload);
+
       setFormData((prev) => ({ ...prev, ...updated }));
       showToast({
         variant: "success",
@@ -156,6 +156,7 @@ export default function SettingsPage() {
             status.lastError ||
             "WhatsApp no pudo iniciar. Revisa el estado y vuelve a intentar.",
         });
+
         return;
       }
 
@@ -181,6 +182,7 @@ export default function SettingsPage() {
   const handleStopWhatsApp = async () => {
     try {
       const status = await stopWhatsApp();
+
       showToast({
         variant: status.status === "error" ? "error" : "success",
         message:
@@ -199,6 +201,7 @@ export default function SettingsPage() {
   const handleRestartWhatsApp = async () => {
     try {
       const status = await restartWhatsApp();
+
       if (status.status === "error" || status.status === "auth_failure") {
         showToast({
           variant: "error",
@@ -206,6 +209,7 @@ export default function SettingsPage() {
             status.lastError ||
             "WhatsApp no pudo reiniciarse. Revisa el estado y vuelve a intentar.",
         });
+
         return;
       }
 
@@ -294,15 +298,15 @@ export default function SettingsPage() {
           <WhatsAppSection
             formData={formData}
             handleInputChange={handleInputChange}
-            whatsappStatus={whatsappStatus}
+            isRestarting={isRestarting}
             isStarting={isStarting}
             isStopping={isStopping}
-            isRestarting={isRestarting}
-            onStartWhatsApp={handleStartWhatsApp}
-            onStopWhatsApp={handleStopWhatsApp}
+            savingWhatsAppAccess={savingWhatsAppAccess}
+            whatsappStatus={whatsappStatus}
             onRestartWhatsApp={handleRestartWhatsApp}
             onSaveWhatsAppAccess={handleSaveWhatsAppAccess}
-            savingWhatsAppAccess={savingWhatsAppAccess}
+            onStartWhatsApp={handleStartWhatsApp}
+            onStopWhatsApp={handleStopWhatsApp}
           />
         );
       case "movimientos":
@@ -325,9 +329,9 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="relative mx-auto flex h-full w-full max-w-md flex-col bg-background pb-28 font-sans lg:max-w-none lg:px-6 lg:pb-8">
+    <div className="relative mx-auto flex w-full max-w-md flex-col bg-background pb-28 font-sans lg:max-w-none lg:px-6 lg:pb-8">
       <header className="app-topbar px-6 pt-6 pb-5">
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start">
             <div>
               <div className="section-kicker">Configuracion</div>
@@ -340,7 +344,17 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <Button
+              color="primary"
+              radius="full"
+              size="sm"
+              startContent={<RefreshCw size={16} />}
+              variant="flat"
+              onClick={() => void forceAppUpdate()}
+            >
+              Cargar nueva version
+            </Button>
             <Button
               color="danger"
               radius="full"
@@ -364,68 +378,67 @@ export default function SettingsPage() {
 
         <div className="grid gap-4 lg:grid-cols-2">
           <SettingsSection
-            title="Empresa"
             description="Datos institucionales, contacto y direccion del negocio."
             icon={<Landmark size={18} />}
-            onClick={() => setActiveSection("empresa")}
             summary={
               <>
                 {formData.storeName || "Sin nombre de empresa"}
                 {formData.taxId ? ` · ${formData.taxId}` : ""}
               </>
             }
+            title="Empresa"
+            onClick={() => setActiveSection("empresa")}
           />
 
           <SettingsSection
-            title="Ventas"
             description="Moneda, estados por defecto y reglas comerciales."
             icon={<ShieldCheck size={18} />}
-            onClick={() => setActiveSection("ventas")}
             summary={`${formData.currency || "USD"} · IVA ${formData.taxRate || 0}%`}
+            title="Ventas"
+            onClick={() => setActiveSection("ventas")}
           />
 
           <SettingsSection
-            title="Inventario"
             description="Umbral de stock bajo, unidad por defecto y descuento de stock."
             icon={<Boxes size={18} />}
-            onClick={() => setActiveSection("inventario")}
             summary={`Umbral ${formData.lowStockThreshold || 5} · ${formData.defaultUnitOfMeasure || "unidad"}`}
+            title="Inventario"
+            onClick={() => setActiveSection("inventario")}
           />
 
           <SettingsSection
-            title="Apariencia"
             description="Tema visual y preferencias de visualizacion."
             icon={<Palette size={18} />}
-            onClick={() => setActiveSection("apariencia")}
             summary={`Tema actual: ${formData.theme === "dark" ? "Oscuro" : "Claro"}`}
+            title="Apariencia"
+            onClick={() => setActiveSection("apariencia")}
           />
 
           {hasFeature("whatsapp") && (
             <SettingsSection
-              title="Integraciones"
               description="WhatsApp y politica de entrega."
               icon={<Smartphone size={18} />}
-              onClick={() => setActiveSection("integraciones")}
               summary={`Estado WhatsApp: ${whatsappStatusLabel}`}
+              title="Integraciones"
+              onClick={() => setActiveSection("integraciones")}
             />
           )}
 
           <SettingsSection
-            title="Movimientos"
             description="Revisa el historial de movimientos de inventario."
             icon={<ArrowUpRight size={18} />}
-            onClick={() => setActiveSection("movimientos")}
             summary="Ir al modulo de movimientos"
+            title="Movimientos"
+            onClick={() => setActiveSection("movimientos")}
           />
 
           <SettingsSection
-            title="Comprobantes"
             description="Configuracion de facturas, remitos y recibos."
             icon={<Receipt size={18} />}
-            onClick={() => setActiveSection("comprobantes")}
             summary={`Prefijos: ${formData.invoicePrefix || "F-"}, ${formData.deliveryNotePrefix || "R-"}, ${formData.receiptPrefix || "D-"}`}
+            title="Comprobantes"
+            onClick={() => setActiveSection("comprobantes")}
           />
-
         </div>
       </main>
 

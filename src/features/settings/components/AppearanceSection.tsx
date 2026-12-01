@@ -1,5 +1,6 @@
-import { Button } from "@heroui/button";
 import type { Setting } from "@features/settings/hooks/useSettings";
+
+import { Button } from "@heroui/button";
 import { useThemeStore } from "@shared/stores/themeStore";
 
 interface AppearanceSectionProps {
@@ -17,9 +18,7 @@ export default function AppearanceSection({
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-default-200/70 bg-content1/60 p-4">
-        <p className="text-sm font-semibold text-foreground">
-          Tema de la app
-        </p>
+        <p className="text-sm font-semibold text-foreground">Tema de la app</p>
         <p className="mt-1 text-xs text-default-500">
           Elige como quieres ver toda la interfaz.
         </p>
