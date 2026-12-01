@@ -3,7 +3,6 @@ import { Button } from "@heroui/button";
 import { Input } from "@heroui/input";
 import { Card, CardBody } from "@heroui/card";
 import { Loader2, Lock } from "lucide-react";
-
 import { useAuth } from "@features/auth/hooks/useAuth";
 
 export default function LoginPage() {
