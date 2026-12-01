@@ -41,6 +41,8 @@ interface OrderDetailPanelProps {
   onClose?: () => void;
   // Sucursal: hide every amount, keep the items and payment methods.
   hideMoney?: boolean;
+  // Sucursal: hide payment and comprobantes; the owner records them.
+  hidePayment?: boolean;
 }
 
 export function OrderDetailPanel({
@@ -51,6 +53,7 @@ export function OrderDetailPanel({
   onBack,
   onClose,
   hideMoney = false,
+  hidePayment = false,
 }: OrderDetailPanelProps) {
   const { showToast } = useAppToast();
   const { updateOrder, isUpdating } = useOrders({ enabled: false });
@@ -286,7 +289,7 @@ export function OrderDetailPanel({
                 { label: "Confirmada", done: sales === "Confirmada" || paid || delivery === "Entregada" },
                 { label: "Cobrada", done: paid },
                 { label: "Entregada", done: delivery === "Entregada" },
-              ];
+              ].filter((step) => !(hidePayment && step.label === "Cobrada"));
               const methodOptions = [
                 { key: "cash", label: "Efectivo" },
                 { key: "card", label: "Tarjeta" },
@@ -341,7 +344,7 @@ export function OrderDetailPanel({
                     </button>
                   )}
 
-                  {!cancelled && sales !== "Pendiente" && !paid && (
+                  {!hidePayment && !cancelled && sales !== "Pendiente" && !paid && (
                     <div className="space-y-3">
                       <p className="text-xs font-semibold text-default-500">¿Cómo cobraste?</p>
                       {methodButtons}
@@ -367,7 +370,7 @@ export function OrderDetailPanel({
                     </button>
                   )}
 
-                  {!cancelled && paid && (
+                  {!hidePayment && !cancelled && paid && (
                     <div className="space-y-3">
                       <div className="flex items-center justify-between text-xs">
                         <span className="text-default-500">Cobrado{method ? ` en ${getPaymentLabel(method)}` : ""}</span>
@@ -409,7 +412,7 @@ export function OrderDetailPanel({
             })()}
 
             {/* Payment details */}
-            {((selectedOrder.paymentSplits && selectedOrder.paymentSplits.length > 0) || selectedOrder.paymentMethod) && (
+            {!hidePayment && ((selectedOrder.paymentSplits && selectedOrder.paymentSplits.length > 0) || selectedOrder.paymentMethod) && (
               <div className="rounded-2xl border border-divider/10 bg-content2/50 p-4">
                 <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-default-400">
                   Pago{selectedOrder.paymentSplits && selectedOrder.paymentSplits.length > 1 ? "s" : ""}
@@ -443,6 +446,7 @@ export function OrderDetailPanel({
             )}
 
             {/* Vouchers */}
+            {!hidePayment && (
             <div className="rounded-2xl border border-divider/10 bg-content2/50 p-4">
               <div className="mb-3 flex items-center justify-between">
                 <p className="text-sm font-bold text-foreground">Comprobantes</p>
@@ -481,6 +485,7 @@ export function OrderDetailPanel({
                 </button>
               )}
             </div>
+            )}
 
             {/* Notes */}
             <div className="rounded-2xl border border-divider/10 bg-content2/50 p-4">

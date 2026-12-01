@@ -688,7 +688,7 @@ export default function QuickSalePage() {
           </div>
         )}
 
-        {items.length > 0 && hasFeature("accounting") && (
+        {items.length > 0 && hasFeature("accounting") && !isSucursal && (
           <div className="border-t border-divider/60 px-4 py-3 lg:px-6 lg:py-4">
             <VoucherSelector
               selectedTypes={selectedVoucherTypes}
@@ -699,18 +699,39 @@ export default function QuickSalePage() {
         )}
 
         <div className="sticky bottom-[4.5rem] z-10 space-y-3 border-t border-divider/60 bg-background/95 px-4 py-4 backdrop-blur-lg lg:static lg:bottom-auto lg:space-y-4 lg:bg-background/80 lg:px-6 lg:py-5 lg:backdrop-blur-none">
-          <PaymentSummary
-            splits={splits}
-            onSplitsChange={setSplits}
-            subtotal={subtotal}
-            tax={tax}
-            total={total}
-            currency={currency}
-            settings={isSucursal ? null : settings}
-            onCheckout={handleFinalize}
-            isCreating={isCreating}
-            canFinalize={canFinalize}
-          />
+          {isSucursal ? (
+            <>
+              <div className="flex items-center justify-between text-base font-bold text-foreground">
+                <span>TOTAL</span>
+                <span className="text-primary">{formatCurrency(total, currency)}</span>
+              </div>
+              {!canFinalize && !isCreating && (
+                <p className="text-center text-xs font-semibold text-default-500">
+                  {items.length === 0 ? "Agregá productos para vender." : "Ingresá el precio de cada producto."}
+                </p>
+              )}
+              <button
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-primary/25 transition hover:opacity-90 disabled:opacity-40"
+                disabled={!canFinalize || isCreating}
+                onClick={handleFinalize}
+              >
+                {isCreating ? "Registrando..." : "Registrar venta"}
+              </button>
+            </>
+          ) : (
+            <PaymentSummary
+              splits={splits}
+              onSplitsChange={setSplits}
+              subtotal={subtotal}
+              tax={tax}
+              total={total}
+              currency={currency}
+              settings={settings}
+              onCheckout={handleFinalize}
+              isCreating={isCreating}
+              canFinalize={canFinalize}
+            />
+          )}
         </div>
       </aside>
 

@@ -206,10 +206,11 @@ export function useQuickSale({ clientId, priceTier = "retail", checkCreditLimit 
         splits,
         priceTier,
       });
-      const response = await api.post("/orders", {
-        ...orderData,
-        ...extraData,
-      });
+      // Sucursal only sells: the owner records the payment and comprobantes later.
+      const body = freePrice
+        ? { ...orderData, paymentStatus: "Pendiente", paymentMethod: "", paymentSplits: [] }
+        : { ...orderData, ...extraData };
+      const response = await api.post("/orders", body);
       return response.data;
     },
     onSuccess: () => {
@@ -247,8 +248,7 @@ export function useQuickSale({ clientId, priceTier = "retail", checkCreditLimit 
     !hasMissingPrice &&
     stockErrors.length === 0 &&
     !creditCheck.isBlocked &&
-    remaining <= 0 &&
-    splits.length > 0;
+    (freePrice || (remaining <= 0 && splits.length > 0));
 
   return {
     items,
