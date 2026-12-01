@@ -1,5 +1,4 @@
 import { useCallback, useMemo } from "react";
-
 import {
   ParsedRow,
   ValidatedRow,
@@ -12,15 +11,15 @@ import {
   ImportStatus,
   ImportProgress,
 } from "@features/sales/stores/bulkImportStore";
-import { validateRowsBatch, ValidationOptions } from "@features/sales/utils/importValidation";
+import {
+  validateRowsBatch,
+  ValidationOptions,
+} from "@features/sales/utils/importValidation";
 import { createClientMatcher } from "@features/sales/utils/clientMatcher";
 import { useOrders, OrderItem } from "@features/sales/hooks/useOrders";
 import { useClients } from "@features/clients/hooks/useClients";
 import { useProducts } from "@features/products/hooks/useProducts";
-import {
-  withRetry,
-  RetryConfig,
-} from "@features/sales/utils/importExport";
+import { withRetry, RetryConfig } from "@features/sales/utils/importExport";
 
 export interface UseBulkSalesImportReturn {
   /** Current raw CSV text */
@@ -48,9 +47,17 @@ export interface UseBulkSalesImportReturn {
   /** Set raw CSV text */
   setRawText: (text: string) => void;
   /** Parse CSV text into rows */
-  parse: () => { success: boolean; rowCount: number; errors: ValidationError[] };
+  parse: () => {
+    success: boolean;
+    rowCount: number;
+    errors: ValidationError[];
+  };
   /** Validate parsed rows against products/clients */
-  validate: () => Promise<{ success: boolean; validCount: number; invalidCount: number }>;
+  validate: () => Promise<{
+    success: boolean;
+    validCount: number;
+    invalidCount: number;
+  }>;
   /** Import validated rows as orders using bulk API */
   importRows: (options?: ImportOptions) => Promise<ImportResult>;
   /** Retry failed rows individually */
@@ -139,13 +146,18 @@ export function useBulkSalesImport(): UseBulkSalesImportReturn {
   const failedRows = useMemo(
     () =>
       store.validatedRows.filter(
-        (r) => r.status === "valid" && store.errors.some((e) => e.rowNumber === r.row.rowNumber),
+        (r) =>
+          r.status === "valid" &&
+          store.errors.some((e) => e.rowNumber === r.row.rowNumber),
       ),
     [store.validatedRows, store.errors],
   );
 
   const isProcessing = useMemo(
-    () => store.status === "parsing" || store.status === "validating" || store.status === "importing",
+    () =>
+      store.status === "parsing" ||
+      store.status === "validating" ||
+      store.status === "importing",
     [store.status],
   );
 
@@ -263,12 +275,17 @@ export function useBulkSalesImport(): UseBulkSalesImportReturn {
     };
 
     try {
-      const validated = await validateRowsBatch(store.parsedRows, validationOptions);
+      const validated = await validateRowsBatch(
+        store.parsedRows,
+        validationOptions,
+      );
 
       store.setValidatedRows(validated);
 
       const validCount = validated.filter((r) => r.status === "valid").length;
-      const invalidCount = validated.filter((r) => r.status === "invalid").length;
+      const invalidCount = validated.filter(
+        (r) => r.status === "invalid",
+      ).length;
 
       store.setStatus(validCount > 0 ? "ready" : "error");
 
@@ -278,11 +295,16 @@ export function useBulkSalesImport(): UseBulkSalesImportReturn {
         invalidCount,
       };
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Error de validación";
+      const message =
+        error instanceof Error ? error.message : "Error de validación";
 
       store.setError(message);
 
-      return { success: false, validCount: 0, invalidCount: store.parsedRows.length };
+      return {
+        success: false,
+        validCount: 0,
+        invalidCount: store.parsedRows.length,
+      };
     }
   }, [store, findProduct, findClient]);
 
@@ -290,7 +312,9 @@ export function useBulkSalesImport(): UseBulkSalesImportReturn {
    * Convert validated rows to order format for API.
    */
   const convertToOrderFormat = useCallback(
-    (rows: ValidatedRow[]): Array<{
+    (
+      rows: ValidatedRow[],
+    ): Array<{
       client: string;
       clientName?: string;
       clientPhone?: string;
@@ -316,7 +340,10 @@ export function useBulkSalesImport(): UseBulkSalesImportReturn {
           productId: row.productId!,
         }));
 
-        const totalAmount = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        const totalAmount = items.reduce(
+          (sum, item) => sum + item.price * item.quantity,
+          0,
+        );
 
         // Get the date from the first row (all rows in group have same date)
         const dateStr = group.rows[0].row.fecha.toISOString();
@@ -373,7 +400,10 @@ export function useBulkSalesImport(): UseBulkSalesImportReturn {
                 () => bulkCreateOrders(batch),
                 opts.retryConfig,
                 (attempt, error) => {
-                  console.warn(`Retry attempt ${attempt} for batch ${i / opts.batchSize + 1}:`, error.message);
+                  console.warn(
+                    `Retry attempt ${attempt} for batch ${i / opts.batchSize + 1}:`,
+                    error.message,
+                  );
                 },
               );
 
@@ -381,11 +411,14 @@ export function useBulkSalesImport(): UseBulkSalesImportReturn {
               failed += result.failed;
 
               if (result.errors) {
-                errors.push(...result.errors.map((e) => ({ row: e.row, error: e.error })));
+                errors.push(
+                  ...result.errors.map((e) => ({ row: e.row, error: e.error })),
+                );
               }
 
               // Update progress
               const processedCount = Math.min(i + batch.length, orders.length);
+
               store.updateProgress({
                 processed: processedCount,
                 succeeded: imported,
@@ -395,10 +428,14 @@ export function useBulkSalesImport(): UseBulkSalesImportReturn {
               // Mark individual rows
               for (let j = 0; j < batch.length; j++) {
                 const batchIndex = i + j;
+
                 if (batchIndex < validRows.length) {
                   // Approximate success/failure based on proportion
-                  const successRate = result.imported / (result.imported + result.failed);
-                  const expectedSuccesses = Math.round(batch.length * successRate);
+                  const successRate =
+                    result.imported / (result.imported + result.failed);
+                  const expectedSuccesses = Math.round(
+                    batch.length * successRate,
+                  );
 
                   if (j < expectedSuccesses) {
                     store.markRowSuccess(validRows[batchIndex].row.rowNumber);
@@ -412,13 +449,19 @@ export function useBulkSalesImport(): UseBulkSalesImportReturn {
               }
             } catch (error) {
               // Batch completely failed
-              const errorMessage = error instanceof Error ? error.message : "Error desconocido";
+              const errorMessage =
+                error instanceof Error ? error.message : "Error desconocido";
+
               failed += batch.length;
 
               for (let j = 0; j < batch.length; j++) {
                 const batchIndex = i + j;
+
                 if (batchIndex < validRows.length) {
-                  store.markRowFailed(validRows[batchIndex].row.rowNumber, errorMessage);
+                  store.markRowFailed(
+                    validRows[batchIndex].row.rowNumber,
+                    errorMessage,
+                  );
                   errors.push({
                     row: validRows[batchIndex].row.rowNumber,
                     error: errorMessage,
@@ -441,15 +484,14 @@ export function useBulkSalesImport(): UseBulkSalesImportReturn {
             try {
               const orderData = convertToOrderFormat([row])[0];
 
-              await withRetry(
-                () => createOrder(orderData),
-                opts.retryConfig,
-              );
+              await withRetry(() => createOrder(orderData), opts.retryConfig);
 
               store.markRowSuccess(row.row.rowNumber);
               imported++;
             } catch (error) {
-              const errorMessage = error instanceof Error ? error.message : "Error al crear orden";
+              const errorMessage =
+                error instanceof Error ? error.message : "Error al crear orden";
+
               store.markRowFailed(row.row.rowNumber, errorMessage);
               failed++;
               errors.push({ row: row.row.rowNumber, error: errorMessage });
@@ -472,14 +514,19 @@ export function useBulkSalesImport(): UseBulkSalesImportReturn {
           errors,
         };
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Error de importación";
+        const message =
+          error instanceof Error ? error.message : "Error de importación";
+
         store.setError(message);
 
         return {
           success: false,
           imported: 0,
           failed: validRows.length,
-          errors: validRows.map((r) => ({ row: r.row.rowNumber, error: message })),
+          errors: validRows.map((r) => ({
+            row: r.row.rowNumber,
+            error: message,
+          })),
         };
       }
     },
@@ -508,24 +555,32 @@ export function useBulkSalesImport(): UseBulkSalesImportReturn {
 
       for (let i = 0; i < orders.length; i++) {
         try {
-          await withRetry(
-            () => createOrder(orders[i]),
-            { maxRetries: 3, retryDelay: 1000, exponentialBackoff: true, ...config },
-          );
+          await withRetry(() => createOrder(orders[i]), {
+            maxRetries: 3,
+            retryDelay: 1000,
+            exponentialBackoff: true,
+            ...config,
+          });
 
           // Remove from errors on success
           const errorIndex = store.errors.findIndex(
             (e) => e.rowNumber === currentFailed[i].row.rowNumber,
           );
+
           if (errorIndex >= 0) {
             store.errors.splice(errorIndex, 1);
           }
 
           imported++;
         } catch (error) {
-          const errorMessage = error instanceof Error ? error.message : "Error al reintentar";
+          const errorMessage =
+            error instanceof Error ? error.message : "Error al reintentar";
+
           failed++;
-          errors.push({ row: currentFailed[i].row.rowNumber, error: errorMessage });
+          errors.push({
+            row: currentFailed[i].row.rowNumber,
+            error: errorMessage,
+          });
         }
       }
 

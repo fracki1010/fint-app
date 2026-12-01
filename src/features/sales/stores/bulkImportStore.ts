@@ -1,5 +1,4 @@
 import { create } from "zustand";
-
 import {
   ParsedRow,
   ValidatedRow,
@@ -110,7 +109,9 @@ export const useBulkImportStore = create<BulkImportState & BulkImportActions>(
         return result;
       } catch (error) {
         const message =
-          error instanceof Error ? error.message : "Error desconocido al parsear CSV";
+          error instanceof Error
+            ? error.message
+            : "Error desconocido al parsear CSV";
 
         set({
           status: "error",
@@ -134,7 +135,10 @@ export const useBulkImportStore = create<BulkImportState & BulkImportActions>(
       }));
 
       set({
-        status: result.errors.length > 0 && result.rows.length === 0 ? "error" : "idle",
+        status:
+          result.errors.length > 0 && result.rows.length === 0
+            ? "error"
+            : "idle",
         parsedRows: result.rows,
         errors: validationErrors,
         progress: {

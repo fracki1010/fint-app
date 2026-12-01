@@ -1,5 +1,4 @@
 import Papa from "papaparse";
-
 import {
   CsvRow,
   CsvParseResult,
@@ -34,7 +33,8 @@ export function parseCSV(csvText: string): CsvParseResult {
 
   // Detect if this is TSV (contains tabs but no commas in header)
   const firstLine = csvText.split("\n")[0] || "";
-  const delimiter = firstLine.includes("\t") && !firstLine.includes(",") ? "\t" : ",";
+  const delimiter =
+    firstLine.includes("\t") && !firstLine.includes(",") ? "\t" : ",";
 
   const parseResult = Papa.parse<CsvRow>(csvText, {
     header: true,
@@ -62,11 +62,15 @@ export function parseCSV(csvText: string): CsvParseResult {
 
     try {
       const parsedRow = normalizeRow(rawRow, rowNumber);
+
       result.rows.push(parsedRow);
     } catch (error) {
       result.errors.push({
         row: rowNumber,
-        message: error instanceof Error ? error.message : "Error desconocido al procesar la fila",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Error desconocido al procesar la fila",
       });
     }
   });
@@ -101,14 +105,20 @@ function normalizeRow(rawRow: CsvRow, rowNumber: number): ParsedRow {
 
   // Parse and validate date
   const fecha = parseDate(rawRow.fecha);
+
   if (!fecha) {
-    throw new Error(`Fecha inválida: "${rawRow.fecha}". Use DD/MM/YYYY o YYYY-MM-DD`);
+    throw new Error(
+      `Fecha inválida: "${rawRow.fecha}". Use DD/MM/YYYY o YYYY-MM-DD`,
+    );
   }
 
   // Parse and validate quantity
   const cantidad = parseQuantity(rawRow.cantidad);
+
   if (isNaN(cantidad) || cantidad <= 0) {
-    throw new Error(`Cantidad inválida: "${rawRow.cantidad}". Debe ser un número positivo`);
+    throw new Error(
+      `Cantidad inválida: "${rawRow.cantidad}". Debe ser un número positivo`,
+    );
   }
 
   // Extract client info
@@ -116,6 +126,7 @@ function normalizeRow(rawRow: CsvRow, rowNumber: number): ParsedRow {
 
   // Parse optional unit price
   let precioUnitario: number | undefined;
+
   if (rawRow.precio_unitario) {
     precioUnitario = parsePrice(rawRow.precio_unitario);
     if (isNaN(precioUnitario) || precioUnitario < 0) {
@@ -154,6 +165,7 @@ export function parseDate(dateStr: string): Date | null {
 
   // Try DD/MM/YYYY format
   const ddmmyyyyMatch = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+
   if (ddmmyyyyMatch) {
     const day = parseInt(ddmmyyyyMatch[1], 10);
     const month = parseInt(ddmmyyyyMatch[2], 10) - 1; // JS months are 0-indexed
@@ -161,20 +173,29 @@ export function parseDate(dateStr: string): Date | null {
     const date = new Date(year, month, day);
 
     // Validate the date is valid (e.g., not 31/02/2024)
-    if (date.getDate() === day && date.getMonth() === month && date.getFullYear() === year) {
+    if (
+      date.getDate() === day &&
+      date.getMonth() === month &&
+      date.getFullYear() === year
+    ) {
       return date;
     }
   }
 
   // Try YYYY-MM-DD format
   const yyyymmddMatch = trimmed.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+
   if (yyyymmddMatch) {
     const year = parseInt(yyyymmddMatch[1], 10);
     const month = parseInt(yyyymmddMatch[2], 10) - 1;
     const day = parseInt(yyyymmddMatch[3], 10);
     const date = new Date(year, month, day);
 
-    if (date.getDate() === day && date.getMonth() === month && date.getFullYear() === year) {
+    if (
+      date.getDate() === day &&
+      date.getMonth() === month &&
+      date.getFullYear() === year
+    ) {
       return date;
     }
   }

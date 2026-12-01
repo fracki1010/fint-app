@@ -13,7 +13,6 @@ import {
   ScanBarcode,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-
 import { useClients } from "@features/clients/hooks/useClients";
 import { useProducts } from "@features/products/hooks/useProducts";
 import { useOrders } from "@features/sales/hooks/useOrders";
@@ -21,7 +20,8 @@ import { useSettings } from "@features/settings/hooks/useSettings";
 import { useProductLookupManual } from "@features/products/hooks/useProductLookup";
 import { useBarcodeScanner } from "@shared/hooks/useBarcodeScanner";
 import { useIsDesktop } from "@shared/hooks/useIsDesktop";
-import { Client, Product, Presentation, VoucherType, PaymentMethod } from "@shared/types";
+import { Client, Product, Presentation, PaymentMethod } from "@shared/types";
+import { VoucherType } from "@features/vouchers/types/voucher";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import BarcodeScanner from "@shared/components/scanner/BarcodeScanner";
 import { formatCompactCurrency } from "@shared/utils/currency";
@@ -57,7 +57,9 @@ export default function NewOperationPage() {
   const [paymentMethod, setPaymentMethod] = useState("cash");
   const [notes, setNotes] = useState("");
   const [showScanner, setShowScanner] = useState(false);
-  const [selectedVoucherTypes, setSelectedVoucherTypes] = useState<VoucherType[]>([]);
+  const [selectedVoucherTypes, setSelectedVoucherTypes] = useState<
+    VoucherType[]
+  >([]);
   const { searchProducts } = useProductLookupManual();
   const scanHandlerRef = useRef<(code: string) => void>(() => {});
 
@@ -66,6 +68,7 @@ export default function NewOperationPage() {
     if (settings) {
       const paymentStatus = settings?.defaultPaymentStatus || "Pendiente";
       const defaults = getDefaultVoucherTypes(settings, paymentStatus);
+
       setSelectedVoucherTypes(defaults);
     }
   }, [settings]);
@@ -109,7 +112,9 @@ export default function NewOperationPage() {
   const subtotal = useMemo(
     () =>
       cart.reduce(
-        (acc, item) => acc + ((item.presentation?.price ?? item.product.price ?? 0) * item.quantity),
+        (acc, item) =>
+          acc +
+          (item.presentation?.price ?? item.product.price ?? 0) * item.quantity,
         0,
       ),
     [cart],
@@ -151,11 +156,19 @@ export default function NewOperationPage() {
     setProductSearch("");
   };
 
-  const updateQuantity = (productId: string, delta: number, presentationId?: string) => {
+  const updateQuantity = (
+    productId: string,
+    delta: number,
+    presentationId?: string,
+  ) => {
     setCart((prev) => {
       const next = prev
         .map((item) => {
-          if (item.product._id !== productId || item.presentation?._id !== presentationId) return item;
+          if (
+            item.product._id !== productId ||
+            item.presentation?._id !== presentationId
+          )
+            return item;
 
           const available = getAvailableStock(item.product, item.presentation);
           const proposed = item.quantity + delta;
@@ -216,25 +229,34 @@ export default function NewOperationPage() {
           productId: item.product._id,
           quantity: item.quantity,
           price: item.presentation?.price ?? item.product.price,
-          ...(item.presentation ? { presentationId: item.presentation._id } : {}),
+          ...(item.presentation
+            ? { presentationId: item.presentation._id }
+            : {}),
         })),
         totalAmount: total,
         status: settings?.defaultSalesStatus || "Pendiente",
         salesStatus: settings?.defaultSalesStatus || "Pendiente",
-        paymentStatus: paymentMethod === "cash" ? "Pagado" : (settings?.defaultPaymentStatus || "Pendiente"),
+        paymentStatus:
+          paymentMethod === "cash"
+            ? "Pagado"
+            : settings?.defaultPaymentStatus || "Pendiente",
         paymentMethod,
-        paymentSplits: [{ method: paymentMethod as PaymentMethod, amount: total }],
+        paymentSplits: [
+          { method: paymentMethod as PaymentMethod, amount: total },
+        ],
         deliveryStatus: settings?.defaultDeliveryStatus || "Pendiente",
         notes: notes || undefined,
         source: "Dashboard",
         vouchersToGenerate: selectedVoucherTypes,
       };
+
       await createOrder(orderPayload as Parameters<typeof createOrder>[0]);
       showToast({
         variant: "success",
-        message: selectedVoucherTypes.length > 0
-          ? `Venta registrada con ${selectedVoucherTypes.length} comprobante(s).`
-          : "Venta registrada correctamente.",
+        message:
+          selectedVoucherTypes.length > 0
+            ? `Venta registrada con ${selectedVoucherTypes.length} comprobante(s).`
+            : "Venta registrada correctamente.",
       });
       navigate("/");
     } catch (error) {
@@ -253,13 +275,21 @@ export default function NewOperationPage() {
         p.sku?.toUpperCase() === code.toUpperCase(),
     );
     const product = exact || results[0];
+
     if (product) {
       const presentation = product.matchedPresentation;
+
       addToCart(product, presentation);
-      showToast({ variant: "success", message: `${product.name}${presentation ? ` (${presentation.name})` : ""} agregado` });
+      showToast({
+        variant: "success",
+        message: `${product.name}${presentation ? ` (${presentation.name})` : ""} agregado`,
+      });
       setShowScanner(false);
     } else {
-      showToast({ variant: "warning", message: `Producto no encontrado: "${code}"` });
+      showToast({
+        variant: "warning",
+        message: `Producto no encontrado: "${code}"`,
+      });
     }
   };
 
@@ -397,11 +427,11 @@ export default function NewOperationPage() {
               </div>
               <button
                 className="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary transition hover:bg-primary/20"
+                type="button"
                 onClick={() => {
                   setShowScanner(true);
                   if (!isDesktop) setTimeout(() => startCameraScanner(), 100);
                 }}
-                type="button"
               >
                 <ScanBarcode size={20} />
               </button>
@@ -410,24 +440,43 @@ export default function NewOperationPage() {
             {filteredProducts.length > 0 && (
               <div className="absolute z-[70] mt-2 max-h-48 w-full overflow-y-auto rounded-2xl border border-divider/70 bg-content1 shadow-xl">
                 {filteredProducts.map((p) => {
-                  const activePresentations = (p.presentations || []).filter((pr) => pr.isActive !== false);
-                  const singlePresentation = activePresentations.length === 1 ? activePresentations[0] : null;
-                  const hasMultiplePresentations = activePresentations.length > 1;
+                  const activePresentations = (p.presentations || []).filter(
+                    (pr) => pr.isActive !== false,
+                  );
+                  const singlePresentation =
+                    activePresentations.length === 1
+                      ? activePresentations[0]
+                      : null;
+                  const hasMultiplePresentations =
+                    activePresentations.length > 1;
 
                   return (
-                    <div key={p._id} className="border-b border-divider/60 last:border-0">
+                    <div
+                      key={p._id}
+                      className="border-b border-divider/60 last:border-0"
+                    >
                       <button
                         className={`flex w-full items-center justify-between px-4 py-3 text-left transition ${
                           hasMultiplePresentations
                             ? ""
-                            : getAvailableStock(p, singlePresentation ?? undefined) <= 0
+                            : getAvailableStock(
+                                  p,
+                                  singlePresentation ?? undefined,
+                                ) <= 0
                               ? "cursor-not-allowed opacity-60"
                               : "hover:bg-content2/60"
                         }`}
-                        disabled={!hasMultiplePresentations && getAvailableStock(p, singlePresentation ?? undefined) <= 0}
+                        disabled={
+                          !hasMultiplePresentations &&
+                          getAvailableStock(
+                            p,
+                            singlePresentation ?? undefined,
+                          ) <= 0
+                        }
                         onClick={() => {
                           if (hasMultiplePresentations) return;
-                          if (singlePresentation) addToCart(p, singlePresentation);
+                          if (singlePresentation)
+                            addToCart(p, singlePresentation);
                           else addToCart(p);
                         }}
                       >
@@ -440,12 +489,21 @@ export default function NewOperationPage() {
                           </p>
                           {!hasMultiplePresentations && (
                             <p className="pt-1 text-[10px] uppercase tracking-[0.16em] text-default-400">
-                              Stock {getAvailableStock(p, singlePresentation ?? undefined)}
+                              Stock{" "}
+                              {getAvailableStock(
+                                p,
+                                singlePresentation ?? undefined,
+                              )}
                             </p>
                           )}
                         </div>
                         <span className="text-sm font-semibold text-primary">
-                          {formatCompactCurrency(singlePresentation ? singlePresentation.price : (p.price ?? 0), currency)}
+                          {formatCompactCurrency(
+                            singlePresentation
+                              ? singlePresentation.price
+                              : (p.price ?? 0),
+                            currency,
+                          )}
                         </span>
                       </button>
 
@@ -459,7 +517,9 @@ export default function NewOperationPage() {
                               <button
                                 key={pr._id}
                                 className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition ${
-                                  prCantAdd ? "cursor-not-allowed opacity-50" : "hover:bg-content2/60 bg-content2/30"
+                                  prCantAdd
+                                    ? "cursor-not-allowed opacity-50"
+                                    : "hover:bg-content2/60 bg-content2/30"
                                 }`}
                                 disabled={prCantAdd}
                                 onClick={() => {
@@ -467,16 +527,27 @@ export default function NewOperationPage() {
                                 }}
                               >
                                 <div className="min-w-0 flex-1">
-                                  <span className="font-semibold text-foreground">{pr.name}</span>
+                                  <span className="font-semibold text-foreground">
+                                    {pr.name}
+                                  </span>
                                   <span className="ml-2 text-default-400">
-                                    {pr.equivalentQty} {pr.unitOfMeasure || p.unitOfMeasure || "u."}
+                                    {pr.equivalentQty}{" "}
+                                    {pr.unitOfMeasure ||
+                                      p.unitOfMeasure ||
+                                      "u."}
                                   </span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                  <span className={`text-[11px] font-semibold ${prAvailable <= 0 ? "text-danger" : "text-success"}`}>
-                                    {prAvailable <= 0 ? "Sin stock" : `${prAvailable} disp.`}
+                                  <span
+                                    className={`text-[11px] font-semibold ${prAvailable <= 0 ? "text-danger" : "text-success"}`}
+                                  >
+                                    {prAvailable <= 0
+                                      ? "Sin stock"
+                                      : `${prAvailable} disp.`}
                                   </span>
-                                  <span className="text-sm font-bold text-primary">{formatCompactCurrency(pr.price, currency)}</span>
+                                  <span className="text-sm font-bold text-primary">
+                                    {formatCompactCurrency(pr.price, currency)}
+                                  </span>
                                 </div>
                               </button>
                             );
@@ -500,7 +571,9 @@ export default function NewOperationPage() {
             <div className="divide-y divide-divider/70">
               {cart.length > 0 ? (
                 cart.map((item) => {
-                  const itemPrice = item.presentation?.price ?? item.product.price;
+                  const itemPrice =
+                    item.presentation?.price ?? item.product.price;
+
                   return (
                     <div
                       key={`${item.product._id}-${item.presentation?._id || "base"}`}
@@ -510,20 +583,29 @@ export default function NewOperationPage() {
                         <h4 className="text-[13px] font-semibold text-foreground">
                           {item.product.name}
                           {item.presentation && (
-                            <span className="ml-1 text-[10px] font-normal text-default-400">({item.presentation.name})</span>
+                            <span className="ml-1 text-[10px] font-normal text-default-400">
+                              ({item.presentation.name})
+                            </span>
                           )}
                         </h4>
                         <p className="pt-1 text-[10px] uppercase tracking-[0.16em] text-default-400">
                           SKU {item.product.sku || "N/A"}
                         </p>
                         <p className="pt-1 text-[10px] uppercase tracking-[0.16em] text-default-400">
-                          Disponible {getAvailableStock(item.product, item.presentation)}
+                          Disponible{" "}
+                          {getAvailableStock(item.product, item.presentation)}
                         </p>
                       </div>
                       <div className="flex items-center justify-center gap-1 rounded-xl bg-content2/70 py-1 border border-divider/60">
                         <button
                           className="text-default-400 hover:text-danger"
-                          onClick={() => updateQuantity(item.product._id, -1, item.presentation?._id)}
+                          onClick={() =>
+                            updateQuantity(
+                              item.product._id,
+                              -1,
+                              item.presentation?._id,
+                            )
+                          }
                         >
                           <Minus size={14} />
                         </button>
@@ -532,7 +614,13 @@ export default function NewOperationPage() {
                         </span>
                         <button
                           className="text-default-400 hover:text-primary"
-                          onClick={() => updateQuantity(item.product._id, 1, item.presentation?._id)}
+                          onClick={() =>
+                            updateQuantity(
+                              item.product._id,
+                              1,
+                              item.presentation?._id,
+                            )
+                          }
                         >
                           <Plus size={14} />
                         </button>
@@ -582,7 +670,16 @@ export default function NewOperationPage() {
                   Método de Pago
                 </label>
                 <div className="flex flex-wrap gap-2">
-                  {(["cash", "card", "transfer", "mercadopago", "check", "other"] as PaymentMethod[]).map((m) => (
+                  {(
+                    [
+                      "cash",
+                      "card",
+                      "transfer",
+                      "mercadopago",
+                      "check",
+                      "other",
+                    ] as PaymentMethod[]
+                  ).map((m) => (
                     <button
                       key={m}
                       className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-[color,background-color,border-color,box-shadow,opacity,transform] ${
@@ -599,9 +696,13 @@ export default function NewOperationPage() {
               </div>
               <div className="border-b border-divider/70 pb-5 mt-4">
                 <VoucherSelector
+                  paymentStatus={
+                    paymentMethod === "cash"
+                      ? "Pagado"
+                      : settings?.defaultPaymentStatus || "Pendiente"
+                  }
                   selectedTypes={selectedVoucherTypes}
                   onChange={setSelectedVoucherTypes}
-                  paymentStatus={paymentMethod === "cash" ? "Pagado" : settings?.defaultPaymentStatus || "Pendiente"}
                 />
               </div>
             </>
@@ -657,7 +758,16 @@ export default function NewOperationPage() {
               Método de Pago
             </label>
             <div className="flex flex-wrap gap-2">
-              {(["cash", "card", "transfer", "mercadopago", "check", "other"] as PaymentMethod[]).map((m) => (
+              {(
+                [
+                  "cash",
+                  "card",
+                  "transfer",
+                  "mercadopago",
+                  "check",
+                  "other",
+                ] as PaymentMethod[]
+              ).map((m) => (
                 <button
                   key={m}
                   className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,box-shadow,opacity,transform] ${
@@ -673,9 +783,13 @@ export default function NewOperationPage() {
             </div>
           </div>
           <VoucherSelector
+            paymentStatus={
+              paymentMethod === "cash"
+                ? "Pagado"
+                : settings?.defaultPaymentStatus || "Pendiente"
+            }
             selectedTypes={selectedVoucherTypes}
             onChange={setSelectedVoucherTypes}
-            paymentStatus={paymentMethod === "cash" ? "Pagado" : settings?.defaultPaymentStatus || "Pendiente"}
           />
         </div>
       )}
@@ -700,19 +814,19 @@ export default function NewOperationPage() {
       </div>
 
       <BarcodeScanner
+        error={scannerError}
         isOpen={showScanner}
+        setVideoContainer={setVideoContainer}
+        state={scannerState}
+        zoomRange={zoomRange}
+        zoomSupported={zoomSupported}
+        zoomValue={zoomValue}
         onClose={() => {
           setShowScanner(false);
           stopCameraScanner();
         }}
         onScan={() => {}}
-        setVideoContainer={setVideoContainer}
-        state={scannerState}
-        error={scannerError}
         onToggle={toggleCameraScanner}
-        zoomSupported={zoomSupported}
-        zoomRange={zoomRange}
-        zoomValue={zoomValue}
         onZoomChange={applyZoom}
       />
     </div>

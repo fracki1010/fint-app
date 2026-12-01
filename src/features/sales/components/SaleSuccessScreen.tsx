@@ -36,7 +36,7 @@ export default function SaleSuccessScreen({
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-background px-6 text-center">
       <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-success/15">
-        <CheckCircle2 size={44} className="text-success" />
+        <CheckCircle2 className="text-success" size={44} />
       </div>
       <h1 className="text-2xl font-bold text-foreground">Venta registrada</h1>
       <p className="mt-2 text-sm text-default-500">

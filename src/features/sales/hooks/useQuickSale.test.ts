@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
-
-import { buildQuickSalePayload } from "@features/sales/hooks/useQuickSale";
-import { Product, Presentation, QuickSaleItem, PriceTiers } from "@shared/types";
 import type { PaymentSplit } from "@features/sales/components/PaymentSummary";
+
+import { describe, expect, it } from "vitest";
+import { buildQuickSalePayload } from "@features/sales/hooks/useQuickSale";
+import { Product, Presentation, PriceTiers } from "@shared/types";
+import { QuickSaleItem } from "@features/sales/types";
 
 function buildProduct(overrides: Partial<Product> = {}): Product {
   return {
@@ -14,7 +15,9 @@ function buildProduct(overrides: Partial<Product> = {}): Product {
   };
 }
 
-function buildPresentation(overrides: Partial<Presentation> = {}): Presentation {
+function buildPresentation(
+  overrides: Partial<Presentation> = {},
+): Presentation {
   return {
     _id: overrides._id || "pres-1",
     name: overrides.name || "Bolsa 20kg",
@@ -33,9 +36,7 @@ describe("buildQuickSalePayload", () => {
   it("incluye presentationId en el payload cuando el item tiene presentacion", () => {
     const product = buildProduct({ _id: "p-1", name: "Alimento", price: 10 });
     const presentation = buildPresentation({ _id: "pres-1", price: 100 });
-    const items: QuickSaleItem[] = [
-      { product, presentation, quantity: 3 },
-    ];
+    const items: QuickSaleItem[] = [{ product, presentation, quantity: 3 }];
 
     const payload = buildQuickSalePayload({
       clientId: "client-1",
@@ -140,7 +141,12 @@ describe("buildQuickSalePayload", () => {
       wholesale: 80,
       distributor: 60,
     };
-    const product = buildProduct({ _id: "p-1", name: "Producto", price: 100, priceTiers });
+    const product = buildProduct({
+      _id: "p-1",
+      name: "Producto",
+      price: 100,
+      priceTiers,
+    });
     const items: QuickSaleItem[] = [{ product, quantity: 2 }];
 
     const payload = buildQuickSalePayload({
@@ -160,7 +166,12 @@ describe("buildQuickSalePayload", () => {
       wholesale: 80,
       distributor: 60,
     };
-    const product = buildProduct({ _id: "p-1", name: "Producto", price: 100, priceTiers });
+    const product = buildProduct({
+      _id: "p-1",
+      name: "Producto",
+      price: 100,
+      priceTiers,
+    });
     const items: QuickSaleItem[] = [{ product, quantity: 1 }];
 
     const payload = buildQuickSalePayload({
@@ -178,7 +189,12 @@ describe("buildQuickSalePayload", () => {
     const priceTiers: PriceTiers = {
       retail: 100,
     };
-    const product = buildProduct({ _id: "p-1", name: "Producto", price: 100, priceTiers });
+    const product = buildProduct({
+      _id: "p-1",
+      name: "Producto",
+      price: 100,
+      priceTiers,
+    });
     const items: QuickSaleItem[] = [{ product, quantity: 1 }];
 
     const payload = buildQuickSalePayload({

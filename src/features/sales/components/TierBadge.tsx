@@ -46,9 +46,7 @@ export function TierBadge({
     >
       {showIcon && <Tags size={size === "sm" ? 10 : size === "lg" ? 14 : 12} />}
       <span>{displayName}</span>
-      {tier !== "retail" && (
-        <span className="opacity-60">· {orderLabel}</span>
-      )}
+      {tier !== "retail" && <span className="opacity-60">· {orderLabel}</span>}
     </span>
   );
 }

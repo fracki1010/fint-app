@@ -1,5 +1,4 @@
 import Fuse, { IFuseOptions } from "fuse.js";
-
 import { Client } from "@shared/types";
 import { ClientMatchResult } from "@shared/types/bulkImport";
 
@@ -35,7 +34,10 @@ const FUSE_OPTIONS: IFuseOptions<Client> = {
  * }
  * ```
  */
-export function matchClientByPhone(phone: string, clients: Client[]): ClientMatchResult {
+export function matchClientByPhone(
+  phone: string,
+  clients: Client[],
+): ClientMatchResult {
   if (!phone || phone.trim().length === 0) {
     return { matched: false, isNew: true };
   }
@@ -81,7 +83,10 @@ export function matchClientByPhone(phone: string, clients: Client[]): ClientMatc
  * // Will match "Juan Pérez" with high confidence
  * ```
  */
-export function matchClientByName(name: string, clients: Client[]): ClientMatchResult {
+export function matchClientByName(
+  name: string,
+  clients: Client[],
+): ClientMatchResult {
   if (!name || name.trim().length === 0) {
     return { matched: false, isNew: true };
   }
@@ -217,6 +222,7 @@ export function calculateSimilarity(str1: string, str2: string): number {
 
   // Simple Levenshtein-based similarity
   const maxLength = Math.max(normalized1.length, normalized2.length);
+
   if (maxLength === 0) return 1.0;
 
   const distance = levenshteinDistance(normalized1, normalized2);

@@ -26,9 +26,14 @@ import {
  */
 export interface ValidationOptions {
   /** Function to search for a product by name/barcode/SKU */
-  findProduct: (query: string) => ProductSearchResult | Promise<ProductSearchResult>;
+  findProduct: (
+    query: string,
+  ) => ProductSearchResult | Promise<ProductSearchResult>;
   /** Function to match a client by name and optional phone */
-  findClient: (name: string, phone?: string) => ClientMatchResult | Promise<ClientMatchResult>;
+  findClient: (
+    name: string,
+    phone?: string,
+  ) => ClientMatchResult | Promise<ClientMatchResult>;
   /** Reference date for validation (defaults to now) */
   today?: Date;
 }
@@ -41,12 +46,16 @@ export interface ValidationOptions {
  * @param today - Reference date for date validation (defaults to now)
  * @returns Validated row with any structural errors
  */
-export function validateRowSync(row: ParsedRow, today: Date = new Date()): ValidatedRow {
+export function validateRowSync(
+  row: ParsedRow,
+  today: Date = new Date(),
+): ValidatedRow {
   const errors: string[] = [];
   const warnings: string[] = [];
 
   // Validate date is not in the future
   const dateValidation = validateDate(row.fecha, today);
+
   if (!dateValidation.valid) {
     errors.push(dateValidation.error!);
   }
@@ -67,11 +76,15 @@ export function validateRowSync(row: ParsedRow, today: Date = new Date()): Valid
   }
 
   // Check if unit price is valid if provided
-  if (row.precioUnitario !== undefined && (isNaN(row.precioUnitario) || row.precioUnitario < 0)) {
+  if (
+    row.precioUnitario !== undefined &&
+    (isNaN(row.precioUnitario) || row.precioUnitario < 0)
+  ) {
     errors.push("Precio unitario inválido");
   }
 
-  const status: ValidatedRow["status"] = errors.length > 0 ? "invalid" : "valid";
+  const status: ValidatedRow["status"] =
+    errors.length > 0 ? "invalid" : "valid";
 
   return {
     row,
@@ -104,6 +117,7 @@ export async function validateRowAsync(
 
   // Look up product
   const productResult = await options.findProduct(row.productoQuery);
+
   if (!productResult.found) {
     validated.status = "invalid";
     validated.errors.push("Producto no encontrado");
@@ -119,7 +133,11 @@ export async function validateRowAsync(
   }
 
   // Look up client
-  const clientResult = await options.findClient(row.clienteName, row.clientePhone);
+  const clientResult = await options.findClient(
+    row.clienteName,
+    row.clientePhone,
+  );
+
   if (clientResult.matched && clientResult.clientId) {
     validated.clientId = clientResult.clientId;
     validated.isNewClient = false;
@@ -159,8 +177,16 @@ export function validateDate(
   today: Date = new Date(),
 ): { valid: boolean; error?: string } {
   // Reset time components to compare dates only
-  const dateOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const todayOnly = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const dateOnly = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+  );
+  const todayOnly = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  );
 
   if (isNaN(dateOnly.getTime())) {
     return { valid: false, error: "Fecha inválida" };
@@ -179,7 +205,10 @@ export function validateDate(
  * @param quantity - The quantity to validate
  * @returns Validation result
  */
-export function validateQuantity(quantity: number): { valid: boolean; error?: string } {
+export function validateQuantity(quantity: number): {
+  valid: boolean;
+  error?: string;
+} {
   if (isNaN(quantity)) {
     return { valid: false, error: "Cantidad debe ser un número" };
   }
@@ -201,7 +230,10 @@ export function validateQuantity(quantity: number): { valid: boolean; error?: st
  * @param price - The price to validate
  * @returns Validation result
  */
-export function validatePrice(price: number): { valid: boolean; error?: string } {
+export function validatePrice(price: number): {
+  valid: boolean;
+  error?: string;
+} {
   if (isNaN(price)) {
     return { valid: false, error: "Precio inválido" };
   }
@@ -266,7 +298,9 @@ export function createValidationError(
  * @param validatedRows - Array of validated rows
  * @returns Array of validation errors
  */
-export function aggregateValidationErrors(validatedRows: ValidatedRow[]): ValidationError[] {
+export function aggregateValidationErrors(
+  validatedRows: ValidatedRow[],
+): ValidationError[] {
   const errors: ValidationError[] = [];
 
   validatedRows.forEach((validatedRow) => {
@@ -320,6 +354,7 @@ export function countRowsByStatus(rows: ValidatedRow[]): {
   return rows.reduce(
     (counts, row) => {
       counts[row.status]++;
+
       return counts;
     },
     { valid: 0, invalid: 0, warning: 0 },

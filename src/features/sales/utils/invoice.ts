@@ -1,5 +1,4 @@
 import jsPDF from "jspdf";
-
 import { Order } from "@features/sales/hooks/useOrders";
 import { Setting } from "@features/settings/hooks/useSettings";
 import { formatCurrency } from "@shared/utils/currency";

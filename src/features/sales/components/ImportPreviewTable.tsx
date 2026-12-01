@@ -16,7 +16,6 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-
 import { ValidatedRow } from "@shared/types/bulkImport";
 import { formatCurrency } from "@shared/utils/currency";
 
@@ -52,6 +51,7 @@ export function ImportPreviewTable({
   const totalPages = Math.ceil(rows.length / pageSize);
   const paginatedRows = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
+
     return rows.slice(start, start + pageSize);
   }, [rows, currentPage, pageSize]);
 
@@ -65,6 +65,7 @@ export function ImportPreviewTable({
 
   const formatPrice = (price?: number) => {
     if (price === undefined || price === null) return "-";
+
     return formatCurrency(price, "ARS");
   };
 
@@ -85,7 +86,6 @@ export function ImportPreviewTable({
       >
         <div className="flex items-center gap-1.5">
           <Icon
-            size={16}
             className={
               row.status === "valid"
                 ? "text-success"
@@ -93,12 +93,13 @@ export function ImportPreviewTable({
                   ? "text-danger"
                   : "text-warning"
             }
+            size={16}
           />
           <Chip
+            className="text-xs"
+            color={config.color}
             size="sm"
             variant="flat"
-            color={config.color}
-            className="text-xs"
           >
             {config.label}
           </Chip>
@@ -123,7 +124,12 @@ export function ImportPreviewTable({
             {row.row.clientePhone}
           </span>
         )}
-        <Chip size="sm" variant="flat" color="default" className="mt-1 w-fit text-[10px]">
+        <Chip
+          className="mt-1 w-fit text-[10px]"
+          color="default"
+          size="sm"
+          variant="flat"
+        >
           {clientInfo}
         </Chip>
       </div>
@@ -155,6 +161,7 @@ export function ImportPreviewTable({
     if (row.errors.length === 0 && row.warnings.length === 0) return null;
 
     const messages = [...row.errors, ...row.warnings];
+
     return (
       <Tooltip
         content={
@@ -170,9 +177,9 @@ export function ImportPreviewTable({
       >
         <div className="cursor-help">
           {row.status === "invalid" ? (
-            <XCircle size={16} className="text-danger" />
+            <XCircle className="text-danger" size={16} />
           ) : (
-            <AlertTriangle size={16} className="text-warning" />
+            <AlertTriangle className="text-warning" size={16} />
           )}
         </div>
       </Tooltip>
@@ -183,8 +190,8 @@ export function ImportPreviewTable({
     <div className="space-y-3">
       <div className="max-h-[400px] overflow-auto rounded-2xl border border-divider">
         <Table
-          aria-label="Tabla de vista previa de importación"
           removeWrapper
+          aria-label="Tabla de vista previa de importación"
           classNames={{
             base: "min-w-full",
             th: "bg-content2 text-default-600 text-xs font-semibold",
@@ -241,13 +248,14 @@ export function ImportPreviewTable({
         <div className="flex items-center justify-between">
           <span className="text-xs text-default-500">
             Mostrando {(currentPage - 1) * pageSize + 1} -{" "}
-            {Math.min(currentPage * pageSize, rows.length)} de {rows.length} filas
+            {Math.min(currentPage * pageSize, rows.length)} de {rows.length}{" "}
+            filas
           </span>
           <div className="flex items-center gap-2">
             <button
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              disabled={currentPage === 1}
               className="flex h-8 w-8 items-center justify-center rounded-xl border border-divider text-default-600 transition-colors hover:bg-content2 disabled:opacity-40"
+              disabled={currentPage === 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             >
               <ChevronLeft size={16} />
             </button>
@@ -255,9 +263,9 @@ export function ImportPreviewTable({
               {currentPage} / {totalPages}
             </span>
             <button
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              disabled={currentPage === totalPages}
               className="flex h-8 w-8 items-center justify-center rounded-xl border border-divider text-default-600 transition-colors hover:bg-content2 disabled:opacity-40"
+              disabled={currentPage === totalPages}
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
             >
               <ChevronRight size={16} />
             </button>

@@ -13,7 +13,10 @@ interface MercadoPagoInstance {
 
 declare global {
   interface Window {
-    MercadoPago?: new (publicKey: string, options?: { locale: string }) => MercadoPagoInstance;
+    MercadoPago?: new (
+      publicKey: string,
+      options?: { locale: string },
+    ) => MercadoPagoInstance;
   }
 }
 
@@ -26,6 +29,7 @@ export function useMercadoPago() {
     if (window.MercadoPago) return;
 
     const script = document.createElement("script");
+
     script.src = SDK_URL;
     script.async = true;
     document.body.appendChild(script);
@@ -38,13 +42,17 @@ export function useMercadoPago() {
   const openCheckout = useCallback((preferenceId: string) => {
     if (!window.MercadoPago) {
       console.error("MercadoPago SDK not loaded");
+
       return;
     }
 
     // Usamos una public key dummy o de test; en producción debe venir de env
-    const publicKey = import.meta.env.VITE_MERCADO_PAGO_PUBLIC_KEY || "TEST-00000000-0000-0000-0000-000000000000";
+    const publicKey =
+      import.meta.env.VITE_MERCADO_PAGO_PUBLIC_KEY ||
+      "TEST-00000000-0000-0000-0000-000000000000";
 
     const mp = new window.MercadoPago(publicKey, { locale: "es-AR" });
+
     mpRef.current = mp;
 
     mp.checkout({
