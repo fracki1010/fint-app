@@ -1,7 +1,13 @@
 import { useMemo, useState } from "react";
 import { Chip } from "@heroui/chip";
-
-import { Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from "@heroui/table";
+import {
+  Table,
+  TableHeader,
+  TableColumn,
+  TableBody,
+  TableRow,
+  TableCell,
+} from "@heroui/table";
 import {
   ArrowUpDown,
   Banknote,
@@ -12,14 +18,20 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-
 import {
   FinancialEmptyState,
   FinancialErrorState,
   FinancialLoadingState,
 } from "@features/financial/components/FinancialState";
-import { useTreasuryCashFlow, useTreasuryOverview } from "@features/financial/hooks/useTreasury";
-import { useCashMovements, useCreateCashMovement, useDeleteCashMovement } from "@features/financial/hooks/useCashMovements";
+import {
+  useTreasuryCashFlow,
+  useTreasuryOverview,
+} from "@features/financial/hooks/useTreasury";
+import {
+  useCashMovements,
+  useCreateCashMovement,
+  useDeleteCashMovement,
+} from "@features/financial/hooks/useCashMovements";
 import { formatCurrency } from "@shared/utils/currency";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { getErrorMessage } from "@shared/utils/errors";
@@ -81,39 +93,46 @@ function MethodTable({
       <div>
         <p className="section-kicker">{title}</p>
       </div>
-      <Table aria-label={title} removeWrapper>
-          <TableHeader>
-            <TableColumn>MÉTODO</TableColumn>
-            <TableColumn align="end">MONTO</TableColumn>
-          </TableHeader>
-          <TableBody items={entries} emptyContent="Sin datos">
-            {(entry) => (
-              <TableRow key={entry[0]}>
-                <TableCell>
-                  <Chip
-                    color={
-                      entry[0] === "cash" ? "success" :
-                      entry[0] === "card" ? "primary" :
-                      entry[0] === "transfer" ? "secondary" :
-                      entry[0] === "mercadopago" ? "warning" : "default"
-                    }
-                    variant="flat"
-                    size="sm"
-                  >
-                    {methodLabel(entry[0])}
-                  </Chip>
-                </TableCell>
-                <TableCell>
-                  <span className="font-semibold tabular-nums">{formatCurrency(entry[1], "ARS")}</span>
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-        <div className="mt-3 flex justify-between border-t border-divider/60 pt-3 text-sm font-bold">
-          <span>Total</span>
-          <span className="tabular-nums">{formatCurrency(total, "ARS")}</span>
-        </div>
+      <Table removeWrapper aria-label={title}>
+        <TableHeader>
+          <TableColumn>MÉTODO</TableColumn>
+          <TableColumn align="end">MONTO</TableColumn>
+        </TableHeader>
+        <TableBody emptyContent="Sin datos" items={entries}>
+          {(entry) => (
+            <TableRow key={entry[0]}>
+              <TableCell>
+                <Chip
+                  color={
+                    entry[0] === "cash"
+                      ? "success"
+                      : entry[0] === "card"
+                        ? "primary"
+                        : entry[0] === "transfer"
+                          ? "secondary"
+                          : entry[0] === "mercadopago"
+                            ? "warning"
+                            : "default"
+                  }
+                  size="sm"
+                  variant="flat"
+                >
+                  {methodLabel(entry[0])}
+                </Chip>
+              </TableCell>
+              <TableCell>
+                <span className="font-semibold tabular-nums">
+                  {formatCurrency(entry[1], "ARS")}
+                </span>
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
+      <div className="mt-3 flex justify-between border-t border-divider/60 pt-3 text-sm font-bold">
+        <span>Total</span>
+        <span className="tabular-nums">{formatCurrency(total, "ARS")}</span>
+      </div>
     </div>
   );
 }
@@ -132,14 +151,16 @@ function BankAccountCard({
   return (
     <div className="app-panel rounded-[28px] p-5 flex-1">
       <div className="flex items-center justify-between">
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-foreground">{name}</p>
-            <p className="truncate text-xs text-default-500">{bank}</p>
-          </div>
-          <p className="ml-4 shrink-0 text-right text-sm font-bold tabular-nums text-foreground">
-            {formatCurrency(balance, "ARS")}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-foreground">
+            {name}
           </p>
+          <p className="truncate text-xs text-default-500">{bank}</p>
         </div>
+        <p className="ml-4 shrink-0 text-right text-sm font-bold tabular-nums text-foreground">
+          {formatCurrency(balance, "ARS")}
+        </p>
+      </div>
     </div>
   );
 }
@@ -155,7 +176,11 @@ export default function TreasuryDashboard() {
 
   const overview = useTreasuryOverview(from, to);
   const cashFlow = useTreasuryCashFlow(from, to, "month");
-  const { data: cashMovements, isLoading: movLoading } = useCashMovements({ from, to, limit: 10 });
+  const { data: cashMovements, isLoading: movLoading } = useCashMovements({
+    from,
+    to,
+    limit: 10,
+  });
   const createMovement = useCreateCashMovement();
   const deleteMovement = useDeleteCashMovement();
   const { showToast } = useAppToast();
@@ -227,9 +252,7 @@ export default function TreasuryDashboard() {
       {loading && !overview.data && <FinancialLoadingState />}
 
       {/* Error state */}
-      {error && !loading && (
-        <FinancialErrorState message={error} />
-      )}
+      {error && !loading && <FinancialErrorState message={error} />}
 
       {/* Empty state */}
       {!loading && !error && overview.data && !hasData && (
@@ -327,9 +350,7 @@ export default function TreasuryDashboard() {
 
           {/* ── Cash Flow Chart ──────────────────────────────────────────── */}
           <article className="financial-card">
-            <h2 className="financial-section-title">
-              Flujo de Caja Mensual
-            </h2>
+            <h2 className="financial-section-title">Flujo de Caja Mensual</h2>
             <p className="mt-1 text-sm text-default-500">
               Ingresos (verde), egresos (rojo) y neto (azul) por período.
             </p>
@@ -359,7 +380,8 @@ export default function TreasuryDashboard() {
                   .map((point) => {
                     const inPct = (point.moneyIn / chartMax) * 100;
                     const outPct = (point.moneyOut / chartMax) * 100;
-                    const netPct = chartMax > 0 ? Math.abs(point.net) / chartMax * 100 : 0;
+                    const netPct =
+                      chartMax > 0 ? (Math.abs(point.net) / chartMax) * 100 : 0;
                     const periodLabel = point.period
                       ? new Date(point.period + "-02").toLocaleDateString(
                           "es-AR",
@@ -433,7 +455,10 @@ export default function TreasuryDashboard() {
             <div className="flex items-center gap-3">
               <Banknote className="financial-icon text-default-500" />
               <h2 className="financial-section-title">Cuentas Bancarias</h2>
-              <a href="/banking" className="ml-auto text-xs font-bold text-primary hover:text-primary/80 transition flex items-center gap-1">
+              <a
+                className="ml-auto text-xs font-bold text-primary hover:text-primary/80 transition flex items-center gap-1"
+                href="/banking"
+              >
                 <Plus size={14} />
                 Nueva
               </a>
@@ -443,9 +468,9 @@ export default function TreasuryDashboard() {
               {overview.data.balances.bankAccounts.map((acc) => (
                 <BankAccountCard
                   key={acc._id}
-                  name={acc.name}
-                  bank={acc.bank}
                   balance={acc.currentBalance}
+                  bank={acc.bank}
+                  name={acc.name}
                 />
               ))}
 
@@ -482,7 +507,9 @@ export default function TreasuryDashboard() {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="financial-section-title">Movimientos de caja</h2>
-            <p className="financial-section-subtitle">Gastos e ingresos no asociados a compras/ventas</p>
+            <p className="financial-section-subtitle">
+              Gastos e ingresos no asociados a compras/ventas
+            </p>
           </div>
           <button
             className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90"
@@ -496,34 +523,58 @@ export default function TreasuryDashboard() {
 
         <div className="rounded-2xl border border-divider/15 bg-gradient-to-br from-content1 to-content2/40">
           {movLoading ? (
-            <div className="py-8 text-center text-sm text-default-400">Cargando...</div>
+            <div className="py-8 text-center text-sm text-default-400">
+              Cargando...
+            </div>
           ) : !cashMovements?.movements?.length ? (
             <div className="py-8 text-center">
-              <Wallet size={24} className="mx-auto mb-2 text-default-300" />
-              <p className="text-sm text-default-500">Sin movimientos manuales</p>
-              <p className="mt-1 text-xs text-default-400">Registrá gastos como sueldos, servicios, etc.</p>
+              <Wallet className="mx-auto mb-2 text-default-300" size={24} />
+              <p className="text-sm text-default-500">
+                Sin movimientos manuales
+              </p>
+              <p className="mt-1 text-xs text-default-400">
+                Registrá gastos como sueldos, servicios, etc.
+              </p>
             </div>
           ) : (
             <div className="divide-y divide-divider/10">
               {cashMovements.movements.map((mov) => (
-                <div key={mov._id} className="flex items-center gap-3 px-4 py-3 hover:bg-content2/30 transition-colors group">
-                  <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                    mov.type === "expense" ? "bg-danger/10 text-danger" : "bg-success/10 text-success"
-                  }`}>
-                    {mov.type === "expense" ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
+                <div
+                  key={mov._id}
+                  className="flex items-center gap-3 px-4 py-3 hover:bg-content2/30 transition-colors group"
+                >
+                  <div
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                      mov.type === "expense"
+                        ? "bg-danger/10 text-danger"
+                        : "bg-success/10 text-success"
+                    }`}
+                  >
+                    {mov.type === "expense" ? (
+                      <TrendingDown size={14} />
+                    ) : (
+                      <TrendingUp size={14} />
+                    )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <p className="text-sm font-semibold text-foreground capitalize">{mov.category}</p>
+                      <p className="text-sm font-semibold text-foreground capitalize">
+                        {mov.category}
+                      </p>
                       {mov.description && (
-                        <span className="truncate text-xs text-default-400">· {mov.description}</span>
+                        <span className="truncate text-xs text-default-400">
+                          · {mov.description}
+                        </span>
                       )}
                     </div>
                     <p className="text-[11px] text-default-400">{mov.date}</p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className={`text-sm font-bold ${mov.type === "expense" ? "text-danger" : "text-success"}`}>
-                      {mov.type === "expense" ? "−" : "+"}{formatCurrency(mov.amount, "ARS")}
+                    <p
+                      className={`text-sm font-bold ${mov.type === "expense" ? "text-danger" : "text-success"}`}
+                    >
+                      {mov.type === "expense" ? "−" : "+"}
+                      {formatCurrency(mov.amount, "ARS")}
                     </p>
                   </div>
                   <button
@@ -532,7 +583,14 @@ export default function TreasuryDashboard() {
                     onClick={() => {
                       if (window.confirm("¿Eliminar este movimiento?")) {
                         deleteMovement.mutate(mov._id, {
-                          onError: (err) => showToast({ variant: "error", message: getErrorMessage(err, "Error al eliminar") }),
+                          onError: (err) =>
+                            showToast({
+                              variant: "error",
+                              message: getErrorMessage(
+                                err,
+                                "Error al eliminar",
+                              ),
+                            }),
                         });
                       }
                     }}
@@ -548,16 +606,28 @@ export default function TreasuryDashboard() {
         {cashMovements && cashMovements.total > 0 && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-xl bg-content2/40 px-4 py-3 text-center">
-              <p className="text-[11px] text-default-400 font-semibold uppercase tracking-wider">Total ingresos</p>
-              <p className="text-lg font-bold text-success">{formatCurrency(cashMovements.incomeTotal, "ARS")}</p>
+              <p className="text-[11px] text-default-400 font-semibold uppercase tracking-wider">
+                Total ingresos
+              </p>
+              <p className="text-lg font-bold text-success">
+                {formatCurrency(cashMovements.incomeTotal, "ARS")}
+              </p>
             </div>
             <div className="rounded-xl bg-content2/40 px-4 py-3 text-center">
-              <p className="text-[11px] text-default-400 font-semibold uppercase tracking-wider">Total egresos</p>
-              <p className="text-lg font-bold text-danger">{formatCurrency(cashMovements.expenseTotal, "ARS")}</p>
+              <p className="text-[11px] text-default-400 font-semibold uppercase tracking-wider">
+                Total egresos
+              </p>
+              <p className="text-lg font-bold text-danger">
+                {formatCurrency(cashMovements.expenseTotal, "ARS")}
+              </p>
             </div>
             <div className="rounded-xl bg-content2/40 px-4 py-3 text-center">
-              <p className="text-[11px] text-default-400 font-semibold uppercase tracking-wider">Balance</p>
-              <p className={`text-lg font-bold ${cashMovements.balance >= 0 ? "text-primary" : "text-danger"}`}>
+              <p className="text-[11px] text-default-400 font-semibold uppercase tracking-wider">
+                Balance
+              </p>
+              <p
+                className={`text-lg font-bold ${cashMovements.balance >= 0 ? "text-primary" : "text-danger"}`}
+              >
                 {formatCurrency(cashMovements.balance, "ARS")}
               </p>
             </div>
@@ -567,14 +637,24 @@ export default function TreasuryDashboard() {
 
       {/* ── Cash Movement Form ── */}
       <CashMovementForm
-        isOpen={showMovForm}
         isDesktop={true}
+        isOpen={showMovForm}
         submitting={createMovement.isPending}
         onClose={() => setShowMovForm(false)}
         onSubmit={(data) => {
           createMovement.mutate(data, {
-            onSuccess: () => { setShowMovForm(false); showToast({ variant: "success", message: "Movimiento registrado" }); },
-            onError: (err) => showToast({ variant: "error", message: getErrorMessage(err, "Error al crear movimiento") }),
+            onSuccess: () => {
+              setShowMovForm(false);
+              showToast({
+                variant: "success",
+                message: "Movimiento registrado",
+              });
+            },
+            onError: (err) =>
+              showToast({
+                variant: "error",
+                message: getErrorMessage(err, "Error al crear movimiento"),
+              }),
           });
         }}
       />

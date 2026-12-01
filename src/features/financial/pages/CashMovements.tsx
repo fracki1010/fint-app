@@ -1,15 +1,17 @@
+import type { CashMovement } from "@features/financial/types";
+
 import { useState } from "react";
 import { Plus, Trash2, Loader2, Wallet } from "lucide-react";
 import { Button } from "@heroui/button";
 import { formatCurrency } from "@shared/utils/currency";
 import { formatDate } from "@shared/utils/date";
 import { useAppToast } from "@features/notifications/components/AppToast";
+
 import {
   useCashMovements,
   useCreateCashMovement,
   useDeleteCashMovement,
 } from "../hooks/useCashMovements";
-import type { CashMovement } from "@shared/types";
 
 export default function CashMovementsPage() {
   const { showToast } = useAppToast();
@@ -64,8 +66,10 @@ export default function CashMovementsPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Wallet size={20} className="text-primary" />
-          <h1 className="text-lg font-bold text-foreground">Movimientos de Caja</h1>
+          <Wallet className="text-primary" size={20} />
+          <h1 className="text-lg font-bold text-foreground">
+            Movimientos de Caja
+          </h1>
         </div>
         <Button
           color="primary"
@@ -79,56 +83,78 @@ export default function CashMovementsPage() {
 
       {showForm && (
         <form
-          onSubmit={handleSubmit}
           className="rounded-2xl border border-default-200 bg-content1 p-4 space-y-3"
+          onSubmit={handleSubmit}
         >
           <div className="grid grid-cols-2 gap-3">
             <input
-              type="date"
               required
-              value={formData.date}
-              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
               className="rounded-xl border border-default-200 bg-background px-3 py-2 text-sm"
+              type="date"
+              value={formData.date}
+              onChange={(e) =>
+                setFormData({ ...formData, date: e.target.value })
+              }
             />
             <select
-              value={formData.type}
-              onChange={(e) => setFormData({ ...formData, type: e.target.value as "income" | "expense" })}
               className="rounded-xl border border-default-200 bg-background px-3 py-2 text-sm"
+              value={formData.type}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  type: e.target.value as "income" | "expense",
+                })
+              }
             >
               <option value="expense">Egreso</option>
               <option value="income">Ingreso</option>
             </select>
           </div>
           <input
-            type="text"
+            required
+            className="w-full rounded-xl border border-default-200 bg-background px-3 py-2 text-sm"
             placeholder="Categoría"
-            required
-            value={formData.category}
-            onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-            className="w-full rounded-xl border border-default-200 bg-background px-3 py-2 text-sm"
-          />
-          <input
-            type="number"
-            placeholder="Monto"
-            required
-            min="0.01"
-            step="0.01"
-            value={formData.amount}
-            onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-            className="w-full rounded-xl border border-default-200 bg-background px-3 py-2 text-sm"
-          />
-          <input
             type="text"
-            placeholder="Descripción (opcional)"
-            value={formData.description}
-            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+            value={formData.category}
+            onChange={(e) =>
+              setFormData({ ...formData, category: e.target.value })
+            }
+          />
+          <input
+            required
             className="w-full rounded-xl border border-default-200 bg-background px-3 py-2 text-sm"
+            min="0.01"
+            placeholder="Monto"
+            step="0.01"
+            type="number"
+            value={formData.amount}
+            onChange={(e) =>
+              setFormData({ ...formData, amount: e.target.value })
+            }
+          />
+          <input
+            className="w-full rounded-xl border border-default-200 bg-background px-3 py-2 text-sm"
+            placeholder="Descripción (opcional)"
+            type="text"
+            value={formData.description}
+            onChange={(e) =>
+              setFormData({ ...formData, description: e.target.value })
+            }
           />
           <div className="flex gap-2">
-            <Button type="submit" color="primary" size="sm" isLoading={createMutation.isPending}>
+            <Button
+              color="primary"
+              isLoading={createMutation.isPending}
+              size="sm"
+              type="submit"
+            >
               Guardar
             </Button>
-            <Button variant="bordered" size="sm" onPress={() => setShowForm(false)}>
+            <Button
+              size="sm"
+              variant="bordered"
+              onPress={() => setShowForm(false)}
+            >
               Cancelar
             </Button>
           </div>
@@ -141,7 +167,9 @@ export default function CashMovementsPage() {
         </div>
       ) : !data?.movements?.length ? (
         <div className="rounded-2xl border border-default-200 bg-default-50/50 p-8 text-center">
-          <p className="text-sm text-default-500">No hay movimientos registrados</p>
+          <p className="text-sm text-default-500">
+            No hay movimientos registrados
+          </p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -167,14 +195,18 @@ export default function CashMovementsPage() {
                   {formatCurrency(m.amount, "ARS")}
                 </p>
                 {m.description && (
-                  <p className="text-xs text-default-500 truncate">{m.description}</p>
+                  <p className="text-xs text-default-500 truncate">
+                    {m.description}
+                  </p>
                 )}
-                <p className="text-[10px] text-default-400">{formatDate(m.date)}</p>
+                <p className="text-[10px] text-default-400">
+                  {formatDate(m.date)}
+                </p>
               </div>
               <button
+                className="rounded-lg p-2 text-default-400 hover:bg-danger/10 hover:text-danger transition"
                 type="button"
                 onClick={() => handleDelete(m._id)}
-                className="rounded-lg p-2 text-default-400 hover:bg-danger/10 hover:text-danger transition"
               >
                 <Trash2 size={14} />
               </button>

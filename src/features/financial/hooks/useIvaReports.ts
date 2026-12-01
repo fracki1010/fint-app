@@ -1,13 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
+import type { IvaReport } from "@features/financial/types";
 
+import { useQuery } from "@tanstack/react-query";
 import api from "@shared/api/axios";
-import type { IvaReport } from "@shared/types";
 
 export function useIvaPurchases(from?: string, to?: string) {
   const query = useQuery({
     queryKey: ["iva", "purchases", { from, to }],
     queryFn: async () => {
       const params: Record<string, string> = {};
+
       if (from) params.from = from;
       if (to) params.to = to;
 
@@ -33,6 +34,7 @@ export function useIvaSales(from?: string, to?: string) {
     queryKey: ["iva", "sales", { from, to }],
     queryFn: async () => {
       const params: Record<string, string> = {};
+
       if (from) params.from = from;
       if (to) params.to = to;
 

@@ -1,6 +1,11 @@
+import type {
+  IvaReport,
+  IvaReportPeriod,
+  IvaReportDetail,
+} from "@features/financial/types";
+
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, FileText, Receipt } from "lucide-react";
-
 import {
   Table,
   TableHeader,
@@ -10,16 +15,17 @@ import {
   TableCell,
 } from "@heroui/table";
 import { Chip } from "@heroui/chip";
-
 import {
   FinancialEmptyState,
   FinancialErrorState,
   FinancialLoadingState,
 } from "@features/financial/components/FinancialState";
-import { useIvaPurchases, useIvaSales } from "@features/financial/hooks/useIvaReports";
+import {
+  useIvaPurchases,
+  useIvaSales,
+} from "@features/financial/hooks/useIvaReports";
 import { formatCurrency } from "@shared/utils/currency";
 import { formatDateShort } from "@shared/utils/date";
-import type { IvaReport, IvaReportPeriod, IvaReportDetail } from "@shared/types";
 
 /* ── Types ──────────────────────────────────────────────────────────── */
 
@@ -46,6 +52,7 @@ function monthInputToFrom(v: string) {
 function monthInputToTo(v: string) {
   const [y, m] = v.split("-").map(Number);
   const lastDay = new Date(y, m, 0).getDate();
+
   return `${v}-${String(lastDay).padStart(2, "0")}`;
 }
 
@@ -89,6 +96,7 @@ function SummaryCards({ data }: { data: IvaReport }) {
 function formatPeriod(period: string): string {
   const [y, m] = period.split("-").map(Number);
   const date = new Date(y, m - 1);
+
   return date.toLocaleDateString("es-AR", {
     month: "long",
     year: "numeric",
@@ -110,6 +118,7 @@ function PeriodRow({
 }) {
   const periodDetails = details.filter((d) => {
     const dPeriod = d.date.slice(0, 7);
+
     return dPeriod === period.period;
   });
 
@@ -122,8 +131,8 @@ function PeriodRow({
       >
         <TableCell>
           <button
-            type="button"
             className="flex items-center gap-2 text-sm font-medium text-foreground"
+            type="button"
           >
             {isExpanded ? (
               <ChevronDown className="h-4 w-4 text-default-400" />
@@ -150,7 +159,7 @@ function PeriodRow({
       </TableRow>
       {isExpanded && periodDetails.length > 0 && (
         <TableRow>
-          <TableCell colSpan={5} className="bg-content2/30 p-0">
+          <TableCell className="bg-content2/30 p-0" colSpan={5}>
             <div className="px-6 py-4">
               <DetailTable details={periodDetails} />
             </div>
@@ -164,12 +173,14 @@ function PeriodRow({
 /* ── Detail table ───────────────────────────────────────────────────── */
 
 function DetailTable({ details }: { details: IvaReportDetail[] }) {
-  const hasTaxId = details.some(
-    (d) => d.supplier?.taxId || d.client?.taxId,
-  );
+  const hasTaxId = details.some((d) => d.supplier?.taxId || d.client?.taxId);
 
   return (
-    <Table aria-label="Detalle del período" removeWrapper classNames={{ table: "text-xs" }}>
+    <Table
+      removeWrapper
+      aria-label="Detalle del período"
+      classNames={{ table: "text-xs" }}
+    >
       <TableHeader>
         <TableColumn>FECHA</TableColumn>
         <TableColumn>RAZÓN SOCIAL</TableColumn>
@@ -178,11 +189,14 @@ function DetailTable({ details }: { details: IvaReportDetail[] }) {
         <TableColumn align="end">IVA</TableColumn>
         <TableColumn align="end">TOTAL</TableColumn>
       </TableHeader>
-      <TableBody items={details} emptyContent="Sin movimientos en este período">
+      <TableBody emptyContent="Sin movimientos en este período" items={details}>
         {(detail) => {
           const entity = detail.supplier ?? detail.client;
+
           return (
-            <TableRow key={`${detail.date}-${detail.purchaseId ?? detail.orderId ?? Math.random()}`}>
+            <TableRow
+              key={`${detail.date}-${detail.purchaseId ?? detail.orderId ?? Math.random()}`}
+            >
               <TableCell className="text-xs text-default-600">
                 {formatDateShort(detail.date)}
               </TableCell>
@@ -191,10 +205,12 @@ function DetailTable({ details }: { details: IvaReportDetail[] }) {
               </TableCell>
               <TableCell className="font-mono text-xs text-default-500">
                 {hasTaxId && entity?.taxId ? (
-                  <Chip size="sm" variant="flat" color="default">
+                  <Chip color="default" size="sm" variant="flat">
                     {entity.taxId}
                   </Chip>
-                ) : "-"}
+                ) : (
+                  "-"
+                )}
               </TableCell>
               <TableCell className="text-right font-mono text-xs tabular-nums">
                 {formatCurrency(detail.netAmount, "ARS")}
@@ -223,8 +239,14 @@ function ReportTab({ tab }: { tab: Tab }) {
   const [toInput, setToInput] = useState(initial.inputValue);
   const [expandedPeriod, setExpandedPeriod] = useState<string | null>(null);
 
-  const purchases = useIvaPurchases(tab === "purchases" ? from : undefined, tab === "purchases" ? to : undefined);
-  const sales = useIvaSales(tab === "sales" ? from : undefined, tab === "sales" ? to : undefined);
+  const purchases = useIvaPurchases(
+    tab === "purchases" ? from : undefined,
+    tab === "purchases" ? to : undefined,
+  );
+  const sales = useIvaSales(
+    tab === "sales" ? from : undefined,
+    tab === "sales" ? to : undefined,
+  );
 
   const query = tab === "purchases" ? purchases : sales;
   const { data, loading, error } = query;
@@ -294,45 +316,45 @@ function ReportTab({ tab }: { tab: Tab }) {
             <div>
               <p className="section-kicker">Resumen por período</p>
             </div>
-              <Table aria-label="Períodos" removeWrapper>
-                <TableHeader>
-                  <TableColumn>PERÍODO</TableColumn>
-                  <TableColumn align="end">NETO</TableColumn>
-                  <TableColumn align="end">IVA</TableColumn>
-                  <TableColumn align="end">TOTAL</TableColumn>
-                  <TableColumn align="center">COMPROBANTES</TableColumn>
-                </TableHeader>
-                <TableBody items={data.periods}>
-                  {(period) => (
-                    <PeriodRow
-                      key={period.period}
-                      period={period}
-                      details={data.details}
-                      isExpanded={expandedPeriod === period.period}
-                      onToggle={() => togglePeriod(period.period)}
-                    />
-                  )}
-                </TableBody>
-              </Table>
+            <Table removeWrapper aria-label="Períodos">
+              <TableHeader>
+                <TableColumn>PERÍODO</TableColumn>
+                <TableColumn align="end">NETO</TableColumn>
+                <TableColumn align="end">IVA</TableColumn>
+                <TableColumn align="end">TOTAL</TableColumn>
+                <TableColumn align="center">COMPROBANTES</TableColumn>
+              </TableHeader>
+              <TableBody items={data.periods}>
+                {(period) => (
+                  <PeriodRow
+                    key={period.period}
+                    details={data.details}
+                    isExpanded={expandedPeriod === period.period}
+                    period={period}
+                    onToggle={() => togglePeriod(period.period)}
+                  />
+                )}
+              </TableBody>
+            </Table>
 
-              {/* Totals row */}
-              <div className="flex items-center justify-between border-t border-divider/60 px-4 py-3 text-sm font-semibold">
-                <span>TOTALES</span>
-                <div className="flex items-center gap-6">
-                  <span className="w-28 text-right font-mono tabular-nums">
-                    {formatCurrency(data.totals.netAmount, "ARS")}
-                  </span>
-                  <span className="w-28 text-right font-mono tabular-nums text-primary">
-                    {formatCurrency(data.totals.tax, "ARS")}
-                  </span>
-                  <span className="w-28 text-right font-mono tabular-nums">
-                    {formatCurrency(data.totals.total, "ARS")}
-                  </span>
-                  <span className="w-24 text-center text-default-500">
-                    {data.periods.reduce((s, p) => s + p.count, 0)} comp.
-                  </span>
-                </div>
+            {/* Totals row */}
+            <div className="flex items-center justify-between border-t border-divider/60 px-4 py-3 text-sm font-semibold">
+              <span>TOTALES</span>
+              <div className="flex items-center gap-6">
+                <span className="w-28 text-right font-mono tabular-nums">
+                  {formatCurrency(data.totals.netAmount, "ARS")}
+                </span>
+                <span className="w-28 text-right font-mono tabular-nums text-primary">
+                  {formatCurrency(data.totals.tax, "ARS")}
+                </span>
+                <span className="w-28 text-right font-mono tabular-nums">
+                  {formatCurrency(data.totals.total, "ARS")}
+                </span>
+                <span className="w-24 text-center text-default-500">
+                  {data.periods.reduce((s, p) => s + p.count, 0)} comp.
+                </span>
               </div>
+            </div>
           </div>
         </>
       )}
@@ -365,15 +387,16 @@ export default function IvaReports() {
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.key;
+
           return (
             <button
               key={tab.key}
-              type="button"
               className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all ${
                 isActive
                   ? "bg-background text-foreground shadow-sm"
                   : "text-default-500 hover:text-default-700"
               }`}
+              type="button"
               onClick={() => setActiveTab(tab.key)}
             >
               <Icon className="h-4 w-4" />

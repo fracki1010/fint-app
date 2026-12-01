@@ -1,6 +1,10 @@
+import type {
+  CashMovement,
+  CashMovementResponse,
+} from "@features/financial/types";
+
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@shared/api/axios";
-import type { CashMovement, CashMovementResponse } from "@shared/types";
 
 export function useCashMovements(params?: {
   from?: string;
@@ -14,6 +18,7 @@ export function useCashMovements(params?: {
     queryKey: ["cash-movements", params],
     queryFn: async () => {
       const searchParams = new URLSearchParams();
+
       if (params?.from) searchParams.set("from", params.from);
       if (params?.to) searchParams.set("to", params.to);
       if (params?.category) searchParams.set("category", params.category);
@@ -24,6 +29,7 @@ export function useCashMovements(params?: {
       const response = await api.get<CashMovementResponse>(
         `/cash-movements?${searchParams.toString()}`,
       );
+
       return response.data;
     },
   });
@@ -41,6 +47,7 @@ export function useCreateCashMovement() {
       description?: string;
     }) => {
       const response = await api.post<CashMovement>("/cash-movements", data);
+
       return response.data;
     },
     onSuccess: () => {
