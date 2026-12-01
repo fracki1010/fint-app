@@ -1,17 +1,19 @@
+import type { InventorySnapshot } from "@features/inventory/types";
+
 import { useState } from "react";
 import { Loader2, Camera, History, AlertCircle } from "lucide-react";
 import { Button } from "@heroui/button";
 import { Chip } from "@heroui/chip";
 import { Modal, ModalContent, ModalBody, ModalHeader } from "@heroui/modal";
+import { PaginationBar } from "@shared/components/PaginationBar";
+import { formatCurrency } from "@shared/utils/currency";
+import { formatDateTime } from "@shared/utils/date";
+
 import {
   useInventorySnapshots,
   useInventorySnapshot,
   useTriggerSnapshot,
 } from "../hooks/useInventorySnapshots";
-import type { InventorySnapshot } from "@shared/types";
-import { PaginationBar } from "@shared/components/PaginationBar";
-import { formatCurrency } from "@shared/utils/currency";
-import { formatDateTime } from "@shared/utils/date";
 
 export default function InventorySnapshotsPage() {
   const [page, setPage] = useState(1);
@@ -19,8 +21,10 @@ export default function InventorySnapshotsPage() {
   const limit = 15;
 
   const { data, isLoading, refetch } = useInventorySnapshots(page, limit);
-  const { data: snapshotDetail, isLoading: loadingDetail } = useInventorySnapshot(selectedId || "");
-  const { mutateAsync: triggerSnapshot, isPending: isTriggering } = useTriggerSnapshot();
+  const { data: snapshotDetail, isLoading: loadingDetail } =
+    useInventorySnapshot(selectedId || "");
+  const { mutateAsync: triggerSnapshot, isPending: isTriggering } =
+    useTriggerSnapshot();
 
   const snapshots = data?.snapshots ?? [];
   const totalPages = data?.totalPages ?? 1;
@@ -37,9 +41,17 @@ export default function InventorySnapshotsPage() {
   const getTriggeredByBadge = (triggeredBy: string) => {
     switch (triggeredBy) {
       case "manual":
-        return <Chip color="primary" variant="flat" size="sm">Manual</Chip>;
+        return (
+          <Chip color="primary" size="sm" variant="flat">
+            Manual
+          </Chip>
+        );
       case "auto_close":
-        return <Chip color="warning" variant="flat" size="sm">Cierre de Caja</Chip>;
+        return (
+          <Chip color="warning" size="sm" variant="flat">
+            Cierre de Caja
+          </Chip>
+        );
       default:
         return <Chip size="sm">{triggeredBy}</Chip>;
     }
@@ -60,8 +72,8 @@ export default function InventorySnapshotsPage() {
           </div>
           <Button
             color="primary"
-            onPress={handleTrigger}
             isLoading={isTriggering}
+            onPress={handleTrigger}
           >
             <Camera className="w-4 h-4 mr-2" />
             Tomar Snapshot
@@ -119,7 +131,9 @@ export default function InventorySnapshotsPage() {
                       onClick={() => setSelectedId(snapshot._id)}
                     >
                       <td className="py-3 px-4 font-medium">
-                        {formatDateTime(snapshot.snapshotDate || snapshot.createdAt)}
+                        {formatDateTime(
+                          snapshot.snapshotDate || snapshot.createdAt,
+                        )}
                       </td>
                       <td className="py-3 px-4">
                         {getTriggeredByBadge(snapshot.triggeredBy)}
@@ -131,7 +145,7 @@ export default function InventorySnapshotsPage() {
                         {formatCurrency(snapshot.stockValue)}
                       </td>
                       <td className="py-3 px-4 text-center">
-                        <Button variant="light" size="sm">
+                        <Button size="sm" variant="light">
                           Ver detalle
                         </Button>
                       </td>
@@ -150,9 +164,9 @@ export default function InventorySnapshotsPage() {
               to={Math.min(page * limit, data?.total ?? 0)}
               total={data?.total ?? 0}
               totalPages={totalPages}
-              onPrev={() => setPage((p) => Math.max(1, p - 1))}
               onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
               onPage={setPage}
+              onPrev={() => setPage((p) => Math.max(1, p - 1))}
             />
           )}
         </div>
@@ -161,8 +175,8 @@ export default function InventorySnapshotsPage() {
       {/* Detail Modal */}
       <Modal
         isOpen={!!selectedId}
-        onClose={() => setSelectedId(null)}
         size="4xl"
+        onClose={() => setSelectedId(null)}
       >
         <ModalContent>
           {loadingDetail ? (
@@ -175,10 +189,14 @@ export default function InventorySnapshotsPage() {
             <>
               <ModalHeader className="flex flex-col gap-1">
                 <span className="text-lg font-bold">
-                  Snapshot — {formatDateTime(snapshotDetail.snapshotDate || snapshotDetail.createdAt)}
+                  Snapshot —{" "}
+                  {formatDateTime(
+                    snapshotDetail.snapshotDate || snapshotDetail.createdAt,
+                  )}
                 </span>
                 <span className="text-sm text-default-500 font-normal">
-                  {snapshotDetail.productCount} productos · Valor total: {formatCurrency(snapshotDetail.stockValue)}
+                  {snapshotDetail.productCount} productos · Valor total:{" "}
+                  {formatCurrency(snapshotDetail.stockValue)}
                   {" · "}
                   {getTriggeredByBadge(snapshotDetail.triggeredBy)}
                 </span>
@@ -208,12 +226,25 @@ export default function InventorySnapshotsPage() {
                       </thead>
                       <tbody>
                         {snapshotDetail.items.map((item, idx) => (
-                          <tr key={item.productId || idx} className="border-b last:border-0 hover:bg-default-50">
-                            <td className="py-2 px-3 font-medium">{item.productName}</td>
-                            <td className="py-2 px-3 text-default-500">{item.sku || "-"}</td>
-                            <td className="py-2 px-3 text-right">{item.stock}</td>
-                            <td className="py-2 px-3 text-right">{formatCurrency(item.costPrice)}</td>
-                            <td className="py-2 px-3 text-right font-medium">{formatCurrency(item.stockValue)}</td>
+                          <tr
+                            key={item.productId || idx}
+                            className="border-b last:border-0 hover:bg-default-50"
+                          >
+                            <td className="py-2 px-3 font-medium">
+                              {item.productName}
+                            </td>
+                            <td className="py-2 px-3 text-default-500">
+                              {item.sku || "-"}
+                            </td>
+                            <td className="py-2 px-3 text-right">
+                              {item.stock}
+                            </td>
+                            <td className="py-2 px-3 text-right">
+                              {formatCurrency(item.costPrice)}
+                            </td>
+                            <td className="py-2 px-3 text-right font-medium">
+                              {formatCurrency(item.stockValue)}
+                            </td>
                           </tr>
                         ))}
                       </tbody>
