@@ -15,6 +15,7 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 
 import { useClients } from "@features/clients/hooks/useClients";
+import { useAuth } from "@features/auth/hooks/useAuth";
 import { useProducts } from "@features/products/hooks/useProducts";
 import { useOrders } from "@features/sales/hooks/useOrders";
 import { useSettings } from "@features/settings/hooks/useSettings";
@@ -60,6 +61,18 @@ export default function NewOperationPage() {
   const [clientSearch, setClientSearch] = useState("");
   const [productSearch, setProductSearch] = useState("");
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+  const { user } = useAuth();
+  const isSucursal = user?.role === "sucursal";
+  // Sucursal users sell only to Consumidor Final; the backend enforces the same rule.
+  const chooseClient = (client: Client | null) => {
+    if (isSucursal && client?.name !== "Consumidor Final") return;
+    setSelectedClient(client);
+  };
+  useEffect(() => {
+    if (!isSucursal || selectedClient) return;
+    const generic = clients.find((c) => c.name === "Consumidor Final");
+    if (generic) setSelectedClient(generic);
+  }, [isSucursal, clients, selectedClient]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
   const [notes, setNotes] = useState("");
@@ -383,7 +396,7 @@ export default function NewOperationPage() {
                         key={c._id}
                         className="w-full border-b border-divider/60 px-4 py-3 text-left transition hover:bg-content2/60 last:border-0"
                         onClick={() => {
-                          setSelectedClient(c);
+                          chooseClient(c);
                           setClientSearch("");
                         }}
                         type="button"
@@ -412,7 +425,7 @@ export default function NewOperationPage() {
                 <button
                   aria-label="Quitar cliente"
                   className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-danger transition hover:bg-danger/10"
-                  onClick={() => setSelectedClient(null)}
+                  onClick={() => chooseClient(null)}
                   type="button"
                 >
                   <X size={14} />

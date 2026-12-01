@@ -18,6 +18,7 @@ import { useQuickSale } from "@features/sales/hooks/useQuickSale";
 import { useIsDesktop } from "@shared/hooks/useIsDesktop";
 import { useSettings } from "@features/settings/hooks/useSettings";
 import { useClients } from "@features/clients/hooks/useClients";
+import { useAuth } from "@features/auth/hooks/useAuth";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { getErrorMessage } from "@shared/utils/errors";
 import { formatCurrency } from "@shared/utils/currency";
@@ -59,6 +60,13 @@ export default function QuickSalePage() {
   const { clients } = useClients();
 
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+  const { user } = useAuth();
+  const isSucursal = user?.role === "sucursal";
+  // Sucursal users sell only to Consumidor Final; the backend enforces the same rule.
+  const chooseClient = (client: Client | null) => {
+    if (isSucursal && client?.name !== "Consumidor Final") return;
+    setSelectedClient(client);
+  };
   const [showScanner, setShowScanner] = useState(false);
   const [showClientSearch, setShowClientSearch] = useState(false);
   const [clientSearch, setClientSearch] = useState("");
@@ -495,7 +503,7 @@ export default function QuickSalePage() {
                     <button
                       key={c._id}
                       className="rounded-full border border-divider/30 bg-content2/40 px-2.5 py-1 text-[11px] font-semibold text-default-600 transition hover:border-primary/30 hover:text-primary"
-                      onClick={() => setSelectedClient(c)}
+                      onClick={() => chooseClient(c)}
                       type="button"
                     >
                       {c.name}
@@ -535,7 +543,7 @@ export default function QuickSalePage() {
                         key={c._id}
                         className="w-full border-b border-divider/60 px-4 py-2.5 text-left text-sm last:border-0 hover:bg-content2/60"
                         onClick={() => {
-                          setSelectedClient(c);
+                          chooseClient(c);
                           setShowClientSearch(false);
                           setClientSearch("");
                         }}
