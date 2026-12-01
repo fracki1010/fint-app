@@ -12,9 +12,16 @@ import {
   useTransferStock,
 } from "@features/locations/hooks/useLocations";
 import ProductSearchSelect, { type SearchableProduct } from "@features/locations/components/ProductSearchSelect";
-import type { LocationKind } from "@features/locations/types";
+import type { LocationKind, TransferPaymentMethod } from "@features/locations/types";
 
 type ActionKind = "create" | "load" | "transfer";
+
+const PAID_METHOD_OPTIONS: { value: TransferPaymentMethod; label: string }[] = [
+  { value: "cash", label: "Efectivo" },
+  { value: "card", label: "Tarjeta" },
+  { value: "transfer", label: "Transferencia" },
+  { value: "mercadopago", label: "MercadoPago" },
+];
 
 interface ResultState {
   title: string;
@@ -122,7 +129,6 @@ export default function LocationsPage() {
 
   const { products } = useProducts();
   const deposits = locations.filter((l) => l.kind === "deposito");
-  const branches = locations.filter((l) => l.kind === "sucursal");
 
   // Create
   const createLocation = useCreateLocation();
@@ -177,12 +183,18 @@ export default function LocationsPage() {
     );
   };
 
-  // Transfer: the product list and the quantity limit come from the origin deposit's real stock.
+  // Transfer: the product list and the quantity limit come from the origin's real stock.
   const transfer = useTransferStock();
   const [fromId, setFromId] = useState("");
   const [toId, setToId] = useState("");
   const [productId, setProductId] = useState("");
   const [quantity, setQuantity] = useState("");
+  // Returns from a sucursal: were the products sold there already paid, and with which method.
+  const [paidAnswer, setPaidAnswer] = useState<"" | "yes" | "no">("");
+  const [paidMethod, setPaidMethod] = useState<TransferPaymentMethod | "">("");
+
+  const originIsBranch = locations.find((l) => l._id === fromId)?.kind === "sucursal";
+  const paidAnswered = !originIsBranch || paidAnswer === "no" || (paidAnswer === "yes" && paidMethod !== "");
 
   const { data: originStock = [], isLoading: originLoading } = useLocationStock(fromId || null);
   const { data: destinationStockRows = [] } = useLocationStock(toId || null);
@@ -214,8 +226,13 @@ export default function LocationsPage() {
 
   const handleTransfer = (e: React.FormEvent) => {
     e.preventDefault();
+    const payment = originIsBranch
+      ? paidAnswer === "yes"
+        ? { paid: true, paymentMethod: paidMethod as TransferPaymentMethod }
+        : { paid: false }
+      : {};
     transfer.mutate(
-      { fromLocationId: fromId, toLocationId: toId, productId, quantity: requested },
+      { fromLocationId: fromId, toLocationId: toId, productId, quantity: requested, ...payment },
       {
         onSuccess: (data: {
           product: string;
@@ -232,6 +249,8 @@ export default function LocationsPage() {
           });
           setQuantity("");
           setProductId("");
+          setPaidAnswer("");
+          setPaidMethod("");
           closeDrawer();
         },
         onError: (error) =>
@@ -388,7 +407,7 @@ export default function LocationsPage() {
       )}
 
       {isAdmin && drawer === "transfer" && (
-        <ActionDrawer title="Transferir desde un depósito" busy={transfer.isPending} busyText="Transfiriendo stock..." onClose={closeDrawer}>
+        <ActionDrawer title="Transferir stock" busy={transfer.isPending} busyText="Transfiriendo stock..." onClose={closeDrawer}>
           <form onSubmit={handleTransfer} className="space-y-3">
             <select
               className={inputClass}
@@ -396,20 +415,63 @@ export default function LocationsPage() {
               onChange={(e) => {
                 setFromId(e.target.value);
                 setProductId("");
+                setToId((current) => (current === e.target.value ? "" : current));
+                setPaidAnswer("");
+                setPaidMethod("");
               }}
               required
             >
-              <option value="">Depósito de origen</option>
-              {deposits.map((l) => (
-                <option key={l._id} value={l._id}>{l.name}</option>
+              <option value="">Lugar de origen</option>
+              {locations.map((l) => (
+                <option key={l._id} value={l._id}>{l.name} ({KIND_LABELS[l.kind]})</option>
               ))}
             </select>
             <select className={inputClass} value={toId} onChange={(e) => setToId(e.target.value)} required>
-              <option value="">Sucursal de destino</option>
-              {branches.map((l) => (
-                <option key={l._id} value={l._id}>{l.name}</option>
-              ))}
+              <option value="">Lugar de destino</option>
+              {locations
+                .filter((l) => l._id !== fromId)
+                .map((l) => (
+                  <option key={l._id} value={l._id}>{l.name} ({KIND_LABELS[l.kind]})</option>
+                ))}
             </select>
+
+            {originIsBranch && (
+              <div className="space-y-2 rounded-xl border border-default-200 p-3">
+                <p className="text-sm font-semibold text-foreground">¿Estos productos ya fueron pagados?</p>
+                <div className="flex gap-2">
+                  {(["yes", "no"] as const).map((answer) => (
+                    <button
+                      key={answer}
+                      type="button"
+                      onClick={() => {
+                        setPaidAnswer(answer);
+                        if (answer === "no") setPaidMethod("");
+                      }}
+                      className={`flex-1 rounded-xl border px-3 py-2 text-sm font-semibold transition ${
+                        paidAnswer === answer
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "border-default-200 text-default-500 hover:bg-default-100"
+                      }`}
+                    >
+                      {answer === "yes" ? "Sí" : "No"}
+                    </button>
+                  ))}
+                </div>
+                {paidAnswer === "yes" && (
+                  <select
+                    className={inputClass}
+                    value={paidMethod}
+                    onChange={(e) => setPaidMethod(e.target.value as TransferPaymentMethod | "")}
+                    required
+                  >
+                    <option value="">¿Con qué método?</option>
+                    {PAID_METHOD_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            )}
 
             {fromId && (
               <p className="text-xs text-default-500">
@@ -448,7 +510,7 @@ export default function LocationsPage() {
             </div>
             <button
               type="submit"
-              disabled={transfer.isPending || !fromId || !toId || !productId || !(requested > 0) || Boolean(transferError)}
+              disabled={transfer.isPending || !fromId || !toId || !productId || !(requested > 0) || Boolean(transferError) || !paidAnswered}
               className={submitClass}
             >
               Transferir

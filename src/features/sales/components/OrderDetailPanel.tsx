@@ -148,8 +148,9 @@ export function OrderDetailPanel({
 
   const sellingOrder = selectedOrder as any;
   const sellerLocationId = typeof sellingOrder?.location === "string" ? sellingOrder.location : sellingOrder?.location?._id;
-  const showListPrice =
-    !hideMoney && !!selectedOrder && locations.some((l) => l._id === sellerLocationId && l.kind === "sucursal");
+  // Sales made at a sucursal are settled through the transfer that brings their products back, not here.
+  const isBranchSale = !!selectedOrder && locations.some((l) => l._id === sellerLocationId && l.kind === "sucursal");
+  const showListPrice = !hideMoney && isBranchSale;
   const listPriceOf = (item: { productId?: string }): number | null => {
     const product = products.find((p) => p._id === item.productId);
     return product ? resolveProductPrice(product, "retail") : null;
@@ -384,7 +385,7 @@ export function OrderDetailPanel({
                     </button>
                   )}
 
-                  {!hidePayment && !cancelled && sales !== "Pendiente" && !paid && (
+                  {!hidePayment && !isBranchSale && !cancelled && sales !== "Pendiente" && !paid && (
                     <div className="space-y-3">
                       <p className="text-xs font-semibold text-default-500">¿Cómo cobraste?</p>
                       {methodButtons}
