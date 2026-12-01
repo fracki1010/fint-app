@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-
 import api from "@shared/api/axios";
+
 import {
   VoucherType,
   GenerateVouchersRequest,
@@ -24,8 +24,9 @@ export function useVouchers(orderId?: string) {
     enabled: Boolean(orderId),
     queryFn: async () => {
       const response = await api.get<VouchersByOrderResponse>(
-        `/orders/${orderId}/vouchers`
+        `/orders/${orderId}/vouchers`,
       );
+
       return response.data.vouchers;
     },
   });
@@ -51,8 +52,9 @@ export function useGenerateVouchers() {
     }) => {
       const response = await api.post<GenerateVouchersResponse>(
         `/orders/${orderId}/vouchers`,
-        data
+        data,
       );
+
       return response.data;
     },
     onSuccess: (_, variables) => {
@@ -87,13 +89,15 @@ export function useVoidVoucher() {
     }) => {
       const response = await api.post<VoidVoucherResponse>(
         `/vouchers/${voucherId}/void`,
-        { reason } as VoidVoucherRequest
+        { reason } as VoidVoucherRequest,
       );
+
       return response.data;
     },
     onSuccess: (data) => {
       // Invalidate vouchers for the order this voucher belongs to
       const orderId = data.voucher.order;
+
       queryClient.invalidateQueries({
         queryKey: [VOUCHERS_KEY, orderId],
       });
@@ -120,6 +124,7 @@ export function useDownloadVoucher() {
     // Create a download link
     const url = window.URL.createObjectURL(new Blob([response.data]));
     const link = document.createElement("a");
+
     link.href = url;
     link.setAttribute("download", filename || `comprobante-${voucherId}.pdf`);
     document.body.appendChild(link);
@@ -143,6 +148,7 @@ export function useNextVoucherNumber(type: VoucherType) {
       }>(`/vouchers/next-number`, {
         params: { type },
       });
+
       return response.data;
     },
     staleTime: 30000, // 30 seconds - numbers can change quickly

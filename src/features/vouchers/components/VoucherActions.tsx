@@ -13,12 +13,12 @@ import {
   DropdownItem,
 } from "@heroui/dropdown";
 import { Button } from "@heroui/button";
+import { useAppToast } from "@features/notifications/components/AppToast";
+import { getErrorMessage } from "@shared/utils/errors";
 
 import { Voucher } from "../types/voucher";
 import { useDownloadVoucher } from "../hooks/useVouchers";
 import { sortVouchersByType } from "../utils/voucherUtils";
-import { useAppToast } from "@features/notifications/components/AppToast";
-import { getErrorMessage } from "@shared/utils/errors";
 
 interface VoucherActionsProps {
   vouchers: Voucher[];
@@ -87,10 +87,10 @@ export function VoucherActions({
   if (!hasVouchers) {
     return (
       <Button
-        size="sm"
-        variant="flat"
         className={className}
+        size="sm"
         startContent={<Plus size={16} />}
+        variant="flat"
         onPress={onGenerateMore}
       >
         Generar comprobantes
@@ -101,19 +101,20 @@ export function VoucherActions({
   // If only one voucher, show direct download button
   if (sortedVouchers.length === 1) {
     const voucher = sortedVouchers[0];
+
     return (
       <div className={`flex items-center gap-2 ${className}`}>
         <Button
           size="sm"
-          variant="flat"
           startContent={<FileDown size={16} />}
+          variant="flat"
           onPress={() => handleDownloadSingle(voucher)}
         >
           {voucher.number}
         </Button>
         <Dropdown>
           <DropdownTrigger>
-            <Button size="sm" variant="flat" isIconOnly>
+            <Button isIconOnly size="sm" variant="flat">
               <MoreVertical size={16} />
             </Button>
           </DropdownTrigger>
@@ -136,10 +137,10 @@ export function VoucherActions({
       <Dropdown>
         <DropdownTrigger>
           <Button
-            size="sm"
-            variant="flat"
-            startContent={<FileText size={16} />}
             endContent={<ChevronDown size={14} />}
+            size="sm"
+            startContent={<FileText size={16} />}
+            variant="flat"
           >
             Comprobantes
             <span className="ml-1.5 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold text-primary">
@@ -151,9 +152,9 @@ export function VoucherActions({
           <>
             <DropdownItem
               key="download-all"
+              isDisabled={downloadingAll}
               startContent={<FileDown size={16} />}
               onPress={handleDownloadAll}
-              isDisabled={downloadingAll}
             >
               Descargar todos ({sortedVouchers.length})
             </DropdownItem>
@@ -171,7 +172,7 @@ export function VoucherActions({
 
       <Dropdown>
         <DropdownTrigger>
-          <Button size="sm" variant="flat" isIconOnly>
+          <Button isIconOnly size="sm" variant="flat">
             <MoreVertical size={16} />
           </Button>
         </DropdownTrigger>

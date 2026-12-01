@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Tooltip } from "@heroui/tooltip";
+
 import { VoucherType } from "../types/voucher";
 import {
   getVoucherTypeLabel,
@@ -79,7 +80,9 @@ export function VoucherSelector({
             >
               <div
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                  isSelected ? "bg-primary/15 text-primary" : "bg-content2/70 text-default-400"
+                  isSelected
+                    ? "bg-primary/15 text-primary"
+                    : "bg-content2/70 text-default-400"
                 }`}
               >
                 <Icon size={18} />

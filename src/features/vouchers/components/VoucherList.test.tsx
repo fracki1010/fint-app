@@ -1,7 +1,16 @@
+import "@testing-library/jest-dom/vitest";
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { VoucherList } from "./VoucherList";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within,
+} from "@testing-library/react";
+
 import { Voucher, VoucherType, VoucherStatus } from "../types/voucher";
+
+import { VoucherList } from "./VoucherList";
 
 // Mock the hooks
 const mockShowToast = vi.fn();
@@ -26,17 +35,32 @@ vi.mock("@features/notifications/components/AppToast", () => ({
 
 // Mock the modal components
 vi.mock("@heroui/modal", () => ({
-  Modal: ({ children, isOpen }: { children: React.ReactNode; isOpen: boolean }) => 
-    isOpen ? <div data-testid="modal">{children}</div> : null,
-  ModalContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  ModalHeader: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  ModalBody: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  ModalFooter: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  Modal: ({
+    children,
+    isOpen,
+  }: {
+    children: React.ReactNode;
+    isOpen: boolean;
+  }) => (isOpen ? <div data-testid="modal">{children}</div> : null),
+  ModalContent: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  ModalHeader: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  ModalBody: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  ModalFooter: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
 }));
 
 vi.mock("@heroui/button", () => ({
   Button: ({ children, onPress, isDisabled }: any) => (
-    <button onClick={onPress} disabled={isDisabled}>{children}</button>
+    <button disabled={isDisabled} onClick={onPress}>
+      {children}
+    </button>
   ),
 }));
 
@@ -69,25 +93,33 @@ describe("VoucherList", () => {
   it("renders empty state when no vouchers", () => {
     render(<VoucherList vouchers={[]} />);
 
-    expect(screen.getByText("No hay comprobantes generados")).toBeInTheDocument();
+    expect(
+      screen.getByText("No hay comprobantes generados"),
+    ).toBeInTheDocument();
   });
 
   it("renders empty state with order hint when orderId provided", () => {
-    render(<VoucherList vouchers={[]} orderId="order-1" />);
+    render(<VoucherList orderId="order-1" vouchers={[]} />);
 
-    expect(screen.getByText("Los comprobantes aparecerán aquí una vez generados")).toBeInTheDocument();
+    expect(
+      screen.getByText("Los comprobantes aparecerán aquí una vez generados"),
+    ).toBeInTheDocument();
   });
 
   it("renders list of vouchers", () => {
     const vouchers = [
       createMockVoucher({ _id: "v1", type: "invoice", number: "F-000001" }),
-      createMockVoucher({ _id: "v2", type: "delivery_note", number: "R-000002" }),
+      createMockVoucher({
+        _id: "v2",
+        type: "delivery_note",
+        number: "R-000002",
+      }),
     ];
 
     render(<VoucherList vouchers={vouchers} />);
 
-    expect(screen.getByText("F-000001")).toBeInTheDocument();
-    expect(screen.getByText("R-000002")).toBeInTheDocument();
+    expect(screen.getByText(/F-000001/)).toBeInTheDocument();
+    expect(screen.getByText(/R-000002/)).toBeInTheDocument();
   });
 
   it("shows correct status badges", () => {
@@ -104,16 +136,18 @@ describe("VoucherList", () => {
 
   it("shows void reason for voided vouchers", () => {
     const vouchers = [
-      createMockVoucher({ 
-        _id: "v1", 
-        status: "voided", 
-        voidReason: "Error en datos del cliente" 
+      createMockVoucher({
+        _id: "v1",
+        status: "voided",
+        voidReason: "Error en datos del cliente",
       }),
     ];
 
     render(<VoucherList vouchers={vouchers} />);
 
-    expect(screen.getByText(/Motivo: Error en datos del cliente/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Motivo: Error en datos del cliente/),
+    ).toBeInTheDocument();
   });
 
   it("opens void modal when clicking void button", () => {
@@ -122,11 +156,16 @@ describe("VoucherList", () => {
     render(<VoucherList vouchers={vouchers} />);
 
     const voidButton = screen.getByTitle("Anular comprobante");
+
     fireEvent.click(voidButton);
 
-    expect(screen.getByTestId("modal")).toBeInTheDocument();
-    expect(screen.getByText(/Anular comprobante/)).toBeInTheDocument();
-    expect(screen.getByText(/F-000042/)).toBeInTheDocument();
+    const modal = screen.getByTestId("modal");
+
+    expect(modal).toBeInTheDocument();
+    expect(
+      within(modal).getByRole("button", { name: "Anular comprobante" }),
+    ).toBeInTheDocument();
+    expect(within(modal).getByText("F-000042")).toBeInTheDocument();
   });
 
   it("calls download when clicking download button", async () => {
@@ -136,10 +175,14 @@ describe("VoucherList", () => {
     render(<VoucherList vouchers={vouchers} />);
 
     const downloadButton = screen.getByTitle("Descargar PDF");
+
     fireEvent.click(downloadButton);
 
     await waitFor(() => {
-      expect(mockDownloadVoucher).toHaveBeenCalledWith("voucher-1", "F-000042.pdf");
+      expect(mockDownloadVoucher).toHaveBeenCalledWith(
+        "voucher-1",
+        "F-000042.pdf",
+      );
     });
   });
 
@@ -150,6 +193,7 @@ describe("VoucherList", () => {
     render(<VoucherList vouchers={vouchers} />);
 
     const downloadButton = screen.getByTitle("Descargar PDF");
+
     fireEvent.click(downloadButton);
 
     await waitFor(() => {
@@ -167,12 +211,14 @@ describe("VoucherList", () => {
     render(<VoucherList vouchers={vouchers} />);
 
     const downloadButton = screen.getByTitle("Descargar PDF");
+
     fireEvent.click(downloadButton);
 
     await waitFor(() => {
       expect(mockShowToast).toHaveBeenCalledWith({
         variant: "error",
-        message: expect.stringContaining("No se pudo descargar"),
+        // getErrorMessage surfaces the Error message; the fallback is only for unknown errors
+        message: "Network error",
       });
     });
   });
@@ -183,11 +229,14 @@ describe("VoucherList", () => {
     render(<VoucherList vouchers={vouchers} />);
 
     const voidButton = screen.queryByTitle("Anular comprobante");
+
     expect(voidButton).not.toBeInTheDocument();
   });
 
   it("displays formatted dates", () => {
-    const vouchers = [createMockVoucher({ createdAt: "2026-01-15T10:30:00.000Z" })];
+    const vouchers = [
+      createMockVoucher({ createdAt: "2026-01-15T10:30:00.000Z" }),
+    ];
 
     render(<VoucherList vouchers={vouchers} />);
 
@@ -196,7 +245,9 @@ describe("VoucherList", () => {
   });
 
   it("calls onVoucherVoided callback after successful void", async () => {
-    mockVoidVoucher.mockResolvedValue({ voucher: createMockVoucher({ status: "voided" }) });
+    mockVoidVoucher.mockResolvedValue({
+      voucher: createMockVoucher({ status: "voided" }),
+    });
     const mockOnVoided = vi.fn();
     const vouchers = [createMockVoucher()];
 
@@ -204,14 +255,20 @@ describe("VoucherList", () => {
 
     // Open void modal
     const voidButton = screen.getByTitle("Anular comprobante");
+
     fireEvent.click(voidButton);
 
     // Enter reason
     const reasonInput = screen.getByPlaceholderText(/Ej: Error en datos/);
+
     fireEvent.change(reasonInput, { target: { value: "Test reason" } });
 
     // Confirm void
-    const confirmButton = screen.getByText("Anular comprobante");
+    const confirmButton = within(screen.getByTestId("modal")).getByRole(
+      "button",
+      { name: "Anular comprobante" },
+    );
+
     fireEvent.click(confirmButton);
 
     await waitFor(() => {
@@ -223,12 +280,17 @@ describe("VoucherList", () => {
     const vouchers = [
       createMockVoucher({ _id: "v1", type: "receipt", number: "D-000001" }),
       createMockVoucher({ _id: "v2", type: "invoice", number: "F-000001" }),
-      createMockVoucher({ _id: "v3", type: "delivery_note", number: "R-000001" }),
+      createMockVoucher({
+        _id: "v3",
+        type: "delivery_note",
+        number: "R-000001",
+      }),
     ];
 
     render(<VoucherList vouchers={vouchers} />);
 
     const voucherNumbers = screen.getAllByText(/F-000001|R-000001|D-000001/);
+
     expect(voucherNumbers[0]).toHaveTextContent("F-000001");
     expect(voucherNumbers[1]).toHaveTextContent("R-000001");
     expect(voucherNumbers[2]).toHaveTextContent("D-000001");
@@ -236,7 +298,9 @@ describe("VoucherList", () => {
 
   it("applies custom className", () => {
     const vouchers = [createMockVoucher()];
-    const { container } = render(<VoucherList vouchers={vouchers} className="custom-class" />);
+    const { container } = render(
+      <VoucherList className="custom-class" vouchers={vouchers} />,
+    );
 
     expect(container.firstChild).toHaveClass("custom-class");
   });

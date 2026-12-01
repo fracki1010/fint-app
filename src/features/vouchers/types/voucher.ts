@@ -1,7 +1,7 @@
 // Voucher types for multiple vouchers feature
 
-export type VoucherType = 'invoice' | 'delivery_note' | 'receipt';
-export type VoucherStatus = 'active' | 'voided';
+export type VoucherType = "invoice" | "delivery_note" | "receipt";
+export type VoucherStatus = "active" | "voided";
 
 export interface Voucher {
   _id: string;
