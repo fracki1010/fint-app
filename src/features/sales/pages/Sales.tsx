@@ -211,6 +211,7 @@ export default function SalesPage() {
         <OrderDetailPanel
           currency={currency}
           hideMoney={isSucursal}
+              hidePayment={isSucursal}
           isDesktop={false}
           orderId={orderId}
           settings={settings}
@@ -577,6 +578,7 @@ export default function SalesPage() {
             <OrderDetailPanel
               currency={currency}
               hideMoney={isSucursal}
+              hidePayment={isSucursal}
               isDesktop
               orderId={orderId}
               settings={settings}

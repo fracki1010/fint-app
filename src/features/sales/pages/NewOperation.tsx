@@ -278,13 +278,18 @@ export default function NewOperationPage() {
         totalAmount: total,
         status: settings?.defaultSalesStatus || "Pendiente",
         salesStatus: settings?.defaultSalesStatus || "Pendiente",
-        paymentStatus: paymentMethod === "cash" ? "Pagado" : (settings?.defaultPaymentStatus || "Pendiente"),
-        paymentMethod,
-        paymentSplits: [{ method: paymentMethod, amount: total }],
+        // Sucursal only sells: the owner records the payment and comprobantes later.
+        ...(isSucursal
+          ? { paymentStatus: "Pendiente" }
+          : {
+              paymentStatus: paymentMethod === "cash" ? "Pagado" : (settings?.defaultPaymentStatus || "Pendiente"),
+              paymentMethod,
+              paymentSplits: [{ method: paymentMethod, amount: total }],
+            }),
         deliveryStatus: settings?.defaultDeliveryStatus || "Pendiente",
         notes: notes || undefined,
         source: "Dashboard",
-        vouchersToGenerate: selectedVoucherTypes,
+        ...(isSucursal ? {} : { vouchersToGenerate: selectedVoucherTypes }),
       };
       await createOrder(orderPayload as Parameters<typeof createOrder>[0]);
       setSoldOrder({
@@ -676,17 +681,21 @@ export default function NewOperationPage() {
           <section className="app-panel rounded-[28px] p-5 space-y-5">
             {cart.length > 0 ? (
               <>
-                {paymentMethodPicker}
-                <div className="border-t border-divider/70 pt-5">
-                  <VoucherSelector
-                    selectedTypes={selectedVoucherTypes}
-                    onChange={setSelectedVoucherTypes}
-                    paymentStatus={voucherPaymentStatus}
-                  />
-                </div>
+                {!isSucursal && (
+                  <>
+                    {paymentMethodPicker}
+                    <div className="border-t border-divider/70 pt-5">
+                      <VoucherSelector
+                        selectedTypes={selectedVoucherTypes}
+                        onChange={setSelectedVoucherTypes}
+                        paymentStatus={voucherPaymentStatus}
+                      />
+                    </div>
+                  </>
+                )}
               </>
             ) : (
-              <p className="text-sm text-default-500">Agregá productos para elegir el pago y los comprobantes.</p>
+              <p className="text-sm text-default-500">{isSucursal ? "Agregá productos para vender." : "Agregá productos para elegir el pago y los comprobantes."}</p>
             )}
 
             <div className="space-y-2 border-t border-divider/70 pt-5 text-sm">
