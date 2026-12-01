@@ -1,8 +1,12 @@
+import type {
+  Quote,
+  CreateQuoteRequest,
+  QuoteStatus,
+} from "@features/quotes/types";
+
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-
 import api from "@shared/api/axios";
-import type { Quote, CreateQuoteRequest, QuoteStatus } from "@shared/types";
 
 // ── Response types ───────────────────────────────────────────────────
 
@@ -23,7 +27,8 @@ interface ConvertResponse {
 
 export const quoteKeys = {
   all: ["quotes"] as const,
-  list: (filters?: Record<string, string>) => ["quotes", "list", filters] as const,
+  list: (filters?: Record<string, string>) =>
+    ["quotes", "list", filters] as const,
   detail: (id: string) => ["quotes", id] as const,
 };
 
@@ -38,7 +43,9 @@ export interface QuoteFilters {
   limit?: number;
 }
 
-function normalizeQuotesResponse(data: PaginatedQuotesResponse | { quotes: Quote[] }): PaginatedQuotesResponse {
+function normalizeQuotesResponse(
+  data: PaginatedQuotesResponse | { quotes: Quote[] },
+): PaginatedQuotesResponse {
   if ("totalPages" in data) {
     return {
       quotes: data.quotes ?? [],
@@ -48,6 +55,7 @@ function normalizeQuotesResponse(data: PaginatedQuotesResponse | { quotes: Quote
       hasNextPage: data.hasNextPage ?? false,
     };
   }
+
   return {
     quotes: data.quotes ?? [],
     totalPages: 1,
@@ -70,10 +78,10 @@ export function useQuotes(filters?: QuoteFilters) {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: quoteKeys.list(queryParams),
     queryFn: async () => {
-      const response = await api.get<PaginatedQuotesResponse | { quotes: Quote[] }>(
-        "/quotes",
-        { params: queryParams },
-      );
+      const response = await api.get<
+        PaginatedQuotesResponse | { quotes: Quote[] }
+      >("/quotes", { params: queryParams });
+
       return normalizeQuotesResponse(response.data);
     },
   });
@@ -98,6 +106,7 @@ export function useQuote(id?: string) {
     enabled: Boolean(id),
     queryFn: async () => {
       const response = await api.get<Quote>(`/quotes/${id}`);
+
       return response.data;
     },
   });
@@ -118,6 +127,7 @@ export function useCreateQuote() {
   return useMutation({
     mutationFn: async (data: CreateQuoteRequest) => {
       const response = await api.post<Quote>("/quotes", data);
+
       return response.data;
     },
     onSuccess: () => {
@@ -132,13 +142,22 @@ export function useUpdateQuote() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: Partial<CreateQuoteRequest> }) => {
+    mutationFn: async ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: Partial<CreateQuoteRequest>;
+    }) => {
       const response = await api.put<Quote>(`/quotes/${id}`, data);
+
       return response.data;
     },
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: quoteKeys.all });
-      queryClient.invalidateQueries({ queryKey: quoteKeys.detail(updated._id) });
+      queryClient.invalidateQueries({
+        queryKey: quoteKeys.detail(updated._id),
+      });
     },
   });
 }
@@ -151,6 +170,7 @@ export function useDeleteQuote() {
   return useMutation({
     mutationFn: async (id: string) => {
       await api.delete(`/quotes/${id}`);
+
       return id;
     },
     onSuccess: () => {
@@ -167,11 +187,14 @@ export function useSendQuote() {
   return useMutation({
     mutationFn: async (id: string) => {
       const response = await api.post<Quote>(`/quotes/${id}/send`);
+
       return response.data;
     },
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: quoteKeys.all });
-      queryClient.invalidateQueries({ queryKey: quoteKeys.detail(updated._id) });
+      queryClient.invalidateQueries({
+        queryKey: quoteKeys.detail(updated._id),
+      });
     },
   });
 }
@@ -184,11 +207,14 @@ export function useAcceptQuote() {
   return useMutation({
     mutationFn: async (id: string) => {
       const response = await api.post<Quote>(`/quotes/${id}/accept`);
+
       return response.data;
     },
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: quoteKeys.all });
-      queryClient.invalidateQueries({ queryKey: quoteKeys.detail(updated._id) });
+      queryClient.invalidateQueries({
+        queryKey: quoteKeys.detail(updated._id),
+      });
     },
   });
 }
@@ -201,11 +227,14 @@ export function useRejectQuote() {
   return useMutation({
     mutationFn: async (id: string) => {
       const response = await api.post<Quote>(`/quotes/${id}/reject`);
+
       return response.data;
     },
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: quoteKeys.all });
-      queryClient.invalidateQueries({ queryKey: quoteKeys.detail(updated._id) });
+      queryClient.invalidateQueries({
+        queryKey: quoteKeys.detail(updated._id),
+      });
     },
   });
 }
@@ -219,11 +248,14 @@ export function useConvertToOrder() {
   return useMutation({
     mutationFn: async (id: string) => {
       const response = await api.post<ConvertResponse>(`/quotes/${id}/convert`);
+
       return response.data;
     },
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: quoteKeys.all });
-      queryClient.invalidateQueries({ queryKey: quoteKeys.detail(result.quote._id) });
+      queryClient.invalidateQueries({
+        queryKey: quoteKeys.detail(result.quote._id),
+      });
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       // Navigate to the created order
       navigate(`/sales/${result.order._id}`);

@@ -1,3 +1,5 @@
+import type { QuoteStatus } from "@features/quotes/types";
+
 import { useMemo, useState } from "react";
 import {
   Search,
@@ -12,10 +14,15 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@heroui/button";
 import { Chip } from "@heroui/chip";
 import { Select, SelectItem } from "@heroui/select";
-import { Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from "@heroui/table";
-
+import {
+  Table,
+  TableHeader,
+  TableColumn,
+  TableBody,
+  TableRow,
+  TableCell,
+} from "@heroui/table";
 import { useQuotes, type QuoteFilters } from "@features/quotes/hooks/useQuotes";
-import type { QuoteStatus } from "@shared/types";
 import { useIsDesktop } from "@shared/hooks/useIsDesktop";
 import { formatCurrency } from "@shared/utils/currency";
 import { formatDateShort } from "@shared/utils/date";
@@ -31,7 +38,10 @@ const STATUS_LABELS: Record<QuoteStatus, string> = {
   REJECTED: "Rechazado",
 };
 
-const STATUS_CHIP_COLOR: Record<QuoteStatus, "default" | "primary" | "success" | "secondary" | "danger"> = {
+const STATUS_CHIP_COLOR: Record<
+  QuoteStatus,
+  "default" | "primary" | "success" | "secondary" | "danger"
+> = {
   DRAFT: "default",
   SENT: "primary",
   ACCEPTED: "success",
@@ -47,22 +57,29 @@ const AVATAR_COLORS = [
   "from-rose-500/20 to-rose-600/10 text-rose-600 dark:text-rose-400",
 ];
 
-function getClientName(client: { _id: string; name?: string; phone?: string } | string): string {
+function getClientName(
+  client: { _id: string; name?: string; phone?: string } | string,
+): string {
   if (typeof client === "object" && client) {
     return client.name || "Cliente sin nombre";
   }
+
   return "Cliente sin nombre";
 }
 
 function clientInitials(name: string) {
   const words = name.split(/\s+/).filter(Boolean);
+
   if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+
   return name.slice(0, 2).toUpperCase();
 }
 
 function avatarColor(name: string) {
   let h = 0;
+
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) & 0xffff;
+
   return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
 }
 
@@ -93,6 +110,7 @@ export default function QuotesPage() {
 
   const filters: QuoteFilters = useMemo(() => {
     const f: QuoteFilters = {};
+
     if (statusFilter !== "all") f.status = statusFilter;
     if (dateFrom) f.dateFrom = dateFrom;
     if (dateTo) f.dateTo = dateTo;
@@ -100,17 +118,21 @@ export default function QuotesPage() {
       f.page = desktopPage;
       f.limit = DESKTOP_PAGE_SIZE;
     }
+
     return f;
   }, [statusFilter, dateFrom, dateTo, desktopPage, isDesktop]);
 
-  const { quotes, loading, totalPages, currentPage, total } = useQuotes(filters);
+  const { quotes, loading, totalPages, currentPage, total } =
+    useQuotes(filters);
 
   // Client-side search filter for mobile (no pagination in mobile)
   const filteredQuotes = useMemo(() => {
     if (!searchQuery) return quotes;
     const q = searchQuery.toLowerCase();
+
     return quotes.filter((qte) => {
       const name = getClientName(qte.client).toLowerCase();
+
       return name.includes(q) || qte.quoteNumber.toLowerCase().includes(q);
     });
   }, [quotes, searchQuery]);
@@ -128,7 +150,8 @@ export default function QuotesPage() {
     setDesktopPage(1);
   };
 
-  const hasActiveFilters = statusFilter !== "all" || dateFrom || dateTo || searchQuery;
+  const hasActiveFilters =
+    statusFilter !== "all" || dateFrom || dateTo || searchQuery;
 
   const displayQuotes = isDesktop ? filteredQuotes : filteredQuotes;
 
@@ -145,8 +168,8 @@ export default function QuotesPage() {
           <div className="flex items-center gap-3">
             <Button
               color="primary"
-              onPress={() => navigate("/quotes/new")}
               startContent={<Plus size={16} />}
+              onPress={() => navigate("/quotes/new")}
             >
               Nuevo Presupuesto
             </Button>
@@ -164,7 +187,8 @@ export default function QuotesPage() {
                 <Select
                   aria-label="Filtrar por estado"
                   classNames={{
-                    trigger: "min-h-[42px] rounded-xl border-divider/25 bg-content2/40 text-sm text-foreground data-[focus=true]:border-blue-500/50",
+                    trigger:
+                      "min-h-[42px] rounded-xl border-divider/25 bg-content2/40 text-sm text-foreground data-[focus=true]:border-blue-500/50",
                     value: "text-foreground",
                     popoverContent: "bg-content1 text-foreground",
                   }}
@@ -172,6 +196,7 @@ export default function QuotesPage() {
                   variant="bordered"
                   onSelectionChange={(keys) => {
                     const val = Array.from(keys)[0] as string;
+
                     setStatusFilter(val as QuoteStatus | "all");
                     handleFilterChange();
                   }}
@@ -184,33 +209,39 @@ export default function QuotesPage() {
 
               <div className="min-w-[160px]">
                 <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-default-500">
-                  <Calendar size={12} className="inline mr-1" />
+                  <Calendar className="inline mr-1" size={12} />
                   Desde
                 </label>
                 <input
                   className="corp-input w-full rounded-xl px-3 py-2.5 text-sm"
                   type="date"
                   value={dateFrom}
-                  onChange={(e) => { setDateFrom(e.target.value); handleFilterChange(); }}
+                  onChange={(e) => {
+                    setDateFrom(e.target.value);
+                    handleFilterChange();
+                  }}
                 />
               </div>
 
               <div className="min-w-[160px]">
                 <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-default-500">
-                  <Calendar size={12} className="inline mr-1" />
+                  <Calendar className="inline mr-1" size={12} />
                   Hasta
                 </label>
                 <input
                   className="corp-input w-full rounded-xl px-3 py-2.5 text-sm"
                   type="date"
                   value={dateTo}
-                  onChange={(e) => { setDateTo(e.target.value); handleFilterChange(); }}
+                  onChange={(e) => {
+                    setDateTo(e.target.value);
+                    handleFilterChange();
+                  }}
                 />
               </div>
 
               <div className="min-w-[200px] flex-1">
                 <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-default-500">
-                  <Search size={12} className="inline mr-1" />
+                  <Search className="inline mr-1" size={12} />
                   Cliente
                 </label>
                 <input
@@ -218,7 +249,10 @@ export default function QuotesPage() {
                   placeholder="Buscar cliente..."
                   type="text"
                   value={searchQuery}
-                  onChange={(e) => { setSearchQuery(e.target.value); handleFilterChange(); }}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    handleFilterChange();
+                  }}
                 />
               </div>
 
@@ -240,7 +274,9 @@ export default function QuotesPage() {
               {loading && quotes.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-default-400">
                   <Loader2 className="mb-3 animate-spin" size={28} />
-                  <p className="text-sm font-medium">Cargando presupuestos...</p>
+                  <p className="text-sm font-medium">
+                    Cargando presupuestos...
+                  </p>
                 </div>
               ) : displayQuotes.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16">
@@ -248,7 +284,9 @@ export default function QuotesPage() {
                     <FileText className="text-default-300" size={28} />
                   </div>
                   <p className="text-sm font-semibold text-foreground">
-                    {hasActiveFilters ? "Sin resultados" : "Crea tu primer presupuesto"}
+                    {hasActiveFilters
+                      ? "Sin resultados"
+                      : "Crea tu primer presupuesto"}
                   </p>
                   <p className="mt-1 text-xs text-default-500">
                     {hasActiveFilters
@@ -272,11 +310,12 @@ export default function QuotesPage() {
                     <TableColumn align="end">TOTAL</TableColumn>
                   </TableHeader>
                   <TableBody
-                    items={displayQuotes}
                     emptyContent="No se encontraron presupuestos."
+                    items={displayQuotes}
                   >
                     {(quote) => {
                       const name = getClientName(quote.client);
+
                       return (
                         <TableRow key={quote._id}>
                           <TableCell>
@@ -286,25 +325,33 @@ export default function QuotesPage() {
                           </TableCell>
                           <TableCell>
                             <div className="flex items-center gap-3">
-                              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-[11px] font-bold ${avatarColor(name)}`}>
+                              <div
+                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-[11px] font-bold ${avatarColor(name)}`}
+                              >
                                 {clientInitials(name)}
                               </div>
-                              <span className="font-semibold text-foreground">{name}</span>
+                              <span className="font-semibold text-foreground">
+                                {name}
+                              </span>
                             </div>
                           </TableCell>
                           <TableCell>
-                            <span className="font-mono text-default-500">{formatDateShort(quote.date)}</span>
+                            <span className="font-mono text-default-500">
+                              {formatDateShort(quote.date)}
+                            </span>
                           </TableCell>
                           <TableCell>
                             <span className="font-mono text-default-500">
-                              {quote.expirationDate ? formatDateShort(quote.expirationDate) : "—"}
+                              {quote.expirationDate
+                                ? formatDateShort(quote.expirationDate)
+                                : "—"}
                             </span>
                           </TableCell>
                           <TableCell>
                             <Chip
                               color={STATUS_CHIP_COLOR[quote.status]}
-                              variant="flat"
                               size="sm"
+                              variant="flat"
                             >
                               {STATUS_LABELS[quote.status]}
                             </Chip>
@@ -352,8 +399,8 @@ export default function QuotesPage() {
           </div>
           <Button
             isIconOnly
-            color="primary"
             className="h-11 w-11 rounded-2xl shadow-lg shadow-blue-500/25"
+            color="primary"
             onPress={() => navigate("/quotes/new")}
           >
             <Plus size={20} />
@@ -362,7 +409,10 @@ export default function QuotesPage() {
 
         {/* Search */}
         <div className="relative mt-4">
-          <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-default-400" size={18} />
+          <Search
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-default-400"
+            size={18}
+          />
           <input
             className="corp-input w-full rounded-2xl py-3.5 pl-11 pr-4 text-sm text-foreground"
             placeholder="Buscar por cliente o número..."
@@ -378,7 +428,8 @@ export default function QuotesPage() {
         <Select
           aria-label="Filtrar por estado"
           classNames={{
-            trigger: "min-h-[36px] rounded-full border-divider/25 bg-content2/40 text-xs text-foreground data-[focus=true]:border-blue-500/50",
+            trigger:
+              "min-h-[36px] rounded-full border-divider/25 bg-content2/40 text-xs text-foreground data-[focus=true]:border-blue-500/50",
             value: "text-foreground text-xs",
             popoverContent: "bg-content1 text-foreground",
           }}
@@ -386,6 +437,7 @@ export default function QuotesPage() {
           variant="bordered"
           onSelectionChange={(keys) => {
             const val = Array.from(keys)[0] as string;
+
             setStatusFilter(val as QuoteStatus | "all");
           }}
         >
@@ -397,16 +449,16 @@ export default function QuotesPage() {
         <div className="flex gap-1">
           <input
             className="corp-input rounded-full px-3 py-1.5 text-[11px] w-[130px]"
+            placeholder="Desde"
             type="date"
             value={dateFrom}
-            placeholder="Desde"
             onChange={(e) => setDateFrom(e.target.value)}
           />
           <input
             className="corp-input rounded-full px-3 py-1.5 text-[11px] w-[130px]"
+            placeholder="Hasta"
             type="date"
             value={dateTo}
-            placeholder="Hasta"
             onChange={(e) => setDateTo(e.target.value)}
           />
         </div>
@@ -416,7 +468,7 @@ export default function QuotesPage() {
             className="shrink-0 rounded-full border border-divider/20 px-3 py-1.5 text-[11px] font-semibold text-default-500"
             onClick={clearFilters}
           >
-            <X size={12} className="inline" /> Limpiar
+            <X className="inline" size={12} /> Limpiar
           </button>
         )}
       </div>
@@ -431,15 +483,18 @@ export default function QuotesPage() {
         ) : displayQuotes.length > 0 ? (
           displayQuotes.map((quote, i) => {
             const name = getClientName(quote.client);
+
             return (
               <button
                 key={quote._id}
                 className="group relative flex w-full items-start justify-between rounded-2xl border border-divider/15 bg-gradient-to-br from-content1 to-content2/40 p-4 text-left transition-all hover:border-blue-500/25 hover:shadow-md active:scale-[0.99]"
-                onClick={() => navigate(`/quotes/${quote._id}`)}
                 style={{ animationDelay: `${i * 30}ms` }}
+                onClick={() => navigate(`/quotes/${quote._id}`)}
               >
                 <div className="flex items-start gap-4">
-                  <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${avatarColor(name)}`}>
+                  <div
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${avatarColor(name)}`}
+                  >
                     <FileText size={20} />
                   </div>
                   <div className="min-w-0">
@@ -452,8 +507,8 @@ export default function QuotesPage() {
                     <div className="mt-2 flex gap-2 flex-wrap">
                       <Chip
                         color={STATUS_CHIP_COLOR[quote.status]}
-                        variant="flat"
                         size="sm"
+                        variant="flat"
                       >
                         {STATUS_LABELS[quote.status]}
                       </Chip>
@@ -470,7 +525,10 @@ export default function QuotesPage() {
                   <p className="text-base font-bold font-mono text-foreground">
                     {formatCurrency(quote.total)}
                   </p>
-                  <ChevronRight size={15} className="text-default-300 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <ChevronRight
+                    className="text-default-300 opacity-0 group-hover:opacity-100 transition-opacity"
+                    size={15}
+                  />
                 </div>
               </button>
             );
@@ -481,7 +539,9 @@ export default function QuotesPage() {
               <FileText className="text-default-300" size={28} />
             </div>
             <p className="text-sm font-semibold text-foreground">
-              {hasActiveFilters ? "Sin resultados" : "Crea tu primer presupuesto"}
+              {hasActiveFilters
+                ? "Sin resultados"
+                : "Crea tu primer presupuesto"}
             </p>
             <p className="mt-1 text-xs text-default-500">
               {hasActiveFilters
@@ -495,9 +555,9 @@ export default function QuotesPage() {
       {/* FAB */}
       <Button
         isIconOnly
+        className="fixed bottom-[100px] right-6 z-50 h-14 w-14 rounded-full shadow-[0_16px_34px_rgba(59,130,246,0.35)]"
         color="primary"
         size="lg"
-        className="fixed bottom-[100px] right-6 z-50 h-14 w-14 rounded-full shadow-[0_16px_34px_rgba(59,130,246,0.35)]"
         onPress={() => navigate("/quotes/new")}
       >
         <Plus size={26} />
