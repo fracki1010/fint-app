@@ -28,6 +28,9 @@ import { VoucherList } from "@features/vouchers/components/VoucherList";
 import { VoucherActions } from "@features/vouchers/components/VoucherActions";
 import { useVouchers, useGenerateVouchers } from "@features/vouchers/hooks/useVouchers";
 import { VoucherType } from "@shared/types";
+import { useProducts } from "@features/products/hooks/useProducts";
+import { useLocations } from "@features/locations/hooks/useLocations";
+import { resolveProductPrice } from "@features/products/utils/priceResolver";
 
 const MOVEMENTS_PREVIEW_LIMIT = 8;
 
@@ -57,6 +60,9 @@ export function OrderDetailPanel({
 }: OrderDetailPanelProps) {
   const { showToast } = useAppToast();
   const { updateOrder, isUpdating } = useOrders({ enabled: false });
+  // Admin only: compare what was sold at a sucursal against the list price.
+  const { products } = useProducts({ enabled: !hideMoney });
+  const { data: locations = [] } = useLocations();
   const {
     order: selectedOrder,
     movements,
@@ -139,6 +145,24 @@ export function OrderDetailPanel({
       showToast({ variant: "error", message: getErrorMessage(error, "No se pudo descargar.") });
     }
   };
+
+  const sellingOrder = selectedOrder as any;
+  const sellerLocationId = typeof sellingOrder?.location === "string" ? sellingOrder.location : sellingOrder?.location?._id;
+  const showListPrice =
+    !hideMoney && !!selectedOrder && locations.some((l) => l._id === sellerLocationId && l.kind === "sucursal");
+  const listPriceOf = (item: { productId?: string }): number | null => {
+    const product = products.find((p) => p._id === item.productId);
+    return product ? resolveProductPrice(product, "retail") : null;
+  };
+  const soldTotal = (selectedOrder?.items || []).reduce((sum, i) => sum + Number(i.quantity || 0) * Number(i.price || 0), 0);
+  const listTotal = (selectedOrder?.items || []).reduce<number | null>((sum, i) => {
+    const list = listPriceOf(i);
+    return sum === null || list === null ? null : sum + Number(i.quantity || 0) * list;
+  }, 0);
+  const priceDiffLabel = (diff: number) =>
+    diff === 0 ? "igual a lista" : `${diff > 0 ? "+" : "−"}${formatCurrency(Math.abs(diff), currency)}`;
+  const priceDiffClass = (diff: number) =>
+    diff < 0 ? "font-semibold text-danger" : diff > 0 ? "font-semibold text-success" : "";
 
   return (
     <div className={`flex flex-col bg-content1 ${isDesktop ? "h-full" : "min-h-full"}`}>
@@ -259,13 +283,21 @@ export function OrderDetailPanel({
             <div className="rounded-2xl border border-divider/10 bg-content2/50 p-4">
               <p className="mb-3 text-sm font-bold text-foreground">Items del pedido</p>
               <div className="space-y-1.5">
-                {selectedOrder.items.map((item, i) => (
+                {selectedOrder.items.map((item, i) => {
+                  const list = listPriceOf(item);
+                  return (
                   <div key={`${item.product}-${i}`} className="flex items-center justify-between rounded-xl bg-background/50 px-3 py-2.5">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-foreground">{item.product}</p>
                       <p className="text-xs text-default-400">
                         {hideMoney ? `${item.quantity} u.` : `${item.quantity} × ${formatCurrency(Number(item.price || 0), currency)}`}
                       </p>
+                      {showListPrice && (
+                        <p className="text-xs text-default-400">
+                          {list === null ? "Sin precio de lista" : `Lista ${formatCurrency(list, currency)} · `}
+                          {list !== null && <span className={priceDiffClass(Number(item.price || 0) - list)}>{priceDiffLabel(Number(item.price || 0) - list)}</span>}
+                        </p>
+                      )}
                     </div>
                     {!hideMoney && (
                       <p className="ml-3 shrink-0 text-sm font-bold text-foreground">
@@ -273,8 +305,27 @@ export function OrderDetailPanel({
                       </p>
                     )}
                   </div>
-                ))}
+                  );
+                })}
               </div>
+              {showListPrice && (
+                <div className="mt-3 space-y-1 border-t border-divider/50 pt-3 text-sm">
+                  <div className="flex items-center justify-between text-default-500">
+                    <span>Total a precio de lista</span>
+                    <span>{listTotal === null ? "—" : formatCurrency(listTotal, currency)}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-default-500">
+                    <span>Total vendido</span>
+                    <span>{formatCurrency(soldTotal, currency)}</span>
+                  </div>
+                  {listTotal !== null && (
+                    <div className="flex items-center justify-between font-semibold">
+                      <span>Diferencia</span>
+                      <span className={priceDiffClass(soldTotal - listTotal)}>{priceDiffLabel(soldTotal - listTotal)}</span>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Status: one path with one action per step */}
