@@ -7,7 +7,10 @@ export function useProductSearch(code: string | null) {
     queryKey: ["product-search", code],
     enabled: Boolean(code && code.length >= 2),
     queryFn: async () => {
-      const response = await api.get(`/products/lookup/${encodeURIComponent(code!)}`);
+      const response = await api.get(
+        `/products/lookup/${encodeURIComponent(code!)}`,
+      );
+
       return response.data.products as Product[];
     },
     retry: false,
@@ -24,7 +27,10 @@ export function useProductSearch(code: string | null) {
 export function useProductLookupManual() {
   const searchProducts = async (code: string): Promise<Product[]> => {
     try {
-      const response = await api.get(`/products/lookup/${encodeURIComponent(code)}`);
+      const response = await api.get(
+        `/products/lookup/${encodeURIComponent(code)}`,
+      );
+
       return response.data.products || [];
     } catch {
       return [];

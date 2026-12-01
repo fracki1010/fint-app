@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-
 import {
   canAddProductToCart,
   getAvailableStock,
@@ -18,7 +17,9 @@ function buildProduct(overrides: Partial<Product> = {}): Product {
   };
 }
 
-function buildPresentation(overrides: Partial<Presentation> = {}): Presentation {
+function buildPresentation(
+  overrides: Partial<Presentation> = {},
+): Presentation {
   return {
     _id: overrides._id || "pres-1",
     name: overrides.name || "Bolsa 20kg",
@@ -121,21 +122,29 @@ describe("stock utils", () => {
   describe("canAddProductToCart with presentation", () => {
     it("permite agregar cuando hay stock suficiente para presentacion", () => {
       const product = buildProduct({ _id: "p-1", stock: 100 });
-      const presentation = buildPresentation({ _id: "pres-1", equivalentQty: 20 });
+      const presentation = buildPresentation({
+        _id: "pres-1",
+        equivalentQty: 20,
+      });
 
       const canAdd = canAddProductToCart([], product, presentation);
+
       expect(canAdd).toBe(true);
     });
 
     it("bloquea cuando se alcanzo el maximo de presentaciones", () => {
       const product = buildProduct({ _id: "p-1", stock: 100 });
-      const presentation = buildPresentation({ _id: "pres-1", equivalentQty: 20 });
+      const presentation = buildPresentation({
+        _id: "pres-1",
+        equivalentQty: 20,
+      });
 
       const canAdd = canAddProductToCart(
         [{ product, presentation, quantity: 5 }],
         product,
         presentation,
       );
+
       expect(canAdd).toBe(false);
     });
   });
@@ -143,7 +152,11 @@ describe("stock utils", () => {
   describe("validateCartStock with presentation", () => {
     it("detecta item con presentacion que excede stock disponible", () => {
       const product = buildProduct({ _id: "p-1", name: "Arroz", stock: 100 });
-      const presentation = buildPresentation({ _id: "pres-1", name: "Bolsa 20kg", equivalentQty: 20 });
+      const presentation = buildPresentation({
+        _id: "pres-1",
+        name: "Bolsa 20kg",
+        equivalentQty: 20,
+      });
 
       const result = validateCartStock([
         { product, presentation, quantity: 6 },

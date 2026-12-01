@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { DollarSign, TrendingUp, AlertCircle, Package } from "lucide-react";
 import { PriceTiers, PriceTier } from "@shared/types";
 import { formatCompactCurrency } from "@shared/utils/currency";
+
 import { calculateMargin, getTierDisplayName } from "../utils/priceResolver";
 
 interface TierConfig {
@@ -18,7 +19,15 @@ interface ProductTierPriceInputProps {
   onChange: (tier: PriceTier, value: string) => void;
   errors?: Partial<Record<PriceTier, string>>;
   /** Presentations to use as reference for loading prices */
-  presentations?: Array<{ _id?: string; name: string; price?: number; cost?: number; equivalentQty: number; unitOfMeasure?: string; isActive?: boolean }>;
+  presentations?: Array<{
+    _id?: string;
+    name: string;
+    price?: number;
+    cost?: number;
+    equivalentQty: number;
+    unitOfMeasure?: string;
+    isActive?: boolean;
+  }>;
 }
 
 const DEFAULT_TIER_CONFIG: Record<PriceTier, TierConfig> = {
@@ -29,7 +38,13 @@ const DEFAULT_TIER_CONFIG: Record<PriceTier, TierConfig> = {
   especial: { name: "Lista 5", enabled: true, percentage: 90 },
 };
 
-const TIER_ORDER: PriceTier[] = ["retail", "wholesale", "distributor", "premium", "especial"];
+const TIER_ORDER: PriceTier[] = [
+  "retail",
+  "wholesale",
+  "distributor",
+  "premium",
+  "especial",
+];
 
 const TIER_COLORS: Record<PriceTier, string> = {
   retail: "text-primary",
@@ -60,33 +75,39 @@ export function ProductTierPriceInput({
   const [selectedPresIdx, setSelectedPresIdx] = useState<number | null>(null);
 
   const hasCostPrice = costPrice !== undefined && costPrice > 0;
-  const activePres = presentations?.filter(p => p.isActive !== false) || [];
+  const activePres = presentations?.filter((p) => p.isActive !== false) || [];
   const pres = selectedPresIdx !== null ? activePres[selectedPresIdx] : null;
 
   // ── Auto-replicar retail → otros tiers por porcentaje ──
   useEffect(() => {
     const retail = priceTiers?.retail;
+
     if (!retail || retail <= 0) return;
 
     TIER_ORDER.forEach((tier) => {
       if (tier === "retail") return;
       const tierConf = config[tier];
+
       if (!tierConf?.enabled || !tierConf.percentage) return;
       // Solo auto-completar si está vacío (no sobreescribir manuales)
       const current = priceTiers?.[tier];
+
       if (current != null && current > 0) return;
       const suggested = retail * (tierConf.percentage / 100);
+
       onChange(tier, suggested.toFixed(2));
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [priceTiers?.retail]);
 
   // Convert base tier price → presentation price for display
   // Same formula as QuickSale: presTierPrice = pres.price * (tierPrice / retailPrice)
   const displayValue = (tier: PriceTier): string => {
-    if (!pres || !pres.price || pres.price <= 0 || !priceTiers?.retail) return priceTiers?.[tier]?.toString() || "";
+    if (!pres || !pres.price || pres.price <= 0 || !priceTiers?.retail)
+      return priceTiers?.[tier]?.toString() || "";
     const baseVal = priceTiers?.[tier];
+
     if (baseVal == null) return "";
+
     return (pres.price * (baseVal / priceTiers.retail)).toFixed(2);
   };
 
@@ -96,13 +117,16 @@ export function ProductTierPriceInput({
   const handleTierChange = (tier: PriceTier, rawValue: string) => {
     if (!pres || !pres.price || pres.price <= 0 || !priceTiers?.retail) {
       onChange(tier, rawValue);
+
       return;
     }
     const numVal = parseFloat(rawValue);
+
     if (isNaN(numVal) || rawValue === "") {
       onChange(tier, "");
     } else {
       const conversionFactor = priceTiers.retail / pres.price;
+
       onChange(tier, (numVal * conversionFactor).toFixed(2));
     }
   };
@@ -117,15 +141,23 @@ export function ProductTierPriceInput({
         </div>
         {activePres.length > 0 && (
           <div className="flex items-center gap-2">
-            <label className="text-[9px] font-semibold text-default-400 uppercase tracking-wider">Cargar desde:</label>
+            <label className="text-[9px] font-semibold text-default-400 uppercase tracking-wider">
+              Cargar desde:
+            </label>
             <select
               className="rounded-lg border border-divider/30 bg-content1 px-2.5 py-1.5 text-[11px] font-semibold text-foreground"
               value={selectedPresIdx !== null ? selectedPresIdx : ""}
-              onChange={(e) => setSelectedPresIdx(e.target.value !== "" ? Number(e.target.value) : null)}
+              onChange={(e) =>
+                setSelectedPresIdx(
+                  e.target.value !== "" ? Number(e.target.value) : null,
+                )
+              }
             >
               <option value="">Precio base</option>
               {activePres.map((p, i) => (
-                <option key={p._id} value={i}>{p.name}</option>
+                <option key={p._id} value={i}>
+                  {p.name}
+                </option>
               ))}
             </select>
           </div>
@@ -134,9 +166,13 @@ export function ProductTierPriceInput({
 
       {pres && (
         <div className="flex items-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2">
-          <Package size={14} className="text-primary" />
+          <Package className="text-primary" size={14} />
           <span className="text-xs text-default-600">
-            Cargando precios para <strong className="text-foreground">{pres.name}</strong> — <span className="text-primary font-semibold">Precio base: {formatCompactCurrency(pres.price ?? 0, currency)}</span>
+            Cargando precios para{" "}
+            <strong className="text-foreground">{pres.name}</strong> —{" "}
+            <span className="text-primary font-semibold">
+              Precio base: {formatCompactCurrency(pres.price ?? 0, currency)}
+            </span>
           </span>
         </div>
       )}
@@ -144,13 +180,18 @@ export function ProductTierPriceInput({
       <div className="space-y-3 rounded-2xl border border-divider/30 bg-content1/30 p-4">
         {TIER_ORDER.map((tier) => {
           const tierConf = config[tier];
+
           if (!tierConf?.enabled) return null;
 
           const value = displayValue(tier);
           const price = parseFloat(value) || 0;
           // Use presentation cost if available, otherwise base costPrice
-          const effectiveCost = pres ? (pres.cost || costPrice * (pres.equivalentQty || 1)) : costPrice;
-          const margin = hasCostPrice ? calculateMargin(price, effectiveCost) : 0;
+          const effectiveCost = pres
+            ? pres.cost || costPrice * (pres.equivalentQty || 1)
+            : costPrice;
+          const margin = hasCostPrice
+            ? calculateMargin(price, effectiveCost)
+            : 0;
           const isValid = !errors?.[tier];
           const isProfitable = margin > 0;
 
@@ -176,18 +217,23 @@ export function ProductTierPriceInput({
                 <div className="flex items-center gap-2 flex-1 max-w-[220px]">
                   {!value && tier !== "retail" && tierConf?.percentage && (
                     <button
-                      type="button"
                       className="shrink-0 rounded-lg bg-primary/10 px-2 py-1.5 text-[10px] font-semibold text-primary hover:bg-primary/20 transition-colors"
+                      title={`Auto-calcular: ${tierConf.percentage}% de Minorista`}
+                      type="button"
                       onClick={() => {
                         const retailPrice = priceTiers?.retail;
+
                         if (retailPrice && retailPrice > 0) {
-                          const suggested = pres && pres.price
-                            ? pres.price * (retailPrice / priceTiers.retail!) * (tierConf.percentage! / 100)
-                            : retailPrice * (tierConf.percentage! / 100);
+                          const suggested =
+                            pres && pres.price
+                              ? pres.price *
+                                (retailPrice / priceTiers.retail!) *
+                                (tierConf.percentage! / 100)
+                              : retailPrice * (tierConf.percentage! / 100);
+
                           handleTierChange(tier, suggested.toFixed(2));
                         }
                       }}
-                      title={`Auto-calcular: ${tierConf.percentage}% de Minorista`}
                     >
                       Sugerir
                     </button>
@@ -197,15 +243,15 @@ export function ProductTierPriceInput({
                       {currency === "USD" ? "$" : "$"}
                     </span>
                     <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={value}
-                      onChange={(e) => handleTierChange(tier, e.target.value)}
-                      placeholder="0.00"
                       className={`corp-input w-full rounded-xl pl-6 pr-3 py-2.5 text-sm text-right ${
                         !isValid ? "border-danger" : ""
                       }`}
+                      min="0"
+                      placeholder="0.00"
+                      step="0.01"
+                      type="number"
+                      value={value}
+                      onChange={(e) => handleTierChange(tier, e.target.value)}
                     />
                   </div>
                 </div>
@@ -216,8 +262,8 @@ export function ProductTierPriceInput({
                 <div className="flex items-center justify-between rounded-lg bg-content2/50 px-3 py-2">
                   <div className="flex items-center gap-2">
                     <TrendingUp
-                      size={14}
                       className={isProfitable ? "text-success" : "text-danger"}
+                      size={14}
                     />
                     <span className="text-xs text-default-500">Margen:</span>
                   </div>
@@ -241,14 +287,17 @@ export function ProductTierPriceInput({
                 <div className="flex items-center gap-2 rounded-lg bg-danger/10 px-3 py-2 text-danger">
                   <AlertCircle size={14} />
                   <span className="text-xs font-medium">
-                    Precio menor al costo ({formatCompactCurrency(effectiveCost, currency)})
+                    Precio menor al costo (
+                    {formatCompactCurrency(effectiveCost, currency)})
                   </span>
                 </div>
               )}
 
               {/* Error message */}
               {errors?.[tier] && (
-                <p className="text-xs text-danger font-medium">{errors[tier]}</p>
+                <p className="text-xs text-danger font-medium">
+                  {errors[tier]}
+                </p>
               )}
             </div>
           );
@@ -257,7 +306,8 @@ export function ProductTierPriceInput({
         {/* Helper text */}
         <div className="pt-2 border-t border-divider/30">
           <p className="text-xs text-default-500">
-            Dejá en blanco los precios que no apliquen. El sistema usará el precio base como respaldo.
+            Dejá en blanco los precios que no apliquen. El sistema usará el
+            precio base como respaldo.
           </p>
         </div>
       </div>

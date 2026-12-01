@@ -15,7 +15,11 @@ interface ImportResult {
 export function useProductImport() {
   return useMutation<ImportResult, Error, ImportPayload>({
     mutationFn: async (payload) => {
-      const response = await api.post<ImportResult>("/products/import", payload);
+      const response = await api.post<ImportResult>(
+        "/products/import",
+        payload,
+      );
+
       return response.data;
     },
   });

@@ -4,7 +4,6 @@ import { Button } from "@heroui/button";
 import { Card, CardBody } from "@heroui/card";
 import { Input } from "@heroui/input";
 import { Select, SelectItem } from "@heroui/select";
-
 import { useStockMovements } from "@features/products/hooks/useStockMovements";
 import { Product } from "@shared/types";
 
@@ -21,7 +20,11 @@ const REASONS = [
   { key: "devolucion", label: "Devolución" },
 ];
 
-export default function QuickStockAdjust({ product, isOpen, onClose }: QuickStockAdjustProps) {
+export default function QuickStockAdjust({
+  product,
+  isOpen,
+  onClose,
+}: QuickStockAdjustProps) {
   const [quantity, setQuantity] = useState<number>(0);
   const [reason, setReason] = useState<string>("reposicion");
   const { createMovement, isCreating } = useStockMovements();
@@ -68,7 +71,10 @@ export default function QuickStockAdjust({ product, isOpen, onClose }: QuickStoc
                 {product.name}
               </p>
               <p className="text-xs text-default-500">
-                Stock actual: <span className="font-semibold text-foreground">{currentStock}</span>
+                Stock actual:{" "}
+                <span className="font-semibold text-foreground">
+                  {currentStock}
+                </span>
               </p>
             </div>
           </div>
@@ -77,8 +83,8 @@ export default function QuickStockAdjust({ product, isOpen, onClose }: QuickStoc
           <div className="space-y-3">
             <Input
               label="Cantidad a agregar"
-              type="number"
               min={1}
+              type="number"
               value={quantity > 0 ? quantity.toString() : ""}
               variant="bordered"
               onChange={(e) => setQuantity(Number(e.target.value) || 0)}
@@ -90,6 +96,7 @@ export default function QuickStockAdjust({ product, isOpen, onClose }: QuickStoc
               variant="bordered"
               onSelectionChange={(key) => {
                 const selected = key instanceof Set ? [...key][0] : key;
+
                 if (selected) setReason(String(selected));
               }}
             >
@@ -123,9 +130,7 @@ export default function QuickStockAdjust({ product, isOpen, onClose }: QuickStoc
               color="primary"
               isDisabled={quantity <= 0 || isCreating}
               startContent={
-                isCreating ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : null
+                isCreating ? <Loader2 className="h-4 w-4 animate-spin" /> : null
               }
               onClick={handleSubmit}
             >
