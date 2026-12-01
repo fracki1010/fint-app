@@ -39,6 +39,8 @@ interface OrderDetailPanelProps {
   isDesktop: boolean;
   onBack: () => void;
   onClose?: () => void;
+  // Sucursal: hide every amount, keep the items and payment methods.
+  hideMoney?: boolean;
 }
 
 export function OrderDetailPanel({
@@ -48,6 +50,7 @@ export function OrderDetailPanel({
   isDesktop,
   onBack,
   onClose,
+  hideMoney = false,
 }: OrderDetailPanelProps) {
   const { showToast } = useAppToast();
   const { updateOrder, isUpdating } = useOrders({ enabled: false });
@@ -219,7 +222,7 @@ export function OrderDetailPanel({
         ) : (
           <div className="space-y-4">
             {/* Client + amount */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className={`grid gap-3 ${hideMoney ? "grid-cols-1" : "grid-cols-2"}`}>
               <div className="rounded-2xl border border-divider/10 bg-content2/50 p-4">
                 <div className="flex items-center justify-between">
                   <p className="section-kicker">Cliente</p>
@@ -234,17 +237,19 @@ export function OrderDetailPanel({
                 <p className="mt-2 font-semibold text-foreground">{getClientName(selectedOrder.client)}</p>
                 <p className="mt-0.5 text-xs text-default-400">{getClientPhone(selectedOrder.client)}</p>
               </div>
-              <div className="rounded-2xl border border-divider/10 bg-content2/50 p-4">
-                <p className="section-kicker">Importe</p>
-                <p className="mt-2 text-xl font-bold tracking-tight text-foreground">
-                  {formatCurrency(Number(selectedOrder.totalAmount || 0), currency)}
-                </p>
-                <p className="mt-0.5 text-xs text-default-400">
-                  {selectedOrder.items.length} ítem(s) ·{" "}
-                  {new Date(selectedOrder.createdAt).toLocaleString("es-AR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false })}
-                  {selectedOrder.source ? ` · ${selectedOrder.source}` : ""}
-                </p>
-              </div>
+              {!hideMoney && (
+                <div className="rounded-2xl border border-divider/10 bg-content2/50 p-4">
+                  <p className="section-kicker">Importe</p>
+                  <p className="mt-2 text-xl font-bold tracking-tight text-foreground">
+                    {formatCurrency(Number(selectedOrder.totalAmount || 0), currency)}
+                  </p>
+                  <p className="mt-0.5 text-xs text-default-400">
+                    {selectedOrder.items.length} ítem(s) ·{" "}
+                    {new Date(selectedOrder.createdAt).toLocaleString("es-AR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false })}
+                    {selectedOrder.source ? ` · ${selectedOrder.source}` : ""}
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Items */}
@@ -255,11 +260,15 @@ export function OrderDetailPanel({
                   <div key={`${item.product}-${i}`} className="flex items-center justify-between rounded-xl bg-background/50 px-3 py-2.5">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-foreground">{item.product}</p>
-                      <p className="text-xs text-default-400">{item.quantity} × {formatCurrency(Number(item.price || 0), currency)}</p>
+                      <p className="text-xs text-default-400">
+                        {hideMoney ? `${item.quantity} u.` : `${item.quantity} × ${formatCurrency(Number(item.price || 0), currency)}`}
+                      </p>
                     </div>
-                    <p className="ml-3 shrink-0 text-sm font-bold text-foreground">
-                      {formatCurrency(Number(item.quantity || 0) * Number(item.price || 0), currency)}
-                    </p>
+                    {!hideMoney && (
+                      <p className="ml-3 shrink-0 text-sm font-bold text-foreground">
+                        {formatCurrency(Number(item.quantity || 0) * Number(item.price || 0), currency)}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>
@@ -421,9 +430,11 @@ export function OrderDetailPanel({
                             {getPaymentLabel(split.method as PaymentMethod)}
                           </span>
                         </div>
-                        <span className="text-sm font-bold text-foreground">
-                          {split.amount > 0 ? formatCurrency(split.amount, currency) : "—"}
-                        </span>
+                        {!hideMoney && (
+                          <span className="text-sm font-bold text-foreground">
+                            {split.amount > 0 ? formatCurrency(split.amount, currency) : "—"}
+                          </span>
+                        )}
                       </div>
                     );
                   })}
