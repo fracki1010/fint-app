@@ -8,6 +8,7 @@ export function useGenericClient() {
     queryKey: ["generic-client"],
     queryFn: async () => {
       const response = await api.get("/clients/generic");
+
       return response.data.client as Client;
     },
     staleTime: Infinity,
@@ -16,6 +17,8 @@ export function useGenericClient() {
   return {
     genericClient: data || null,
     loading: isLoading,
-    error: error ? getErrorMessage(error, "Error al obtener cliente genérico") : null,
+    error: error
+      ? getErrorMessage(error, "Error al obtener cliente genérico")
+      : null,
   };
 }

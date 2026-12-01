@@ -24,6 +24,7 @@ import {
 import { useClientDetail } from "@features/clients/hooks/useClients";
 import { Badge } from "@shared/components/Badge";
 import { formatCompactCurrency } from "@shared/utils/currency";
+
 import { Button } from "./Button";
 import { Card } from "./Card";
 import { MetricCard } from "./MetricCard";
@@ -33,6 +34,7 @@ import { EmptyState } from "./EmptyState";
 
 function getInitials(name: string): string {
   if (!name) return "??";
+
   return name
     .split(" ")
     .map((n) => n[0])
@@ -62,18 +64,25 @@ export function ClientDetailPanel({
   onDelete: () => void;
   isDeleting: boolean;
 }) {
-  const { client: selectedClient, orders, metrics, loading, error } = useClientDetail(clientId);
+  const {
+    client: selectedClient,
+    orders,
+    metrics,
+    loading,
+    error,
+  } = useClientDetail(clientId);
 
   // Filter orders: last 5 max; for Consumidor Final, only today's
   const isGenericClient = selectedClient?.name === "Consumidor Final";
   const displayOrders = useMemo(() => {
     if (isGenericClient) {
       const today = new Date();
+
       today.setHours(0, 0, 0, 0);
-      return orders
-        .filter((o) => new Date(o.createdAt) >= today)
-        .slice(0, 5);
+
+      return orders.filter((o) => new Date(o.createdAt) >= today).slice(0, 5);
     }
+
     return orders.slice(0, 5);
   }, [orders, isGenericClient]);
 
@@ -81,7 +90,9 @@ export function ClientDetailPanel({
     return (
       <div className="flex h-full flex-col items-center justify-center">
         <Loader2 className="animate-spin text-primary" size={32} />
-        <p className="mt-4 text-sm text-default-500">Cargando información del cliente...</p>
+        <p className="mt-4 text-sm text-default-500">
+          Cargando información del cliente...
+        </p>
       </div>
     );
   }
@@ -90,11 +101,13 @@ export function ClientDetailPanel({
     return (
       <div className="flex h-full flex-col items-center justify-center p-6 text-center">
         <div className="mb-4 rounded-full bg-danger/10 p-4">
-          <AlertCircle size={32} className="text-danger" />
+          <AlertCircle className="text-danger" size={32} />
         </div>
-        <p className="text-sm font-semibold text-danger">No se pudo cargar el cliente</p>
+        <p className="text-sm font-semibold text-danger">
+          No se pudo cargar el cliente
+        </p>
         <p className="mt-1 text-xs text-default-500">{error}</p>
-        <Button variant="secondary" className="mt-4" onClick={onBack}>
+        <Button className="mt-4" variant="secondary" onClick={onBack}>
           Volver
         </Button>
       </div>
@@ -104,14 +117,14 @@ export function ClientDetailPanel({
   if (!selectedClient || !metrics) {
     return (
       <EmptyState
-        icon={Users}
-        title="Cliente no encontrado"
-        description="El cliente que buscas no está disponible o ha sido eliminado."
         action={
-          <Button onClick={onBack} icon={ArrowLeft}>
+          <Button icon={ArrowLeft} onClick={onBack}>
             Volver a la lista
           </Button>
         }
+        description="El cliente que buscas no está disponible o ha sido eliminado."
+        icon={Users}
+        title="Cliente no encontrado"
       />
     );
   }
@@ -135,9 +148,9 @@ export function ClientDetailPanel({
         {isDesktop && (
           <div className="mb-3 flex justify-end">
             <button
+              aria-label="Cerrar panel"
               className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-default-400 transition hover:bg-white/10 hover:text-foreground"
               onClick={onClose}
-              aria-label="Cerrar panel"
             >
               <X size={15} />
             </button>
@@ -156,7 +169,9 @@ export function ClientDetailPanel({
               {selectedClient.name}
             </h2>
             {selectedClient.company && (
-              <p className="mt-0.5 text-sm text-default-500">{selectedClient.company}</p>
+              <p className="mt-0.5 text-sm text-default-500">
+                {selectedClient.company}
+              </p>
             )}
           </div>
         </div>
@@ -168,27 +183,40 @@ export function ClientDetailPanel({
           {/* KPIs Grid */}
           <div className="grid grid-cols-2 gap-3">
             <MetricCard
+              color="success"
+              icon={BarChart3}
               label="Total Comprado"
-              value={formatCompactCurrency(metrics.totalSpent, currency)}
               subValue={`${metrics.totalOrders} órdenes`}
               trend={metrics.totalSpent > 0 ? "up" : "neutral"}
-              icon={BarChart3}
-              color="success"
+              value={formatCompactCurrency(metrics.totalSpent, currency)}
             />
             <MetricCard
+              color={
+                Number(selectedClient.debt || 0) > 0 ? "danger" : "success"
+              }
+              icon={
+                Number(selectedClient.debt || 0) > 0
+                  ? AlertCircle
+                  : CheckCircle2
+              }
               label="Deuda"
-              value={formatCompactCurrency(Number(selectedClient.debt || 0), currency)}
-              subValue={Number(selectedClient.debt || 0) > 0 ? "Pendiente de pago" : "Al día"}
+              subValue={
+                Number(selectedClient.debt || 0) > 0
+                  ? "Pendiente de pago"
+                  : "Al día"
+              }
               trend={Number(selectedClient.debt || 0) > 0 ? "down" : "up"}
-              icon={Number(selectedClient.debt || 0) > 0 ? AlertCircle : CheckCircle2}
-              color={Number(selectedClient.debt || 0) > 0 ? "danger" : "success"}
+              value={formatCompactCurrency(
+                Number(selectedClient.debt || 0),
+                currency,
+              )}
             />
           </div>
 
           {/* Account Link */}
           <Link
-            to={`/client-account/${selectedClient._id}`}
             className="flex items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm font-semibold text-primary transition hover:bg-primary/10"
+            to={`/client-account/${selectedClient._id}`}
           >
             <span className="flex items-center gap-2">
               <CreditCard size={16} />
@@ -201,14 +229,24 @@ export function ClientDetailPanel({
           <div className="grid grid-cols-3 gap-2">
             {[
               { label: "Compras", value: metrics.totalOrders, icon: Hash },
-              { label: "Pendientes", value: metrics.pendingOrders, icon: Clock },
-              { label: "Entregadas", value: metrics.deliveredOrders, icon: CheckCircle2 },
+              {
+                label: "Pendientes",
+                value: metrics.pendingOrders,
+                icon: Clock,
+              },
+              {
+                label: "Entregadas",
+                value: metrics.deliveredOrders,
+                icon: CheckCircle2,
+              },
             ].map((kpi) => (
               <Card key={kpi.label} className="text-center">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-default-400">
                   {kpi.label}
                 </p>
-                <p className="mt-2 text-xl font-bold text-foreground">{kpi.value}</p>
+                <p className="mt-2 text-xl font-bold text-foreground">
+                  {kpi.value}
+                </p>
               </Card>
             ))}
           </div>
@@ -216,25 +254,47 @@ export function ClientDetailPanel({
           {/* Contact Info */}
           <Card>
             <h3 className="mb-4 flex items-center gap-2 text-sm font-bold text-foreground">
-              <Building2 size={16} className="text-primary" />
+              <Building2 className="text-primary" size={16} />
               Datos de contacto
             </h3>
             <div className="grid gap-3 sm:grid-cols-2">
               {[
                 { icon: Phone, label: "Teléfono", value: selectedClient.phone },
-                { icon: Mail, label: "Email", value: selectedClient.email || "No definido" },
-                { icon: Building2, label: "Empresa", value: selectedClient.company || "No definida" },
-                { icon: Hash, label: "Doc. fiscal", value: selectedClient.taxId || "No definido" },
-                { icon: MapPin, label: "Dirección", value: selectedClient.address || "No definida" },
-                { icon: MapPin, label: "Dir. fiscal", value: selectedClient.fiscalAddress || "No definida" },
+                {
+                  icon: Mail,
+                  label: "Email",
+                  value: selectedClient.email || "No definido",
+                },
+                {
+                  icon: Building2,
+                  label: "Empresa",
+                  value: selectedClient.company || "No definida",
+                },
+                {
+                  icon: Hash,
+                  label: "Doc. fiscal",
+                  value: selectedClient.taxId || "No definido",
+                },
+                {
+                  icon: MapPin,
+                  label: "Dirección",
+                  value: selectedClient.address || "No definida",
+                },
+                {
+                  icon: MapPin,
+                  label: "Dir. fiscal",
+                  value: selectedClient.fiscalAddress || "No definida",
+                },
               ].map(({ icon: Icon, label, value }) => (
                 <div key={label} className="flex items-start gap-2.5">
-                  <Icon size={14} className="mt-0.5 shrink-0 text-primary" />
+                  <Icon className="mt-0.5 shrink-0 text-primary" size={14} />
                   <div className="min-w-0">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-default-400">
                       {label}
                     </p>
-                    <p className="mt-0.5 truncate text-sm text-foreground">{value}</p>
+                    <p className="mt-0.5 truncate text-sm text-foreground">
+                      {value}
+                    </p>
                   </div>
                 </div>
               ))}
@@ -245,12 +305,17 @@ export function ClientDetailPanel({
           {selectedClient.notes && (
             <Card>
               <div className="flex items-start gap-2.5">
-                <NotebookText size={16} className="mt-0.5 shrink-0 text-primary" />
+                <NotebookText
+                  className="mt-0.5 shrink-0 text-primary"
+                  size={16}
+                />
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-wider text-default-400">
                     Notas
                   </p>
-                  <p className="mt-1 text-sm text-foreground leading-relaxed">{selectedClient.notes}</p>
+                  <p className="mt-1 text-sm text-foreground leading-relaxed">
+                    {selectedClient.notes}
+                  </p>
                 </div>
               </div>
             </Card>
@@ -260,10 +325,10 @@ export function ClientDetailPanel({
           <Card>
             <div className="mb-4 flex items-center justify-between">
               <h3 className="flex items-center gap-2 text-sm font-bold text-foreground">
-                <Calendar size={16} className="text-primary" />
+                <Calendar className="text-primary" size={16} />
                 Ventas relacionadas
               </h3>
-              <Badge variant="default" size="sm">
+              <Badge size="sm" variant="default">
                 {displayOrders.length} registros
               </Badge>
             </div>
@@ -292,16 +357,16 @@ export function ClientDetailPanel({
                         {formatCompactCurrency(order.totalAmount, currency)}
                       </p>
                       <Badge
+                        size="sm"
                         variant={
                           order.status === "Entregado"
                             ? "success"
                             : order.status === "Pendiente"
-                            ? "warning"
-                            : order.status === "Cancelada"
-                            ? "danger"
-                            : "default"
+                              ? "warning"
+                              : order.status === "Cancelada"
+                                ? "danger"
+                                : "default"
                         }
-                        size="sm"
                       >
                         {order.status}
                       </Badge>
@@ -309,7 +374,9 @@ export function ClientDetailPanel({
                   </div>
                 ))
               ) : (
-                <p className="text-sm text-default-500">Sin ventas registradas.</p>
+                <p className="text-sm text-default-500">
+                  Sin ventas registradas.
+                </p>
               )}
             </div>
           </Card>
@@ -317,19 +384,19 @@ export function ClientDetailPanel({
           {/* Actions */}
           <div className="flex gap-3 pb-2">
             <Button
-              variant="outline"
               className="flex-1"
-              onClick={onEdit}
               icon={Pencil}
+              variant="outline"
+              onClick={onEdit}
             >
               Editar
             </Button>
             <Button
-              variant="danger"
               className="flex-1"
-              onClick={onDelete}
               disabled={isDeleting}
               icon={isDeleting ? Loader2 : Trash2}
+              variant="danger"
+              onClick={onDelete}
             >
               {isDeleting ? "Procesando..." : "Desactivar"}
             </Button>

@@ -22,7 +22,13 @@ const DEFAULT_TIER_CONFIG: Record<PriceTier, TierConfig> = {
   especial: { name: "Especial", enabled: true },
 };
 
-const TIER_ORDER: PriceTier[] = ["retail", "wholesale", "distributor", "premium", "especial"];
+const TIER_ORDER: PriceTier[] = [
+  "retail",
+  "wholesale",
+  "distributor",
+  "premium",
+  "especial",
+];
 
 const TIER_BADGE_COLORS: Record<PriceTier, string> = {
   retail: "bg-primary/10 text-primary border-primary/20",
@@ -49,12 +55,14 @@ export function ClientPriceListSelector({
 
       <div className="space-y-2 rounded-2xl border border-divider/30 bg-content1/30 p-4">
         <p className="text-sm text-default-500 mb-3">
-          Seleccioná la lista de precios que se aplicará a este cliente por defecto.
+          Seleccioná la lista de precios que se aplicará a este cliente por
+          defecto.
         </p>
 
         <div className="grid grid-cols-1 gap-2">
           {TIER_ORDER.map((tier) => {
             const tierConf = config[tier];
+
             if (!tierConf?.enabled) return null;
 
             const isSelected = value === tier;
@@ -63,13 +71,13 @@ export function ClientPriceListSelector({
             return (
               <button
                 key={tier}
-                type="button"
-                onClick={() => onChange(tier)}
                 className={`flex items-center justify-between rounded-xl border px-4 py-3 transition-all ${
                   isSelected
                     ? "border-primary bg-primary/5"
                     : "border-divider/30 bg-content2/30 hover:border-divider/50"
                 }`}
+                type="button"
+                onClick={() => onChange(tier)}
               >
                 <div className="flex items-center gap-3">
                   <div
@@ -109,8 +117,8 @@ export function ClientPriceListSelector({
         {/* Default indicator */}
         {value === "retail" && (
           <div className="mt-3 rounded-lg bg-content2/50 px-3 py-2 text-xs text-default-500">
-            <span className="font-medium text-foreground">Minorista</span> es la lista
-            por defecto para clientes sin asignación especial.
+            <span className="font-medium text-foreground">Minorista</span> es la
+            lista por defecto para clientes sin asignación especial.
           </div>
         )}
 

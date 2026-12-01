@@ -2,14 +2,16 @@
  * @fileoverview Tests for CreditLimitAlert component
  */
 
+import "@testing-library/jest-dom/vitest";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { CreditLimitAlert, CreditLimitBadge } from "./CreditLimitAlert";
 import { CreditStatus } from "@shared/types";
+
+import { CreditLimitAlert, CreditLimitBadge } from "./CreditLimitAlert";
 
 // Mock utility functions
 vi.mock("@shared/utils/currency", () => ({
-  formatCurrency: (amount: number, currency: string) => `$${amount.toLocaleString()}`,
+  formatCurrency: (amount: number) => `$${amount.toLocaleString("en-US")}`,
 }));
 
 // Mock lucide-react icons
@@ -67,41 +69,50 @@ describe("CreditLimitAlert", () => {
   describe("Banner Variant", () => {
     it("does not render when status is ok", () => {
       const { container } = render(
-        <CreditLimitAlert creditStatus={mockCreditStatus} currency="ARS" />
+        <CreditLimitAlert creditStatus={mockCreditStatus} currency="ARS" />,
       );
+
       expect(container.firstChild).toBeNull();
     });
 
     it("does not render when no limit is set", () => {
       const { container } = render(
-        <CreditLimitAlert creditStatus={mockNoLimitStatus} currency="ARS" />
+        <CreditLimitAlert creditStatus={mockNoLimitStatus} currency="ARS" />,
       );
+
       expect(container.firstChild).toBeNull();
     });
 
     it("shows warning alert at 80% threshold (near limit)", () => {
       render(
-        <CreditLimitAlert creditStatus={mockNearLimitStatus} currency="ARS" />
+        <CreditLimitAlert creditStatus={mockNearLimitStatus} currency="ARS" />,
       );
 
-      expect(screen.getByText("Cerca del límite de crédito")).toBeInTheDocument();
-      expect(screen.getByText(/85%/)).toBeInTheDocument();
+      expect(
+        screen.getByText("Cerca del límite de crédito"),
+      ).toBeInTheDocument();
+      expect(screen.getByText("85.0%")).toBeInTheDocument();
       expect(screen.getByTestId("icon-warning")).toBeInTheDocument();
     });
 
     it("shows danger alert when over limit (100%+)", () => {
       render(
-        <CreditLimitAlert creditStatus={mockOverLimitStatus} currency="ARS" />
+        <CreditLimitAlert creditStatus={mockOverLimitStatus} currency="ARS" />,
       );
 
-      expect(screen.getByText("¡Límite de crédito excedido!")).toBeInTheDocument();
-      expect(screen.getByText(/120%/)).toBeInTheDocument();
+      expect(
+        screen.getByText("¡Límite de crédito excedido!"),
+      ).toBeInTheDocument();
+      // The over-limit banner reports amounts, not the utilization percentage
+      expect(
+        screen.getByText(/ha superado su límite de crédito/),
+      ).toBeInTheDocument();
       expect(screen.getByTestId("icon-alert")).toBeInTheDocument();
     });
 
     it("displays remaining credit in near limit warning", () => {
       render(
-        <CreditLimitAlert creditStatus={mockNearLimitStatus} currency="ARS" />
+        <CreditLimitAlert creditStatus={mockNearLimitStatus} currency="ARS" />,
       );
 
       expect(screen.getByText(/Restante:/)).toBeInTheDocument();
@@ -110,7 +121,7 @@ describe("CreditLimitAlert", () => {
 
     it("shows credit limit and current balance in over limit message", () => {
       render(
-        <CreditLimitAlert creditStatus={mockOverLimitStatus} currency="ARS" />
+        <CreditLimitAlert creditStatus={mockOverLimitStatus} currency="ARS" />,
       );
 
       expect(screen.getByText("$10,000")).toBeInTheDocument();
@@ -119,16 +130,18 @@ describe("CreditLimitAlert", () => {
 
     it("can be dismissed when showDismiss is true", () => {
       const onDismiss = vi.fn();
+
       render(
         <CreditLimitAlert
           creditStatus={mockNearLimitStatus}
           currency="ARS"
           showDismiss={true}
           onDismiss={onDismiss}
-        />
+        />,
       );
 
       const closeButton = screen.getByTestId("icon-close").parentElement;
+
       fireEvent.click(closeButton!);
 
       expect(onDismiss).toHaveBeenCalled();
@@ -140,10 +153,12 @@ describe("CreditLimitAlert", () => {
           creditStatus={mockNearLimitStatus}
           currency="ARS"
           showDismiss={false}
-        />
+        />,
       );
 
-      expect(container.querySelector('[data-testid="icon-close"]')).not.toBeInTheDocument();
+      expect(
+        container.querySelector('[data-testid="icon-close"]'),
+      ).not.toBeInTheDocument();
     });
 
     it("returns null after being dismissed", () => {
@@ -152,11 +167,12 @@ describe("CreditLimitAlert", () => {
           creditStatus={mockNearLimitStatus}
           currency="ARS"
           showDismiss={true}
-        />
+        />,
       );
 
       // Dismiss the alert
       const closeButton = screen.getByTestId("icon-close").parentElement;
+
       fireEvent.click(closeButton!);
 
       // Force re-render to trigger state update
@@ -165,7 +181,7 @@ describe("CreditLimitAlert", () => {
           creditStatus={mockNearLimitStatus}
           currency="ARS"
           showDismiss={true}
-        />
+        />,
       );
 
       expect(container.firstChild).toBeNull();
@@ -179,7 +195,7 @@ describe("CreditLimitAlert", () => {
           creditStatus={mockNearLimitStatus}
           currency="ARS"
           variant="compact"
-        />
+        />,
       );
 
       expect(container.textContent).toContain("85%");
@@ -192,7 +208,7 @@ describe("CreditLimitAlert", () => {
           creditStatus={mockOverLimitStatus}
           currency="ARS"
           variant="compact"
-        />
+        />,
       );
 
       expect(container.textContent).toContain("120%");
@@ -207,12 +223,12 @@ describe("CreditLimitAlert", () => {
           creditStatus={mockNearLimitStatus}
           currency="ARS"
           variant="card"
-        />
+        />,
       );
 
       expect(screen.getByText("Estado de Crédito")).toBeInTheDocument();
       expect(screen.getByText("Utilización")).toBeInTheDocument();
-      expect(screen.getByText("85%")).toBeInTheDocument();
+      expect(screen.getByText("85.0%")).toBeInTheDocument();
     });
 
     it("renders detailed card for over limit", () => {
@@ -221,7 +237,7 @@ describe("CreditLimitAlert", () => {
           creditStatus={mockOverLimitStatus}
           currency="ARS"
           variant="card"
-        />
+        />,
       );
 
       expect(screen.getByText("Estado de Crédito")).toBeInTheDocument();
@@ -233,7 +249,7 @@ describe("CreditLimitAlert", () => {
           creditStatus={mockNearLimitStatus}
           currency="ARS"
           variant="card"
-        />
+        />,
       );
 
       expect(screen.getByText("Límite")).toBeInTheDocument();
@@ -248,10 +264,11 @@ describe("CreditLimitAlert", () => {
           creditStatus={mockNearLimitStatus}
           currency="ARS"
           variant="card"
-        />
+        />,
       );
 
       const progressBar = container.querySelector('[style*="width"]');
+
       expect(progressBar).toBeInTheDocument();
     });
 
@@ -261,10 +278,11 @@ describe("CreditLimitAlert", () => {
           creditStatus={mockOverLimitStatus}
           currency="ARS"
           variant="card"
-        />
+        />,
       );
 
       const progressBar = container.querySelector('[style*="width: 100%"]');
+
       expect(progressBar).toBeInTheDocument();
     });
 
@@ -274,7 +292,7 @@ describe("CreditLimitAlert", () => {
           creditStatus={mockNearLimitStatus}
           currency="ARS"
           variant="card"
-        />
+        />,
       );
 
       expect(screen.getByText("Crédito disponible")).toBeInTheDocument();
@@ -285,8 +303,9 @@ describe("CreditLimitAlert", () => {
   describe("Edge Cases", () => {
     it("returns null when creditStatus is null", () => {
       const { container } = render(
-        <CreditLimitAlert creditStatus={null} currency="ARS" />
+        <CreditLimitAlert creditStatus={null} currency="ARS" />,
       );
+
       expect(container.firstChild).toBeNull();
     });
 
@@ -302,7 +321,9 @@ describe("CreditLimitAlert", () => {
 
       render(<CreditLimitAlert creditStatus={exact80Status} currency="ARS" />);
 
-      expect(screen.getByText("Cerca del límite de crédito")).toBeInTheDocument();
+      expect(
+        screen.getByText("Cerca del límite de crédito"),
+      ).toBeInTheDocument();
     });
 
     it("handles exactly 100% utilization", () => {
@@ -318,7 +339,9 @@ describe("CreditLimitAlert", () => {
 
       render(<CreditLimitAlert creditStatus={exact100Status} currency="ARS" />);
 
-      expect(screen.getByText("¡Límite de crédito excedido!")).toBeInTheDocument();
+      expect(
+        screen.getByText("¡Límite de crédito excedido!"),
+      ).toBeInTheDocument();
     });
   });
 });
@@ -326,14 +349,19 @@ describe("CreditLimitAlert", () => {
 describe("CreditLimitBadge", () => {
   it("returns null when no credit limit set", () => {
     const { container } = render(
-      <CreditLimitBadge creditLimit={0} currentBalance={0} currency="ARS" />
+      <CreditLimitBadge creditLimit={0} currency="ARS" currentBalance={0} />,
     );
+
     expect(container.firstChild).toBeNull();
   });
 
   it("displays utilization percentage", () => {
     render(
-      <CreditLimitBadge creditLimit={10000} currentBalance={5000} currency="ARS" />
+      <CreditLimitBadge
+        creditLimit={10000}
+        currency="ARS"
+        currentBalance={5000}
+      />,
     );
 
     expect(screen.getByText("50%")).toBeInTheDocument();
@@ -341,7 +369,11 @@ describe("CreditLimitBadge", () => {
 
   it("shows success style for low utilization (<80%)", () => {
     const { container } = render(
-      <CreditLimitBadge creditLimit={10000} currentBalance={4000} currency="ARS" />
+      <CreditLimitBadge
+        creditLimit={10000}
+        currency="ARS"
+        currentBalance={4000}
+      />,
     );
 
     expect(container.firstChild?.className).toContain("success");
@@ -349,7 +381,11 @@ describe("CreditLimitBadge", () => {
 
   it("shows warning style for near limit (80-100%)", () => {
     const { container } = render(
-      <CreditLimitBadge creditLimit={10000} currentBalance={8500} currency="ARS" />
+      <CreditLimitBadge
+        creditLimit={10000}
+        currency="ARS"
+        currentBalance={8500}
+      />,
     );
 
     expect(container.firstChild?.className).toContain("warning");
@@ -357,7 +393,11 @@ describe("CreditLimitBadge", () => {
 
   it("shows danger style for over limit (>100%)", () => {
     const { container } = render(
-      <CreditLimitBadge creditLimit={10000} currentBalance={12000} currency="ARS" />
+      <CreditLimitBadge
+        creditLimit={10000}
+        currency="ARS"
+        currentBalance={12000}
+      />,
     );
 
     expect(container.firstChild?.className).toContain("danger");
@@ -365,7 +405,12 @@ describe("CreditLimitBadge", () => {
 
   it("renders in small size by default", () => {
     render(
-      <CreditLimitBadge creditLimit={10000} currentBalance={5000} currency="ARS" size="sm" />
+      <CreditLimitBadge
+        creditLimit={10000}
+        currency="ARS"
+        currentBalance={5000}
+        size="sm"
+      />,
     );
 
     expect(screen.getByText("50%")).toBeInTheDocument();
@@ -373,7 +418,12 @@ describe("CreditLimitBadge", () => {
 
   it("renders in medium size when specified", () => {
     render(
-      <CreditLimitBadge creditLimit={10000} currentBalance={5000} currency="ARS" size="md" />
+      <CreditLimitBadge
+        creditLimit={10000}
+        currency="ARS"
+        currentBalance={5000}
+        size="md"
+      />,
     );
 
     expect(screen.getByText("50%")).toBeInTheDocument();
@@ -381,12 +431,16 @@ describe("CreditLimitBadge", () => {
 
   it("includes title with limit and balance info", () => {
     render(
-      <CreditLimitBadge creditLimit={10000} currentBalance={5000} currency="ARS" />
+      <CreditLimitBadge
+        creditLimit={10000}
+        currency="ARS"
+        currentBalance={5000}
+      />,
     );
 
-    const badge = screen.getByText("50%").parentElement;
-    expect(badge).toHaveAttribute("title");
-    expect(badge?.getAttribute("title")).toContain("Límite");
-    expect(badge?.getAttribute("title")).toContain("Usado");
+    const badge = screen.getByTitle(/Límite/);
+
+    expect(badge).toHaveTextContent("50%");
+    expect(badge.getAttribute("title")).toContain("Usado");
   });
 });

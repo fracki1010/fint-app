@@ -1,5 +1,18 @@
-import { X, ArrowDownLeft, ArrowUpRight, FileText, AlertCircle, User, Calendar, CreditCard, Hash, FileEdit, Trash2, Loader2, ExternalLink } from "lucide-react";
-
+import {
+  X,
+  ArrowDownLeft,
+  ArrowUpRight,
+  FileText,
+  AlertCircle,
+  User,
+  Calendar,
+  CreditCard,
+  Hash,
+  FileEdit,
+  Trash2,
+  Loader2,
+  ExternalLink,
+} from "lucide-react";
 import { ClientAccountEntry, ClientEntryType } from "@shared/types";
 import { formatCurrency } from "@shared/utils/currency";
 import { formatDateTime } from "@shared/utils/date";
@@ -12,11 +25,30 @@ const ENTRY_TYPE_LABELS: Record<ClientEntryType, string> = {
   DEBIT_NOTE: "Nota de Débito",
 };
 
-const ENTRY_TYPE_COLORS: Record<ClientEntryType, { bg: string; text: string; border: string }> = {
-  CHARGE: { bg: "bg-danger/10", text: "text-danger", border: "border-danger/20" },
-  PAYMENT: { bg: "bg-success/10", text: "text-success", border: "border-success/20" },
-  CREDIT_NOTE: { bg: "bg-primary/10", text: "text-primary", border: "border-primary/20" },
-  DEBIT_NOTE: { bg: "bg-warning/10", text: "text-warning", border: "border-warning/20" },
+const ENTRY_TYPE_COLORS: Record<
+  ClientEntryType,
+  { bg: string; text: string; border: string }
+> = {
+  CHARGE: {
+    bg: "bg-danger/10",
+    text: "text-danger",
+    border: "border-danger/20",
+  },
+  PAYMENT: {
+    bg: "bg-success/10",
+    text: "text-success",
+    border: "border-success/20",
+  },
+  CREDIT_NOTE: {
+    bg: "bg-primary/10",
+    text: "text-primary",
+    border: "border-primary/20",
+  },
+  DEBIT_NOTE: {
+    bg: "bg-warning/10",
+    text: "text-warning",
+    border: "border-warning/20",
+  },
 };
 
 function EntryTypeIcon({ type }: { type: ClientEntryType }) {
@@ -31,8 +63,6 @@ function EntryTypeIcon({ type }: { type: ClientEntryType }) {
       return <AlertCircle size={20} />;
   }
 }
-
-
 
 interface AccountEntryDetailModalProps {
   entry: ClientAccountEntry | null;
@@ -78,11 +108,15 @@ export function AccountEntryDetailModal({
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-content1 px-5 py-4">
           <div className="flex items-center gap-3">
-            <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${colors.bg} ${colors.text}`}>
+            <div
+              className={`flex h-10 w-10 items-center justify-center rounded-xl ${colors.bg} ${colors.text}`}
+            >
               <EntryTypeIcon type={entry.type} />
             </div>
             <div>
-              <p className="text-sm font-semibold text-foreground">{ENTRY_TYPE_LABELS[entry.type]}</p>
+              <p className="text-sm font-semibold text-foreground">
+                {ENTRY_TYPE_LABELS[entry.type]}
+              </p>
               <p className="text-xs text-default-400">{clientName}</p>
             </div>
           </div>
@@ -97,7 +131,9 @@ export function AccountEntryDetailModal({
         {/* Content */}
         <div className="p-5 space-y-5">
           {/* Amount Card */}
-          <div className={`rounded-2xl border ${colors.border} ${colors.bg} p-5`}>
+          <div
+            className={`rounded-2xl border ${colors.border} ${colors.bg} p-5`}
+          >
             <p className="text-xs font-semibold uppercase tracking-widest text-default-500">
               Monto
             </p>
@@ -166,7 +202,9 @@ export function AccountEntryDetailModal({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-primary">
                     <FileText size={16} />
-                    <span className="text-sm font-semibold">Venta asociada</span>
+                    <span className="text-sm font-semibold">
+                      Venta asociada
+                    </span>
                   </div>
                   <button
                     className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline"

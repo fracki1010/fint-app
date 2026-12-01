@@ -1,12 +1,6 @@
 import { useMemo, useState } from "react";
-import {
-  Search,
-  Loader2,
-  X,
-  CreditCard,
-} from "lucide-react";
+import { Search, Loader2, X, CreditCard } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-
 import { useClients } from "@features/clients/hooks/useClients";
 import { useMobileHeaderCompact } from "@shared/hooks/useMobileHeaderCompact";
 import { Client } from "@shared/types";
@@ -28,7 +22,9 @@ export default function ClientAccountPage() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
+
     if (!q) return clients;
+
     return clients.filter(
       (c) =>
         c.name.toLowerCase().includes(q) ||
@@ -87,7 +83,9 @@ export default function ClientAccountPage() {
             <div>
               <p className="font-semibold">Sin clientes</p>
               <p className="text-xs">
-                {search ? "No hay coincidencias" : "Todavía no hay clientes cargados"}
+                {search
+                  ? "No hay coincidencias"
+                  : "Todavía no hay clientes cargados"}
               </p>
             </div>
           </div>
@@ -104,19 +102,23 @@ export default function ClientAccountPage() {
                   {getInitials(client.name)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{client.name}</p>
+                  <p className="truncate text-sm font-semibold">
+                    {client.name}
+                  </p>
                   {client.email && (
                     <p className="truncate text-xs text-default-400">
                       {client.email}
                     </p>
                   )}
                   {client.phone && (
-                    <p className="text-[11px] text-default-400">{client.phone}</p>
+                    <p className="text-[11px] text-default-400">
+                      {client.phone}
+                    </p>
                   )}
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   <span className="text-xs text-default-400">Ver cuenta</span>
-                  <CreditCard size={16} className="text-default-400" />
+                  <CreditCard className="text-default-400" size={16} />
                 </div>
               </button>
             ))}

@@ -1,11 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { Building2, CreditCard, Hash, Loader2, Mail, MapPin, Phone, Users, X } from "lucide-react";
+import {
+  Building2,
+  CreditCard,
+  Hash,
+  Loader2,
+  Mail,
+  MapPin,
+  Phone,
+  Users,
+  X,
+} from "lucide-react";
 import { Drawer, DrawerBody, DrawerContent } from "@heroui/drawer";
 import { PriceTier } from "@shared/types";
+import { useExperienceMode } from "@shared/hooks/useExperienceMode";
+
 import { Button } from "./Button";
 import { Input } from "./Input";
 import { ClientPriceListSelector } from "./ClientPriceListSelector";
-import { useExperienceMode } from "@shared/hooks/useExperienceMode";
 
 // ── Types & Constants ────────────────────────────────────────────────────
 
@@ -60,35 +71,46 @@ export function ClientFormModal({
 }) {
   const formScrollRef = useRef<HTMLDivElement | null>(null);
   const [keyboardInset, setKeyboardInset] = useState(0);
-  const [errors, setErrors] = useState<Partial<Record<keyof ClientFormState, string>>>({});
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof ClientFormState, string>>
+  >({});
   const { isSimple } = useExperienceMode();
 
   useEffect(() => {
     if (isDesktop) return;
     const container = formScrollRef.current;
+
     if (!container) return;
     const handleFocusIn = (event: FocusEvent) => {
       const target = event.target as HTMLElement | null;
+
       if (!target) return;
       window.setTimeout(() => {
         target.scrollIntoView({ block: "center", behavior: "smooth" });
       }, 120);
     };
+
     container.addEventListener("focusin", handleFocusIn);
+
     return () => container.removeEventListener("focusin", handleFocusIn);
   }, [isDesktop]);
 
   useEffect(() => {
     if (isDesktop || typeof window === "undefined" || !window.visualViewport) {
       setKeyboardInset(0);
+
       return;
     }
     const viewport = window.visualViewport;
     const update = () =>
-      setKeyboardInset(Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop));
+      setKeyboardInset(
+        Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop),
+      );
+
     update();
     viewport.addEventListener("resize", update);
     viewport.addEventListener("scroll", update);
+
     return () => {
       viewport.removeEventListener("resize", update);
       viewport.removeEventListener("scroll", update);
@@ -97,13 +119,16 @@ export function ClientFormModal({
 
   const validate = (): boolean => {
     const newErrors: Partial<Record<keyof ClientFormState, string>> = {};
+
     if (!formData.name.trim()) newErrors.name = "El nombre es obligatorio";
     if (!formData.phone.trim()) newErrors.phone = "El teléfono es obligatorio";
-    if (!formData.taxId.trim()) newErrors.taxId = "El documento fiscal es obligatorio";
+    if (!formData.taxId.trim())
+      newErrors.taxId = "El documento fiscal es obligatorio";
     if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = "Email inválido";
     }
     setErrors(newErrors);
+
     return Object.keys(newErrors).length === 0;
   };
 
@@ -115,23 +140,30 @@ export function ClientFormModal({
 
   const formLayout = (
     <div
-      className="flex h-full flex-col overflow-x-hidden p-6"
-      style={{ paddingBottom: `calc(max(env(safe-area-inset-bottom), 1rem) + ${keyboardInset}px)` }}
-      role="dialog"
-      aria-modal="true"
       aria-labelledby="client-form-title"
+      aria-modal="true"
+      className="flex h-full flex-col overflow-x-hidden p-6"
+      role="dialog"
+      style={{
+        paddingBottom: `calc(max(env(safe-area-inset-bottom), 1rem) + ${keyboardInset}px)`,
+      }}
     >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="section-kicker">{mode === "create" ? "Alta de Cliente" : "Edición"}</p>
-          <h2 id="client-form-title" className="mt-2 text-2xl font-bold tracking-tight text-foreground">
+          <p className="section-kicker">
+            {mode === "create" ? "Alta de Cliente" : "Edición"}
+          </p>
+          <h2
+            className="mt-2 text-2xl font-bold tracking-tight text-foreground"
+            id="client-form-title"
+          >
             {mode === "create" ? "Nuevo cliente" : "Editar cliente"}
           </h2>
         </div>
         <button
+          aria-label="Cerrar formulario"
           className="app-panel-soft flex h-10 w-10 items-center justify-center rounded-2xl text-default-500 transition-colors hover:text-foreground"
           onClick={onClose}
-          aria-label="Cerrar formulario"
         >
           <X size={18} />
         </button>
@@ -144,97 +176,97 @@ export function ClientFormModal({
       >
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Input
-            label="Nombre"
-            value={formData.name}
-            onChange={(v) => onChange("name", v)}
-            placeholder="Nombre completo"
             required
             error={errors.name}
             icon={Users}
+            label="Nombre"
+            placeholder="Nombre completo"
+            value={formData.name}
+            onChange={(v) => onChange("name", v)}
           />
           {!isSimple && (
-          <Input
-            label="Empresa"
-            value={formData.company}
-            onChange={(v) => onChange("company", v)}
-            placeholder="Nombre de la empresa"
-            icon={Building2}
-          />
+            <Input
+              icon={Building2}
+              label="Empresa"
+              placeholder="Nombre de la empresa"
+              value={formData.company}
+              onChange={(v) => onChange("company", v)}
+            />
           )}
         </div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Input
-            label="Teléfono"
-            value={formData.phone}
-            onChange={(v) => onChange("phone", v)}
-            placeholder="+54 11 1234 5678"
-            type="tel"
             required
             error={errors.phone}
             icon={Phone}
+            label="Teléfono"
+            placeholder="+54 11 1234 5678"
+            type="tel"
+            value={formData.phone}
+            onChange={(v) => onChange("phone", v)}
           />
           <Input
-            label="Documento fiscal"
-            value={formData.taxId}
-            onChange={(v) => onChange("taxId", v)}
-            placeholder="CUIT / NIT / RUC"
             required
             error={errors.taxId}
             icon={Hash}
+            label="Documento fiscal"
+            placeholder="CUIT / NIT / RUC"
+            value={formData.taxId}
+            onChange={(v) => onChange("taxId", v)}
           />
         </div>
 
         <Input
-          label="Email"
-          value={formData.email}
-          onChange={(v) => onChange("email", v)}
-          placeholder="cliente@empresa.com"
-          type="email"
           error={errors.email}
           icon={Mail}
+          label="Email"
+          placeholder="cliente@empresa.com"
+          type="email"
+          value={formData.email}
+          onChange={(v) => onChange("email", v)}
         />
 
         <Input
+          icon={MapPin}
           label="Dirección comercial"
+          placeholder="Calle, número, ciudad"
           value={formData.address}
           onChange={(v) => onChange("address", v)}
-          placeholder="Calle, número, ciudad"
-          icon={MapPin}
         />
 
         {!isSimple && (
-        <Input
-          label="Dirección fiscal"
-          value={formData.fiscalAddress}
-          onChange={(v) => onChange("fiscalAddress", v)}
-          placeholder="Dirección fiscal completa"
-          icon={MapPin}
-        />
+          <Input
+            icon={MapPin}
+            label="Dirección fiscal"
+            placeholder="Dirección fiscal completa"
+            value={formData.fiscalAddress}
+            onChange={(v) => onChange("fiscalAddress", v)}
+          />
         )}
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Input
             label="Deuda inicial"
+            type="number"
             value={formData.debt}
             onChange={(v) => onChange("debt", v)}
-            type="number"
           />
           {!isSimple && (
-          <Input
-            label="Límite de crédito"
-            value={formData.creditLimit}
-            onChange={(v) => onChange("creditLimit", v)}
-            placeholder="0 = Sin límite"
-            type="number"
-            icon={CreditCard}
-          />
+            <Input
+              icon={CreditCard}
+              label="Límite de crédito"
+              placeholder="0 = Sin límite"
+              type="number"
+              value={formData.creditLimit}
+              onChange={(v) => onChange("creditLimit", v)}
+            />
           )}
         </div>
 
         <ClientPriceListSelector
-          value={formData.priceList}
           tierConfig={tierConfig}
+          value={formData.priceList}
           onChange={(tier) => onChange("priceList", tier)}
         />
 
@@ -244,22 +276,22 @@ export function ClientFormModal({
           </span>
           <textarea
             className="corp-input min-h-28 w-full resize-none px-4 py-3 text-sm"
+            placeholder="Información adicional sobre el cliente..."
             value={formData.notes}
             onChange={(e) => onChange("notes", e.target.value)}
-            placeholder="Información adicional sobre el cliente..."
           />
         </label>
       </div>
 
       <div className="mt-6 flex shrink-0 gap-3 border-t border-divider/70 pt-4">
-        <Button variant="secondary" className="flex-1" onClick={onClose}>
+        <Button className="flex-1" variant="secondary" onClick={onClose}>
           Cancelar
         </Button>
         <Button
-          variant="primary"
           className="flex-1"
-          onClick={handleSubmit}
           disabled={submitting}
+          variant="primary"
+          onClick={handleSubmit}
         >
           {submitting && <Loader2 className="animate-spin" size={18} />}
           {mode === "create" ? "Crear cliente" : "Guardar cambios"}
@@ -275,7 +307,9 @@ export function ClientFormModal({
         role="presentation"
         onClick={(e) => e.target === e.currentTarget && onClose()}
       >
-        <div className="h-[100dvh] w-screen overflow-hidden bg-background">{formLayout}</div>
+        <div className="h-[100dvh] w-screen overflow-hidden bg-background">
+          {formLayout}
+        </div>
       </div>
     );
   }

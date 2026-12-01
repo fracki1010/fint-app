@@ -1,16 +1,17 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-
 import api from "@shared/api/axios";
-import { 
-  ClientAccount, 
-  ClientAccountEntry, 
+import {
+  ClientAccountEntry,
   ClientEntryType,
+  CreditStatus,
+} from "@shared/types";
+import {
+  ClientAccount,
   ClientAgingReport,
   AllClientsAgingReport,
-  CreditStatus,
   PaymentAllocationResponse,
   PaymentAllocationRequest,
-} from "@shared/types";
+} from "@features/clients/types";
 
 export interface CreateClientPaymentPayload {
   date: string;
@@ -33,11 +34,19 @@ export interface CreateClientEntryPayload {
 export function useClientAccount(clientId?: string) {
   const queryClient = useQueryClient();
 
-  const { data, isLoading: loading, error, refetch } = useQuery({
+  const {
+    data,
+    isLoading: loading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ["client-account", clientId],
     enabled: Boolean(clientId),
     queryFn: async () => {
-      const response = await api.get<ClientAccount>(`/clients/${clientId}/account`);
+      const response = await api.get<ClientAccount>(
+        `/clients/${clientId}/account`,
+      );
+
       return response.data;
     },
   });
@@ -48,6 +57,7 @@ export function useClientAccount(clientId?: string) {
         `/clients/${clientId}/account/payment`,
         payload,
       );
+
       return response.data;
     },
     onSuccess: () => {
@@ -61,6 +71,7 @@ export function useClientAccount(clientId?: string) {
         `/clients/${clientId}/account/entry`,
         payload,
       );
+
       return response.data;
     },
     onSuccess: () => {
@@ -98,7 +109,10 @@ export function useClientAging(clientId?: string) {
     queryKey: ["client-aging", clientId],
     enabled: Boolean(clientId),
     queryFn: async () => {
-      const response = await api.get<ClientAgingReport>(`/clients/${clientId}/account/aging`);
+      const response = await api.get<ClientAgingReport>(
+        `/clients/${clientId}/account/aging`,
+      );
+
       return response.data;
     },
     staleTime: 60_000,
@@ -117,7 +131,10 @@ export function useAllClientsAging() {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["all-clients-aging"],
     queryFn: async () => {
-      const response = await api.get<AllClientsAgingReport>("/clients/account/aging-report");
+      const response = await api.get<AllClientsAgingReport>(
+        "/clients/account/aging-report",
+      );
+
       return response.data;
     },
     staleTime: 60_000,
@@ -137,7 +154,10 @@ export function useClientCreditStatus(clientId?: string) {
     queryKey: ["client-credit-status", clientId],
     enabled: Boolean(clientId),
     queryFn: async () => {
-      const response = await api.get<CreditStatus>(`/clients/${clientId}/account/credit-status`);
+      const response = await api.get<CreditStatus>(
+        `/clients/${clientId}/account/credit-status`,
+      );
+
       return response.data;
     },
     staleTime: 30_000,
@@ -153,23 +173,23 @@ export function useClientCreditStatus(clientId?: string) {
 
 /**
  * Hook for allocating a payment to pending charges
- * 
+ *
  * Supports FIFO automatic allocation or manual allocation to specific charges.
  * Automatically invalidates relevant queries on success.
- * 
+ *
  * @param clientId - Client ID to allocate payment for
  * @returns Mutation hook for payment allocation
- * 
+ *
  * @example
  * const { mutateAsync: allocatePayment, isPending } = useAllocatePayment(clientId);
- * 
+ *
  * // FIFO allocation
  * await allocatePayment({
  *   amount: 1000,
  *   paymentMethod: 'cash',
  *   reference: 'REF-001'
  * });
- * 
+ *
  * @example
  * // Manual allocation
  * await allocatePayment({
@@ -188,15 +208,18 @@ export function useAllocatePayment(clientId?: string) {
     mutationFn: async (payload: PaymentAllocationRequest) => {
       const response = await api.post<PaymentAllocationResponse>(
         `/clients/${clientId}/account/allocate`,
-        payload
+        payload,
       );
+
       return response.data;
     },
     onSuccess: () => {
       // Invalidate account and aging queries to refresh data
       queryClient.invalidateQueries({ queryKey: ["client-account", clientId] });
       queryClient.invalidateQueries({ queryKey: ["client-aging", clientId] });
-      queryClient.invalidateQueries({ queryKey: ["client-credit-status", clientId] });
+      queryClient.invalidateQueries({
+        queryKey: ["client-credit-status", clientId],
+      });
     },
   });
 
