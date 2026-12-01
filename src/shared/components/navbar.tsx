@@ -13,7 +13,6 @@ import {
 } from "@heroui/navbar";
 import { link as linkStyles } from "@heroui/theme";
 import clsx from "clsx";
-
 import { siteConfig } from "@shared/config/site";
 import {
   TwitterIcon,

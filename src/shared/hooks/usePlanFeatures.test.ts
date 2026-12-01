@@ -15,7 +15,12 @@ function mockAuth(overrides: any = {}) {
       tenant: {
         plan: "app_base",
         complements: [],
-        enabledFeatures: ["client_account", "supplier_account", "quotes", "banking"],
+        enabledFeatures: [
+          "client_account",
+          "supplier_account",
+          "quotes",
+          "banking",
+        ],
         limits: { maxUsers: 1, maxProducts: 200, maxOrdersPerMonth: 500 },
         usage: { currentUsers: 1, currentProducts: 50, ordersThisMonth: 100 },
         trialEndsAt: null,
@@ -80,7 +85,11 @@ describe("usePlanFeatures", () => {
   it("computes limit status correctly when unlimited", () => {
     mockAuth({
       complements: ["expansion"],
-      enabledFeatures: ["client_account", "unlimited_products", "unlimited_orders"],
+      enabledFeatures: [
+        "client_account",
+        "unlimited_products",
+        "unlimited_orders",
+      ],
       limits: { maxUsers: 1, maxProducts: -1, maxOrdersPerMonth: -1 },
     });
 
@@ -103,7 +112,10 @@ describe("usePlanFeatures", () => {
   });
 
   it("computes trial status correctly", () => {
-    const futureDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+    const futureDate = new Date(
+      Date.now() + 7 * 24 * 60 * 60 * 1000,
+    ).toISOString();
+
     mockAuth({ trialEndsAt: futureDate });
 
     const { result } = renderHook(() => usePlanFeatures());

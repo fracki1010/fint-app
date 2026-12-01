@@ -21,7 +21,9 @@ export function Badge({
   };
 
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full border font-semibold ${variantStyles[variant]} ${sizeStyles[size]}`}>
+    <span
+      className={`inline-flex items-center gap-1 rounded-full border font-semibold ${variantStyles[variant]} ${sizeStyles[size]}`}
+    >
       {children}
     </span>
   );

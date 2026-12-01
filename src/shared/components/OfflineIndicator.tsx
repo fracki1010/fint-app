@@ -37,7 +37,9 @@ export function useOnlineStatus() {
   }, [wasOffline]);
 
   // "reconnected" is true for 3 seconds after coming back online
-  const justReconnected = !isOnline ? false : reconnectTimer.current !== undefined && wasOffline === false;
+  const justReconnected = !isOnline
+    ? false
+    : reconnectTimer.current !== undefined && wasOffline === false;
 
   return { isOnline, wasOffline: !isOnline, justReconnected };
 }
@@ -49,7 +51,7 @@ export default function OfflineIndicator() {
 
   return (
     <div
-      className={`fixed bottom-0 left-0 right-0 z-[80] flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold safe-bottom transition-all duration-300 ${
+      className={`fixed bottom-[92px] lg:bottom-0 left-0 right-0 z-[80] flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold safe-bottom transition-all duration-300 ${
         justReconnected
           ? "bg-success/90 text-white"
           : "bg-warning/90 text-warning-foreground"

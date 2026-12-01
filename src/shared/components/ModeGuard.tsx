@@ -1,5 +1,8 @@
 import { Navigate } from "react-router-dom";
-import { useExperienceMode, ExperienceMode } from "@shared/hooks/useExperienceMode";
+import {
+  useExperienceMode,
+  ExperienceMode,
+} from "@shared/hooks/useExperienceMode";
 import { useAppToast } from "@features/notifications/components/AppToast";
 
 const MODE_RANK: Record<ExperienceMode, number> = {
@@ -22,6 +25,7 @@ export default function ModeGuard({ children, minMode }: ModeGuardProps) {
 
   if (currentRank < requiredRank) {
     showToast({ variant: "warning", message: "No disponible en este modo" });
+
     return <Navigate replace to="/" />;
   }
 

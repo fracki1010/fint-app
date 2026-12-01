@@ -63,13 +63,17 @@ describe("ExperienceModeBanner", () => {
 
     // Dismiss
     const dismissButton = screen.getByText("Entendido");
+
     fireEvent.click(dismissButton);
 
     // localStorage should have the key
-    expect(localStorage.getItem("fint_mode_banner_dismissed_intermediate")).toBe("true");
+    expect(
+      localStorage.getItem("fint_mode_banner_dismissed_intermediate"),
+    ).toBe("true");
 
     // Rerender — banner should now be hidden
     const { container: container2 } = render(<ExperienceModeBanner />);
+
     expect(container2.firstChild).toBeNull();
   });
 

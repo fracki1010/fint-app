@@ -32,12 +32,14 @@ export function usePlanFeatures() {
 
   const isTrial = useMemo(() => {
     if (!tenant?.trialEndsAt) return false;
+
     return new Date(tenant.trialEndsAt) > new Date();
   }, [tenant?.trialEndsAt]);
 
   const trialDaysLeft = useMemo(() => {
     if (!tenant?.trialEndsAt) return 0;
     const diff = new Date(tenant.trialEndsAt).getTime() - Date.now();
+
     return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
   }, [tenant?.trialEndsAt]);
 
@@ -45,16 +47,24 @@ export function usePlanFeatures() {
     if (!limits || !usage) return null;
 
     const isUnlimited = (max: number | null | undefined) =>
-      max === null || max === undefined || max === -1 || max === Infinity || max === 0;
+      max === null ||
+      max === undefined ||
+      max === -1 ||
+      max === Infinity ||
+      max === 0;
 
     const checkLimit = (current: number, max: number | null | undefined) => {
       if (isUnlimited(max)) return { percentage: 0, status: "ok" as const };
       const safeMax = Number(max);
-      if (!Number.isFinite(safeMax) || safeMax <= 0) return { percentage: 0, status: "ok" as const };
+
+      if (!Number.isFinite(safeMax) || safeMax <= 0)
+        return { percentage: 0, status: "ok" as const };
       const percentage = Math.round((current / safeMax) * 100);
+
       return {
         percentage,
-        status: percentage >= 100 ? "exceeded" : percentage >= 90 ? "warning" : "ok",
+        status:
+          percentage >= 100 ? "exceeded" : percentage >= 90 ? "warning" : "ok",
       };
     };
 
@@ -67,11 +77,15 @@ export function usePlanFeatures() {
 
   const anyLimitWarning = useMemo(() => {
     if (!limitStatus) return false;
-    return Object.values(limitStatus).some((l) => l.status === "warning" || l.status === "exceeded");
+
+    return Object.values(limitStatus).some(
+      (l) => l.status === "warning" || l.status === "exceeded",
+    );
   }, [limitStatus]);
 
   const anyLimitExceeded = useMemo(() => {
     if (!limitStatus) return false;
+
     return Object.values(limitStatus).some((l) => l.status === "exceeded");
   }, [limitStatus]);
 

@@ -9,7 +9,9 @@ function safeDate(dateStr?: string): Date {
     return new Date(dateStr + "T12:00:00");
   }
   const d = new Date(dateStr);
+
   if (isNaN(d.getTime())) return new Date();
+
   return d;
 }
 
@@ -20,7 +22,9 @@ function safeDate(dateStr?: string): Date {
 export function formatDate(dateStr?: string): string {
   if (!dateStr) return "-";
   const d = safeDate(dateStr);
+
   if (isNaN(d.getTime())) return dateStr;
+
   return d.toLocaleDateString("es-AR", {
     timeZone: "America/Argentina/Buenos_Aires",
     day: "2-digit",
@@ -36,7 +40,9 @@ export function formatDate(dateStr?: string): string {
 export function formatDateTime(dateStr?: string): string {
   if (!dateStr) return "-";
   const d = safeDate(dateStr);
+
   if (isNaN(d.getTime())) return dateStr;
+
   return d.toLocaleString("es-AR", {
     timeZone: "America/Argentina/Buenos_Aires",
     day: "2-digit",
@@ -52,6 +58,7 @@ export function formatDateTime(dateStr?: string): string {
  */
 export function formatDateShort(dateStr: string): string {
   const d = safeDate(dateStr);
+
   return d.toLocaleDateString("es-AR", {
     timeZone: "America/Argentina/Buenos_Aires",
     day: "2-digit",

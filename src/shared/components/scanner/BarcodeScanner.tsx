@@ -42,7 +42,11 @@ export default function BarcodeScanner({
           className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white"
           onClick={onToggle}
         >
-          {state === "scanning" ? <CameraOff size={20} /> : <Camera size={20} />}
+          {state === "scanning" ? (
+            <CameraOff size={20} />
+          ) : (
+            <Camera size={20} />
+          )}
         </button>
       </div>
 
@@ -50,7 +54,7 @@ export default function BarcodeScanner({
         <div className="relative aspect-square w-full max-w-sm overflow-hidden rounded-3xl bg-zinc-900">
           {state === "error" ? (
             <div className="flex h-full w-full flex-col items-center justify-center bg-zinc-900 text-center">
-              <CameraOff size={40} className="mb-3 text-zinc-500" />
+              <CameraOff className="mb-3 text-zinc-500" size={40} />
               <p className="text-sm font-semibold text-zinc-300">
                 Cámara no disponible
               </p>
@@ -87,27 +91,27 @@ export default function BarcodeScanner({
                     .map((z) => (
                       <button
                         key={z}
-                        onClick={() => onZoomChange?.(z)}
                         className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                           Math.abs((zoomValue ?? 1) - z) < 0.05
                             ? "bg-white text-black"
                             : "bg-white/20 text-white hover:bg-white/30"
                         }`}
+                        onClick={() => onZoomChange?.(z)}
                       >
                         {z}x
                       </button>
                     ))}
                 </div>
                 <div className="flex w-full items-center gap-2">
-                  <ZoomIn size={14} className="shrink-0 text-white/50" />
+                  <ZoomIn className="shrink-0 text-white/50" size={14} />
                   <input
-                    type="range"
-                    min={zoomRange.min}
+                    className="h-1 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-white"
                     max={zoomRange.max}
+                    min={zoomRange.min}
                     step={zoomRange.step}
+                    type="range"
                     value={zoomValue}
                     onChange={(e) => onZoomChange?.(parseFloat(e.target.value))}
-                    className="h-1 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-white"
                   />
                   <span className="shrink-0 text-[10px] tabular-nums text-white/60">
                     {zoomValue.toFixed(1)}x

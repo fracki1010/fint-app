@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import axios from "axios";
-
 import { getErrorMessage } from "@shared/utils/errors";
 
 describe("getErrorMessage", () => {

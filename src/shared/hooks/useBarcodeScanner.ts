@@ -44,7 +44,11 @@ export function useBarcodeScanner({
   const isStartingRef = useRef(false);
 
   const [zoomSupported, setZoomSupported] = useState(false);
-  const [zoomRange, setZoomRange] = useState<{ min: number; max: number; step: number } | null>(null);
+  const [zoomRange, setZoomRange] = useState<{
+    min: number;
+    max: number;
+    step: number;
+  } | null>(null);
   const [zoomValue, setZoomValue] = useState(1);
 
   // Mantener refs actualizadas sin disparar re-renders
@@ -53,16 +57,14 @@ export function useBarcodeScanner({
     onErrorRef.current = onError;
   });
 
-  const triggerScan = useCallback(
-    (code: string) => {
-      const now = Date.now();
-      if (now - lastScanRef.current < SCAN_COOLDOWN) return;
-      if (code.length < MIN_CODE_LENGTH) return;
-      lastScanRef.current = now;
-      onScanRef.current(code);
-    },
-    [],
-  );
+  const triggerScan = useCallback((code: string) => {
+    const now = Date.now();
+
+    if (now - lastScanRef.current < SCAN_COOLDOWN) return;
+    if (code.length < MIN_CODE_LENGTH) return;
+    lastScanRef.current = now;
+    onScanRef.current(code);
+  }, []);
 
   const startCameraScanner = useCallback(async () => {
     if (isStartingRef.current) return; // evitar doble inicio
@@ -83,6 +85,7 @@ export function useBarcodeScanner({
       }
 
       const container = videoContainerRef.current;
+
       if (!container) {
         throw new Error("Contenedor de video no encontrado");
       }
@@ -90,6 +93,7 @@ export function useBarcodeScanner({
       container.innerHTML = "";
       const containerId = containerIdRef.current;
       const div = document.createElement("div");
+
       div.id = containerId;
       div.style.width = "100%";
       div.style.height = "100%";
@@ -99,6 +103,7 @@ export function useBarcodeScanner({
         formatsToSupport: FORMATS_TO_SUPPORT,
         verbose: false,
       });
+
       scannerRef.current = scanner;
 
       await scanner.start(
@@ -118,15 +123,29 @@ export function useBarcodeScanner({
       // Leer capabilities de zoom del track de video
       try {
         await new Promise((r) => setTimeout(r, 300)); // dar tiempo a que html5-qrcode cree el video
-        const videoEl = document.querySelector(`#${containerId} video`) as HTMLVideoElement | null;
+        const videoEl = document.querySelector(
+          `#${containerId} video`,
+        ) as HTMLVideoElement | null;
+
         if (videoEl && videoEl.srcObject) {
           const track = (videoEl.srcObject as MediaStream).getVideoTracks()[0];
+
           if (track) {
             zoomTrackRef.current = track;
-            const capabilities = track.getCapabilities() as Record<string, unknown>;
-            const hasZoom = capabilities.zoom && typeof capabilities.zoom === "object";
+            const capabilities = track.getCapabilities() as Record<
+              string,
+              unknown
+            >;
+            const hasZoom =
+              capabilities.zoom && typeof capabilities.zoom === "object";
+
             if (hasZoom) {
-              const z = capabilities.zoom as { min: number; max: number; step?: number };
+              const z = capabilities.zoom as {
+                min: number;
+                max: number;
+                step?: number;
+              };
+
               setZoomSupported(true);
               setZoomRange({
                 min: z.min,
@@ -135,6 +154,7 @@ export function useBarcodeScanner({
               });
               const settings = track.getSettings() as Record<string, unknown>;
               const currentZoom = (settings.zoom as number) ?? z.min;
+
               setZoomValue(currentZoom);
             }
           }
@@ -144,7 +164,9 @@ export function useBarcodeScanner({
       }
     } catch (err) {
       setState("error");
-      const msg = err instanceof Error ? err.message : "Error al acceder a la camara";
+      const msg =
+        err instanceof Error ? err.message : "Error al acceder a la camara";
+
       setError(msg);
       onErrorRef.current?.(err instanceof Error ? err : new Error(msg));
     } finally {

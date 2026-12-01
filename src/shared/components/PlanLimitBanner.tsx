@@ -10,7 +10,8 @@ export default function PlanLimitBanner() {
       <div className="flex items-center gap-2 rounded-xl border border-yellow-500/20 bg-yellow-500/10 px-4 py-2.5 text-xs font-semibold text-yellow-400">
         <Clock size={14} />
         <span>
-          Tu período de prueba finaliza en {trialDaysLeft} {trialDaysLeft === 1 ? "día" : "días"}.
+          Tu período de prueba finaliza en {trialDaysLeft}{" "}
+          {trialDaysLeft === 1 ? "día" : "días"}.
         </span>
       </div>
     );

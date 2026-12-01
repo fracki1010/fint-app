@@ -36,6 +36,7 @@ export async function downloadExport(
 
   if (!finalFilename && contentDisposition) {
     const match = contentDisposition.match(/filename="?([^"]+)"?/);
+
     if (match) finalFilename = match[1];
   }
 
@@ -45,6 +46,7 @@ export async function downloadExport(
 
   const blob = new Blob([response.data], { type: "text/csv;charset=utf-8;" });
   const link = document.createElement("a");
+
   link.href = URL.createObjectURL(blob);
   link.download = finalFilename;
   document.body.appendChild(link);

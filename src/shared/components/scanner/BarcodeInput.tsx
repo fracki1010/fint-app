@@ -14,6 +14,7 @@ export default function BarcodeInput({
 }: BarcodeInputProps) {
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
+
     if (value.length >= 2) {
       onScan(value);
     }
@@ -22,6 +23,7 @@ export default function BarcodeInput({
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
       const value = (e.target as HTMLInputElement).value.trim();
+
       if (value.length >= 2) {
         onScan(value);
         (e.target as HTMLInputElement).value = "";
@@ -32,18 +34,18 @@ export default function BarcodeInput({
   return (
     <div className="relative">
       <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
-        <Search size={16} className="text-default-400" />
+        <Search className="text-default-400" size={16} />
       </div>
       <input
         ref={inputRef as React.Ref<HTMLInputElement>}
+        autoComplete="off"
+        autoFocus={isActive}
         className="corp-input w-full rounded-2xl py-3 pl-9 pr-4 text-sm text-foreground placeholder:text-default-400"
         placeholder={
           isActive
             ? "Escanéa o escribí código/nombre..."
             : "Escribí código, SKU o nombre..."
         }
-        autoComplete="off"
-        autoFocus={isActive}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
       />
