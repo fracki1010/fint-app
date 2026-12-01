@@ -17,12 +17,16 @@ function relativeTime(date: string): string {
   const now = Date.now();
   const then = new Date(date).getTime();
   const diffMin = Math.floor((now - then) / 60000);
+
   if (diffMin < 1) return "ahora";
   if (diffMin < 60) return `hace ${diffMin}m`;
   const diffH = Math.floor(diffMin / 60);
+
   if (diffH < 24) return `hace ${diffH}h`;
   const diffD = Math.floor(diffH / 24);
+
   if (diffD < 7) return `hace ${diffD}d`;
+
   return new Date(date).toLocaleDateString();
 }
 
@@ -55,6 +59,7 @@ export default function RecentActivity({ entries }: RecentActivityProps) {
         {entries.length > 0 ? (
           entries.map((entry) => {
             const Icon = entry.icon;
+
             return (
               <div
                 key={entry.id}

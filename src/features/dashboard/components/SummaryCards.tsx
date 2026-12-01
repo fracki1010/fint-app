@@ -1,7 +1,7 @@
 import { Wallet, AlertTriangle, FileText, Users } from "lucide-react";
+import { formatCompactCurrency } from "@shared/utils/currency";
 
 import KpiCard from "./KpiCard";
-import { formatCompactCurrency } from "@shared/utils/currency";
 
 interface SummaryCardsProps {
   collectedMonth: number;
@@ -23,32 +23,32 @@ export default function SummaryCards({
       <h2 className="mb-3 section-kicker">Indicadores</h2>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard
-          label="Cobrado"
-          value={formatCompactCurrency(collectedMonth, currency)}
-          sub="Ingreso efectivo del mes actual."
-          icon={<Wallet size={14} />}
           color="primary"
+          icon={<Wallet size={14} />}
+          label="Cobrado"
+          sub="Ingreso efectivo del mes actual."
+          value={formatCompactCurrency(collectedMonth, currency)}
         />
         <KpiCard
-          label="Stock Bajo"
-          value={lowStockCount.toString().padStart(2, "0")}
-          sub="Productos bajo el minimo operativo."
-          icon={<AlertTriangle size={14} />}
           color="danger"
+          icon={<AlertTriangle size={14} />}
+          label="Stock Bajo"
+          sub="Productos bajo el minimo operativo."
+          value={lowStockCount.toString().padStart(2, "0")}
         />
         <KpiCard
-          label="Pendientes"
-          value={pendingOrders.toString().padStart(2, "0")}
-          sub="Ordenes abiertas en el circuito."
+          color="warning"
           icon={<FileText size={14} />}
-          color="warning"
+          label="Pendientes"
+          sub="Ordenes abiertas en el circuito."
+          value={pendingOrders.toString().padStart(2, "0")}
         />
         <KpiCard
-          label="Con Deuda"
-          value={customersWithDebt.toString().padStart(2, "0")}
-          sub="Clientes con saldo pendiente."
-          icon={<Users size={14} />}
           color="warning"
+          icon={<Users size={14} />}
+          label="Con Deuda"
+          sub="Clientes con saldo pendiente."
+          value={customersWithDebt.toString().padStart(2, "0")}
         />
       </div>
     </section>

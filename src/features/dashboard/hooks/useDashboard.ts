@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-
 import api from "@shared/api/axios";
-import { ReceivablesSummary } from "@shared/types";
+import { ReceivablesSummary } from "@features/dashboard/types";
 
 export interface DashboardSummary {
   generatedAt: string;
@@ -200,6 +199,7 @@ export function useDailySales(days = 14) {
       const response = await api.get("/dashboard/daily-sales", {
         params: { days },
       });
+
       return response.data;
     },
     staleTime: 60_000,
@@ -218,7 +218,9 @@ export function useDashboardOptionalKpis(days = 90) {
     queryKey: ["dashboard-optional-kpis", days],
     queryFn: async () => {
       const endDate = new Date();
-      const startDate = new Date(endDate.getTime() - days * 24 * 60 * 60 * 1000);
+      const startDate = new Date(
+        endDate.getTime() - days * 24 * 60 * 60 * 1000,
+      );
 
       const toIsoDate = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -249,7 +251,10 @@ export function useReceivables() {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["dashboard-receivables"],
     queryFn: async () => {
-      const response = await api.get<ReceivablesSummary>("/dashboard/receivables");
+      const response = await api.get<ReceivablesSummary>(
+        "/dashboard/receivables",
+      );
+
       return response.data;
     },
     staleTime: 60_000,

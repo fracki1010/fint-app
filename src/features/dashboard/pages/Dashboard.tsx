@@ -3,13 +3,11 @@ import {
   ShoppingCart,
   UserPlus,
   PackagePlus,
-  TrendingUp,
   Loader2,
   ArrowUpRight,
   Boxes,
   ReceiptText,
   PackageCheck,
-  ChartNoAxesCombined,
   ArrowUp,
   ArrowDown,
   Minus,
@@ -19,8 +17,12 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-
-import { useDashboard, useDashboardOptionalKpis, useDailySales, useReceivables } from "@features/dashboard/hooks/useDashboard";
+import {
+  useDashboard,
+  useDashboardOptionalKpis,
+  useDailySales,
+  useReceivables,
+} from "@features/dashboard/hooks/useDashboard";
 import { useSettings } from "@features/settings/hooks/useSettings";
 import { formatCompactCurrency } from "@shared/utils/currency";
 import { BarChart } from "@shared/components/Charts";
@@ -104,29 +106,21 @@ export default function DashboardPage() {
       to: "/products",
       primary: false,
     },
-    {
-      label: "Finanzas",
-      caption: "Panel financiero",
-      icon: ChartNoAxesCombined,
-      to: "/financial/dashboard",
-      primary: false,
-    },
-    {
-      label: "Ajustes",
-      caption: "Reglas del negocio",
-      icon: ArrowUpRight,
-      to: "/settings",
-      primary: false,
-    },
+    
+    
   ];
 
   const peakHour = useMemo(() => {
     if (!optionalKpis?.salesByHour?.length) return null;
-    return [...optionalKpis.salesByHour].sort((a, b) => b.revenue - a.revenue)[0];
+
+    return [...optionalKpis.salesByHour].sort(
+      (a, b) => b.revenue - a.revenue,
+    )[0];
   }, [optionalKpis]);
 
   const peakWeekday = useMemo(() => {
     if (!optionalKpis?.salesByWeekday?.length) return null;
+
     return optionalKpis.salesByWeekday[0];
   }, [optionalKpis]);
 
@@ -134,6 +128,7 @@ export default function DashboardPage() {
     const blob = new Blob([content], { type });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
+
     link.href = url;
     link.download = fileName;
     link.click();
@@ -144,7 +139,10 @@ export default function DashboardPage() {
     if (!optionalKpis) return;
 
     const lines: string[] = [];
-    lines.push(`Rango,${optionalKpis.meta.startDate},${optionalKpis.meta.endDate}`);
+
+    lines.push(
+      `Rango,${optionalKpis.meta.startDate},${optionalKpis.meta.endDate}`,
+    );
     lines.push("");
     lines.push("Categoria,Revenue,SharePct");
     optionalKpis.salesByCategory.forEach((row) => {
@@ -165,7 +163,12 @@ export default function DashboardPage() {
 
     const safeStart = optionalKpis.meta.startDate.replace(/-/g, "");
     const safeEnd = optionalKpis.meta.endDate.replace(/-/g, "");
-    downloadFile(lines.join("\n"), `optional-kpis-${safeStart}-${safeEnd}.csv`, "text/csv;charset=utf-8;");
+
+    downloadFile(
+      lines.join("\n"),
+      `optional-kpis-${safeStart}-${safeEnd}.csv`,
+      "text/csv;charset=utf-8;",
+    );
   };
 
   const handleExportPdf = async () => {
@@ -219,6 +222,7 @@ export default function DashboardPage() {
 
     const safeStart = optionalKpis.meta.startDate.replace(/-/g, "");
     const safeEnd = optionalKpis.meta.endDate.replace(/-/g, "");
+
     doc.save(`optional-kpis-${safeStart}-${safeEnd}.pdf`);
   };
 
@@ -233,7 +237,7 @@ export default function DashboardPage() {
   if (!dashboard) {
     return (
       <div className="flex min-h-dvh items-center justify-center px-6">
-        <div className="app-panel w-full max-w-md rounded-[28px] p-6 text-center">
+        <div className="app-panel w-full max-w-md rounded-2xl p-6 text-center">
           <p className="text-base font-semibold text-foreground">
             No pudimos cargar el panel ejecutivo
           </p>
@@ -246,106 +250,56 @@ export default function DashboardPage() {
   }
 
   const growthPct = dashboard.universalKpis.growth.salesMonthVsPreviousMonthPct;
-  const growthIcon = growthPct > 0 ? ArrowUp : growthPct < 0 ? ArrowDown : Minus;
-  const growthColor = growthPct > 0 ? "text-success" : growthPct < 0 ? "text-danger" : "text-default-400";
+  const growthIcon =
+    growthPct > 0 ? ArrowUp : growthPct < 0 ? ArrowDown : Minus;
+  const growthColor =
+    growthPct > 0
+      ? "text-success"
+      : growthPct < 0
+        ? "text-danger"
+        : "text-default-400";
 
   return (
     <div className="relative flex w-full min-w-0 flex-col overflow-x-hidden bg-background font-sans">
-
-      {/* ── Hero: Revenue + KPIs ───────────────────────────────────────── */}
-      <div className="financial-card-accent mx-4 mt-4 max-w-full rounded-[28px] p-5 lg:mx-6 lg:mt-6 lg:p-7">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <p className="section-kicker" style={{ color: "rgb(255 255 255 / 0.65)" }}>Resumen Comercial</p>
-            <h1 className="mt-2 text-[clamp(1.8rem,4.5vw,2.6rem)] font-bold tracking-[-0.04em] text-white leading-[1.1]">
+      {/* ── Header: ventas del mes ─────────────────────────────────────── */}
+      <header className="app-panel mx-4 mt-4 rounded-2xl p-5 lg:mx-6 lg:mt-6 lg:p-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="section-kicker">Ventas del mes</p>
+            <h1 className="mt-2 text-[clamp(1.8rem,4.5vw,2.4rem)] font-bold leading-[1.1] tracking-[-0.04em] text-foreground">
               {formatCompactCurrency(dashboard.sales.monthSales, currency)}
             </h1>
-            <p className="mt-2 text-sm text-white/70">
+            <p className="mt-1 text-sm text-default-500">
               {dashboard.sales.totalOrdersMonth} ventas · ticket prom.{" "}
               {formatCompactCurrency(dashboard.sales.averageTicket, currency)}
             </p>
           </div>
-          <div className="hidden shrink-0 lg:flex flex-col items-end gap-2">
-            <div className="flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-white">
-              <TrendingUp size={14} />
-              Monitoreo activo
-            </div>
-            <div className={`flex items-center gap-1 text-sm font-semibold ${growthColor}`}>
-              {React.createElement(growthIcon, { size: 15 })}
-              {growthPct >= 0 ? "+" : ""}{growthPct.toFixed(1)}%
-              <span className="text-white/50 font-normal text-xs ml-0.5">vs mes ant.</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-5 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto overscroll-x-contain no-scrollbar">
-          <div className="flex min-w-[140px] snap-start flex-col rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10 px-4 py-3">
-            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/55">Cobrado</span>
-            <span className="mt-1.5 text-lg font-bold tracking-tight text-white">
-              {formatCompactCurrency(dashboard.sales.collectedMonth, currency)}
-            </span>
-          </div>
-          <div className="flex min-w-[140px] snap-start flex-col rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10 px-4 py-3">
-            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/55">Stock Bajo</span>
-            <span className={`mt-1.5 text-lg font-bold tracking-tight ${dashboard.inventory.lowStockCount > 0 ? "text-danger" : "text-white"}`}>
-              {dashboard.inventory.lowStockCount}
-            </span>
-          </div>
-          <div className="flex min-w-[140px] snap-start flex-col rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10 px-4 py-3">
-            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/55">Pendientes</span>
-            <span className="mt-1.5 text-lg font-bold tracking-tight text-white">
-              {dashboard.operations.pendingOrders}
-            </span>
-          </div>
-          <div className="flex min-w-[140px] snap-start flex-col rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10 px-4 py-3">
-            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/55">Con Deuda</span>
-            <span className="mt-1.5 text-lg font-bold tracking-tight text-white">
-              {dashboard.customers.customersWithDebt}
-            </span>
-          </div>
-          <div className="hidden min-w-[140px] flex-col rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10 px-4 py-3 lg:flex">
-            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/55">Margen Bruto</span>
-            <span className="mt-1.5 text-lg font-bold tracking-tight text-white">
-              {dashboard.universalKpis.grossMarginPct.month.toFixed(1)}%
+          <div
+            className={`flex items-center gap-1 rounded-full bg-content2/70 px-3 py-1.5 text-sm font-semibold ${growthColor}`}
+          >
+            {React.createElement(growthIcon, { size: 15 })}
+            {growthPct >= 0 ? "+" : ""}
+            {growthPct.toFixed(1)}%
+            <span className="ml-0.5 text-xs font-normal text-default-500">
+              vs mes ant.
             </span>
           </div>
         </div>
-
-        <div className="mt-4 h-28 w-full lg:h-32">
-          {dailyLoading ? (
-            <div className="flex h-full items-center justify-center">
-              <Loader2 size={16} className="animate-spin text-white/40" />
-            </div>
-          ) : dailySales.length > 0 ? (
-            <BarChart
-              data={dailySales.map((d) => ({
-                label: new Date(d.date).toLocaleDateString("es-AR", { day: "numeric" }),
-                value: d.revenue,
-              }))}
-              height={112}
-              color="#ffffff"
-              formatValue={(v) => formatCompactCurrency(v, currency)}
-              light
-            />
-          ) : (
-            <svg className="h-full w-full fill-none stroke-white/25" preserveAspectRatio="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" viewBox="0 0 400 120">
-              <path d="M0 94C18 92 26 48 50 46C76 43 83 77 104 76C125 75 135 56 158 56C182 56 194 90 217 92C248 94 255 30 282 26C306 23 319 61 341 67C364 73 380 48 400 40" />
-            </svg>
-          )}
-        </div>
-      </div>
+      </header>
 
       <div className="space-y-5 px-4 py-5 lg:grid lg:grid-cols-12 lg:items-start lg:gap-5 lg:space-y-0 lg:px-6 lg:py-6">
-
         {/* ── Quick Actions ─────────────────────────────────────────────── */}
         <section className="lg:col-span-12">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="section-kicker">Acciones Rapidas</h2>
-            {loading && <Loader2 className="animate-spin text-primary" size={18} />}
+            {loading && (
+              <Loader2 className="animate-spin text-primary" size={18} />
+            )}
           </div>
-          <div className="grid grid-cols-3 gap-2 lg:grid-cols-5 lg:gap-3">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:gap-3">
             {quickActions.map((action) => {
               const Icon = action.icon;
+
               return (
                 <Link
                   key={action.to}
@@ -356,18 +310,24 @@ export default function DashboardPage() {
                   }`}
                   to={action.to}
                 >
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-xl lg:h-11 lg:w-11 ${
-                    action.primary
-                      ? "bg-white/15 text-white rounded-2xl"
-                      : "bg-primary/12 text-primary rounded-xl"
-                  }`}>
+                  <div
+                    className={`flex h-10 w-10 items-center justify-center rounded-xl lg:h-11 lg:w-11 ${
+                      action.primary
+                        ? "bg-white/15 text-white rounded-2xl"
+                        : "bg-primary/12 text-primary rounded-xl"
+                    }`}
+                  >
                     <Icon size={action.primary ? 20 : 18} />
                   </div>
                   <div className="mt-3">
-                    <p className={`text-sm font-semibold leading-tight ${action.primary ? "text-white" : "text-foreground"}`}>
+                    <p
+                      className={`text-sm font-semibold leading-tight ${action.primary ? "text-white" : "text-foreground"}`}
+                    >
                       {action.label}
                     </p>
-                    <p className={`mt-0.5 text-[11px] leading-tight ${action.primary ? "text-white/65" : "text-default-500"}`}>
+                    <p
+                      className={`mt-0.5 text-[11px] leading-tight ${action.primary ? "text-white/65" : "text-default-500"}`}
+                    >
                       {action.caption}
                     </p>
                   </div>
@@ -380,15 +340,42 @@ export default function DashboardPage() {
         {/* ── Indicadores: detailed KPI cards ──────────────────────────── */}
         <SummaryCards
           collectedMonth={dashboard.sales.collectedMonth}
+          currency={currency}
+          customersWithDebt={dashboard.customers.customersWithDebt}
           lowStockCount={dashboard.inventory.lowStockCount}
           pendingOrders={dashboard.operations.pendingOrders}
-          customersWithDebt={dashboard.customers.customersWithDebt}
-          currency={currency}
         />
+
+        <section className="app-panel rounded-2xl p-5 lg:col-span-12">
+          <h2 className="mb-4 section-kicker">Ventas últimos 7 días</h2>
+          <div className="h-44 w-full">
+            {dailyLoading ? (
+              <div className="flex h-full items-center justify-center">
+                <Loader2 className="animate-spin text-default-400" size={16} />
+              </div>
+            ) : dailySales.length > 0 ? (
+              <BarChart
+                color="#D97706"
+                data={dailySales.map((d) => ({
+                  label: new Date(d.date).toLocaleDateString("es-AR", {
+                    day: "numeric",
+                  }),
+                  value: d.revenue,
+                }))}
+                formatValue={(v) => formatCompactCurrency(v, currency)}
+                height={168}
+              />
+            ) : (
+              <p className="text-sm text-default-500">
+                Sin ventas en los últimos 7 días.
+              </p>
+            )}
+          </div>
+        </section>
 
         {/* ── Operacion + Top Products + Alertas ───────────────────────── */}
         <section className="grid gap-4 lg:col-span-12 lg:grid-cols-2">
-          <div className="app-panel rounded-[28px] p-5">
+          <div className="app-panel rounded-2xl p-5">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="section-kicker">Operacion</h2>
               <Boxes className="text-primary" size={18} />
@@ -421,7 +408,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="app-panel rounded-[28px] p-5">
+          <div className="app-panel rounded-2xl p-5">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="section-kicker">Top Productos</h2>
               <Link
@@ -459,7 +446,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="app-panel rounded-[28px] p-5">
+          <div className="app-panel rounded-2xl p-5">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="section-kicker">Alertas de Inventario</h2>
               <Link
@@ -481,7 +468,8 @@ export default function DashboardPage() {
                         {product.name}
                       </p>
                       <p className="mt-0.5 text-xs text-default-500">
-                        minimo {product.minStock} {product.unitOfMeasure || "unid."}
+                        minimo {product.minStock}{" "}
+                        {product.unitOfMeasure || "unid."}
                       </p>
                     </div>
                     <p className="ml-3 shrink-0 text-sm font-bold text-danger">
@@ -501,14 +489,14 @@ export default function DashboardPage() {
         {/* ── Purchasing Widgets ─────────────────────────────────────────── */}
         <section className="grid gap-5 lg:col-span-12 lg:grid-cols-2">
           {/* Cuentas por Cobrar - NEW */}
-          <ReceivablesSummaryCard 
-            data={receivables} 
+          <ReceivablesSummaryCard
             currency={currency}
+            data={receivables}
             loading={receivablesLoading}
           />
 
           {/* Insumos con stock bajo */}
-          <div className="app-panel rounded-[28px] p-5">
+          <div className="app-panel rounded-2xl p-5">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="section-kicker">Insumos con Stock Bajo</h2>
               <Link
@@ -547,7 +535,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Cuentas por pagar */}
-          <div className="app-panel rounded-[28px] p-5">
+          <div className="app-panel rounded-2xl p-5">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="section-kicker">Cuentas por Pagar</h2>
               <Link
@@ -562,7 +550,10 @@ export default function DashboardPage() {
                 <CreditCard className="text-danger" size={28} />
               </div>
               <p className="mt-3 text-2xl font-bold text-foreground">
-                {formatCompactCurrency(dashboard.purchasing.totalPayables, currency)}
+                {formatCompactCurrency(
+                  dashboard.purchasing.totalPayables,
+                  currency,
+                )}
               </p>
               <p className="mt-1 text-xs text-default-500">
                 {dashboard.purchasing.totalPayables > 0
@@ -573,7 +564,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Ultima compra recibida */}
-          <div className="app-panel rounded-[28px] p-5">
+          <div className="app-panel rounded-2xl p-5">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="section-kicker">Ultima Compra Recibida</h2>
               <Link
@@ -591,10 +582,12 @@ export default function DashboardPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-foreground">
-                      {dashboard.purchasing.lastReceivedPurchase.supplierName || "Proveedor"}
+                      {dashboard.purchasing.lastReceivedPurchase.supplierName ||
+                        "Proveedor"}
                     </p>
                     <p className="text-xs text-default-500">
-                      {dashboard.purchasing.lastReceivedPurchase.itemCount ?? 0} items
+                      {dashboard.purchasing.lastReceivedPurchase.itemCount ?? 0}{" "}
+                      items
                     </p>
                   </div>
                 </div>
@@ -602,14 +595,19 @@ export default function DashboardPage() {
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-default-500">Total</span>
                     <span className="text-sm font-bold text-foreground">
-                      {formatCompactCurrency(dashboard.purchasing.lastReceivedPurchase.total ?? 0, currency)}
+                      {formatCompactCurrency(
+                        dashboard.purchasing.lastReceivedPurchase.total ?? 0,
+                        currency,
+                      )}
                     </span>
                   </div>
                   <div className="mt-1 flex items-center justify-between">
                     <span className="text-xs text-default-500">Recibida</span>
                     <span className="text-xs text-default-400">
                       {dashboard.purchasing.lastReceivedPurchase.receivedAt
-                        ? new Date(dashboard.purchasing.lastReceivedPurchase.receivedAt).toLocaleDateString("es-AR")
+                        ? new Date(
+                            dashboard.purchasing.lastReceivedPurchase.receivedAt,
+                          ).toLocaleDateString("es-AR")
                         : "-"}
                     </span>
                   </div>
@@ -617,7 +615,7 @@ export default function DashboardPage() {
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-6 text-default-500">
-                <Package size={32} className="mb-2 opacity-40" />
+                <Package className="mb-2 opacity-40" size={32} />
                 <p className="text-sm">No hay compras recibidas aun</p>
               </div>
             )}
@@ -625,7 +623,7 @@ export default function DashboardPage() {
         </section>
 
         {/* ── Metricas Opcionales ──────────────────────────────────────── */}
-        <section className="app-panel rounded-[28px] p-5 lg:col-span-12">
+        <section className="app-panel rounded-2xl p-5 lg:col-span-12">
           <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <h2 className="section-kicker">Metricas Opcionales por Rubro</h2>
             <div className="flex flex-wrap items-center gap-2">
@@ -637,23 +635,23 @@ export default function DashboardPage() {
                       ? "bg-primary text-primary-foreground"
                       : "bg-content2/70 text-default-600 hover:bg-content2"
                   }`}
-                  onClick={() => setOptionalRangeDays(days)}
                   type="button"
+                  onClick={() => setOptionalRangeDays(days)}
                 >
                   {days}d
                 </button>
               ))}
               <button
                 className="rounded-lg bg-content2/70 px-3 py-1 text-xs font-semibold text-default-600 hover:bg-content2"
-                onClick={handleExportCsv}
                 type="button"
+                onClick={handleExportCsv}
               >
                 Exportar CSV
               </button>
               <button
                 className="rounded-lg bg-content2/70 px-3 py-1 text-xs font-semibold text-default-600 hover:bg-content2"
-                onClick={handleExportPdf}
                 type="button"
+                onClick={handleExportPdf}
               >
                 Exportar PDF
               </button>
@@ -678,7 +676,10 @@ export default function DashboardPage() {
                 </p>
                 <p className="mt-1 text-xs text-default-500">
                   COGS:{" "}
-                  {formatCompactCurrency(optionalKpis.inventoryRotation.cogs, currency)}
+                  {formatCompactCurrency(
+                    optionalKpis.inventoryRotation.cogs,
+                    currency,
+                  )}
                 </p>
                 <p className="mt-1 text-xs text-default-500">
                   Base stock:{" "}
@@ -721,19 +722,21 @@ export default function DashboardPage() {
                   Top Productos por Margen
                 </p>
                 <div className="mt-3 space-y-2">
-                  {optionalKpis.topProductsByMargin.slice(0, 3).map((product) => (
-                    <div
-                      key={`margin-${product.productName}-${product.sku || "no-sku"}`}
-                      className="flex items-center justify-between rounded-xl bg-background/60 px-3 py-2"
-                    >
-                      <p className="text-sm font-medium text-foreground">
-                        {product.productName}
-                      </p>
-                      <p className="text-xs font-semibold text-primary">
-                        {formatCompactCurrency(product.grossProfit, currency)}
-                      </p>
-                    </div>
-                  ))}
+                  {optionalKpis.topProductsByMargin
+                    .slice(0, 3)
+                    .map((product) => (
+                      <div
+                        key={`margin-${product.productName}-${product.sku || "no-sku"}`}
+                        className="flex items-center justify-between rounded-xl bg-background/60 px-3 py-2"
+                      >
+                        <p className="text-sm font-medium text-foreground">
+                          {product.productName}
+                        </p>
+                        <p className="text-xs font-semibold text-primary">
+                          {formatCompactCurrency(product.grossProfit, currency)}
+                        </p>
+                      </div>
+                    ))}
                 </div>
               </div>
 
@@ -751,8 +754,8 @@ export default function DashboardPage() {
                         {client.clientName}
                       </p>
                       <p className="mt-0.5 text-xs text-default-500">
-                        {formatCompactCurrency(client.revenue, currency)} · {client.orders}{" "}
-                        ventas
+                        {formatCompactCurrency(client.revenue, currency)} ·{" "}
+                        {client.orders} ventas
                       </p>
                     </div>
                   ))}
@@ -765,17 +768,17 @@ export default function DashboardPage() {
         {/* ── Charts: Weekday + Hour + Category ──────────────────────────── */}
         {optionalKpis && (
           <ChartsSection
-            salesByWeekday={optionalKpis.salesByWeekday}
-            salesByHour={optionalKpis.salesByHour}
-            salesByCategory={optionalKpis.salesByCategory}
             currency={currency}
+            salesByCategory={optionalKpis.salesByCategory}
+            salesByHour={optionalKpis.salesByHour}
+            salesByWeekday={optionalKpis.salesByWeekday}
           />
         )}
 
         {/* ── Activity Feed + Universal KPIs ──────────────────────────── */}
         <RecentActivity entries={activityFeed} />
 
-        <section className="app-panel rounded-[28px] p-5 lg:col-span-5 lg:self-start">
+        <section className="app-panel rounded-2xl p-5 lg:col-span-5 lg:self-start">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="section-kicker">KPI Universales</p>
@@ -819,7 +822,8 @@ export default function DashboardPage() {
                 Crecimiento Mensual
               </p>
               <p className="mt-2 text-lg font-semibold text-foreground">
-                {dashboard.universalKpis.growth.salesMonthVsPreviousMonthPct >= 0
+                {dashboard.universalKpis.growth.salesMonthVsPreviousMonthPct >=
+                0
                   ? "+"
                   : ""}
                 {dashboard.universalKpis.growth.salesMonthVsPreviousMonthPct.toFixed(

@@ -42,13 +42,13 @@ export default function ChartsSection({
             </h3>
           </div>
           <BarChart
+            color="#8b5cf6"
             data={salesByWeekday.map((d) => ({
               label: d.weekday.slice(0, 3),
               value: d.revenue,
             }))}
-            height={120}
-            color="#8b5cf6"
             formatValue={(v) => formatCompactCurrency(v, currency)}
+            height={120}
           />
         </div>
 
@@ -60,13 +60,13 @@ export default function ChartsSection({
             </h3>
           </div>
           <BarChart
+            color="#f59e0b"
             data={salesByHour.map((d) => ({
               label: `${d.hour}h`,
               value: d.revenue,
             }))}
-            height={120}
-            color="#f59e0b"
             formatValue={(v) => formatCompactCurrency(v, currency)}
+            height={120}
           />
         </div>
 
@@ -81,11 +81,11 @@ export default function ChartsSection({
             {salesByCategory.slice(0, 5).map((cat) => (
               <HorizontalBar
                 key={cat.category}
-                label={cat.category}
-                value={cat.revenue}
-                max={salesByCategory[0]?.revenue || 1}
                 color="#10b981"
                 formatValue={(v) => formatCompactCurrency(v, currency)}
+                label={cat.category}
+                max={salesByCategory[0]?.revenue || 1}
+                value={cat.revenue}
               />
             ))}
           </div>
