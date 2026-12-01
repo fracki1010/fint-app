@@ -83,6 +83,7 @@ describe("MobileLayout — mode gating", () => {
     );
 
     const instances = screen.getAllByText("Compras");
+
     expect(instances.length).toBeGreaterThanOrEqual(1);
   });
 
@@ -108,6 +109,7 @@ describe("MobileLayout — mode gating", () => {
     );
 
     const instances = screen.getAllByText("Centro Financiero");
+
     expect(instances.length).toBeGreaterThanOrEqual(1);
   });
 

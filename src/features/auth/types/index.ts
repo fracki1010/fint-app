@@ -1,4 +1,9 @@
-export type UserRole = "admin" | "ventas" | "deposito" | "contabilidad" | "lectura";
+export type UserRole =
+  | "admin"
+  | "ventas"
+  | "deposito"
+  | "contabilidad"
+  | "lectura";
 
 export interface TenantInfo {
   _id: string;
@@ -28,6 +33,8 @@ export interface AuthUser {
   role: UserRole;
   isActive: boolean;
   isSuperAdmin?: boolean;
+  // Set for a user tied to one branch: sees only that branch's stock and sales.
+  location?: string | null;
   tenant?: TenantInfo;
 }
 
