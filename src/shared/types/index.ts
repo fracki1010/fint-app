@@ -486,6 +486,8 @@ export interface QuickSaleItem {
   presentation?: Presentation;
   quantity: number;
   priceTier?: PriceTier;
+  // Set only for sucursal sales: the seller-typed unit price overrides the catalog price.
+  unitPrice?: number;
 }
 
 export interface ProduceResult {
