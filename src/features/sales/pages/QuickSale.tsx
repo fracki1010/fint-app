@@ -113,12 +113,13 @@ export default function QuickSalePage() {
     stockErrors,
     priceTier,
     updateItemTier,
+    updateItemPrice,
     creditCheck,
     createOrder,
     isCreating,
     canFinalize,
     orderResult,
-  } = useQuickSale({ clientId, priceTier: effectivePriceTier });
+  } = useQuickSale({ clientId, priceTier: effectivePriceTier, freePrice: isSucursal });
 
   const { searchProducts } = useProductLookupManual();
   const { products: searchResults, loading: searching } = useProductSearch(
@@ -358,13 +359,15 @@ export default function QuickSalePage() {
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold text-foreground">{p.name}</p>
                           <p className="text-xs text-default-500">{p.barcode || p.sku || "Sin código"}</p>
-                          <p className="mt-0.5 text-xs font-semibold text-primary">{tierLabel(priceTier)}</p>
+                          {!isSucursal && <p className="mt-0.5 text-xs font-semibold text-primary">{tierLabel(priceTier)}</p>}
                         </div>
                         {!hasPresentations && (
                           <div className="ml-3 shrink-0 text-right">
-                            <p className="text-sm font-bold tabular-nums text-primary">
-                              {formatCurrency(resolveProductPrice(p, priceTier), currency)}
-                            </p>
+                            {!isSucursal && (
+                              <p className="text-sm font-bold tabular-nums text-primary">
+                                {formatCurrency(resolveProductPrice(p, priceTier), currency)}
+                              </p>
+                            )}
                             <p
                               className={`mt-0.5 text-[11px] font-semibold ${
                                 baseOutOfStock
@@ -418,9 +421,11 @@ export default function QuickSalePage() {
                                     {prAvailable <= 0 ? "Sin stock" : `${prAvailable} disp.`}
                                     {prInCart > 0 && ` · ${prInCart} en carrito`}
                                   </span>
-                                  <span className="text-sm font-bold tabular-nums text-primary">
-                                    {formatCurrency(pr.price, currency)}
-                                  </span>
+                                  {!isSucursal && (
+                                    <span className="text-sm font-bold tabular-nums text-primary">
+                                      {formatCurrency(pr.price, currency)}
+                                    </span>
+                                  )}
                                 </div>
                               </button>
                             );
@@ -442,8 +447,8 @@ export default function QuickSalePage() {
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <p className="text-xs text-default-500">Cliente</p>
-                <TierBadge tier={priceTier} size="sm" tierConfig={settings?.priceTierConfig} />
-                <div className="relative">
+                {!isSucursal && <TierBadge tier={priceTier} size="sm" tierConfig={settings?.priceTierConfig} />}
+                <div className={isSucursal ? "hidden" : "relative"}>
                   <button
                     aria-label="Cambiar lista de precios"
                     className={`flex min-h-11 min-w-11 items-center justify-center text-[11px] font-bold transition-colors ${
@@ -601,7 +606,7 @@ export default function QuickSalePage() {
                   const isWarning =
                     !!error ||
                     (available > 0 && available <= (item.product.minStock || 5) && item.quantity >= available * 0.8);
-                  const itemPrice = calcItemPrice(item, priceTier);
+                  const itemPrice = item.unitPrice ?? calcItemPrice(item, priceTier);
                   return (
                     <CartItem
                       key={`${item.product._id}-${item.presentation?._id || "base"}`}
@@ -613,7 +618,8 @@ export default function QuickSalePage() {
                       itemPrice={itemPrice}
                       onUpdateQuantity={updateQuantity}
                       onRemove={removeItem}
-                      onTierChange={updateItemTier}
+                      onTierChange={isSucursal ? undefined : updateItemTier}
+                      onPriceChange={isSucursal ? updateItemPrice : undefined}
                     />
                   );
                 })}
@@ -632,7 +638,7 @@ export default function QuickSalePage() {
           ) : (
             <div className="space-y-3">
               {items.map((item) => {
-                const itemPrice = calcItemPrice(item, priceTier);
+                const itemPrice = item.unitPrice ?? calcItemPrice(item, priceTier);
                 return (
                   <div
                     key={`sum-${item.product._id}-${item.presentation?._id || "base"}`}
@@ -688,7 +694,7 @@ export default function QuickSalePage() {
             tax={tax}
             total={total}
             currency={currency}
-            settings={settings}
+            settings={isSucursal ? null : settings}
             onCheckout={handleFinalize}
             isCreating={isCreating}
             canFinalize={canFinalize}

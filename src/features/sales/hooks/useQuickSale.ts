@@ -11,6 +11,8 @@ interface UseQuickSaleOptions {
   clientId: string;
   priceTier?: PriceTier;
   checkCreditLimit?: boolean;
+  // Sucursal: the seller types each unit price; no catalog price and no tax.
+  freePrice?: boolean;
 }
 
 interface BuildQuickSalePayloadOptions {
@@ -40,9 +42,9 @@ export function buildQuickSalePayload({
       productId: item.product._id,
       quantity: item.quantity,
       // Use presentation price scaled by tier, or resolve product tier price
-      price: item.presentation?.price
+      price: item.unitPrice ?? (item.presentation?.price
         ? item.presentation.price * (resolveProductPrice(item.product, "retail") > 0 ? resolveProductPrice(item.product, item.priceTier || priceTier) / resolveProductPrice(item.product, "retail") : 1)
-        : resolveProductPrice(item.product, item.priceTier || priceTier),
+        : resolveProductPrice(item.product, item.priceTier || priceTier)),
       ...(item.presentation ? { presentationId: item.presentation._id } : {}),
     })),
     totalAmount: total,
@@ -60,7 +62,7 @@ export function buildQuickSalePayload({
   };
 }
 
-export function useQuickSale({ clientId, priceTier = "retail", checkCreditLimit = true }: UseQuickSaleOptions) {
+export function useQuickSale({ clientId, priceTier = "retail", checkCreditLimit = true, freePrice = false }: UseQuickSaleOptions) {
   const [items, setItems] = useState<QuickSaleItem[]>([]);
   const [splits, setSplits] = useState<PaymentSplit[]>([]);
   const { settings } = useSettings();
@@ -78,7 +80,7 @@ export function useQuickSale({ clientId, priceTier = "retail", checkCreditLimit 
   });
 
   const currency = settings?.currency || "USD";
-  const taxRate = (settings?.taxRate || 0) / 100;
+  const taxRate = freePrice ? 0 : (settings?.taxRate || 0) / 100;
 
   const addItem = useCallback((product: Product, presentation?: Presentation, itemTier?: PriceTier): boolean => {
     let added = true;
@@ -101,10 +103,25 @@ export function useQuickSale({ clientId, priceTier = "retail", checkCreditLimit 
             : item,
         );
       }
-      return [...current, { product, presentation, quantity: 1, priceTier: effectiveTier }];
+      return [
+        ...current,
+        { product, presentation, quantity: 1, priceTier: effectiveTier, ...(freePrice ? { unitPrice: 0 } : {}) },
+      ];
     });
     return added;
-  }, [priceTier]);
+  }, [priceTier, freePrice]);
+
+  const updateItemPrice = useCallback((productId: string, value: string, presentationId?: string) => {
+    const parsed = Number(value);
+    const unitPrice = value === "" || !Number.isFinite(parsed) || parsed < 0 ? 0 : parsed;
+    setItems((current) =>
+      current.map((item) =>
+        item.product._id === productId && item.presentation?._id === presentationId
+          ? { ...item, unitPrice }
+          : item,
+      ),
+    );
+  }, []);
 
   const updateQuantity = useCallback((productId: string, quantity: number, presentationId?: string) => {
     if (quantity <= 0) {
@@ -159,11 +176,13 @@ export function useQuickSale({ clientId, priceTier = "retail", checkCreditLimit 
     () =>
       items.reduce(
         (sum, item) =>
-          sum + ((item.presentation?.price ?? resolveProductPrice(item.product, item.priceTier || priceTier)) * item.quantity),
+          sum + ((item.unitPrice ?? item.presentation?.price ?? resolveProductPrice(item.product, item.priceTier || priceTier)) * item.quantity),
         0,
       ),
     [items, priceTier],
   );
+
+  const hasMissingPrice = freePrice && items.some((item) => (item.unitPrice ?? 0) <= 0);
 
   const tax = useMemo(() => subtotal * taxRate, [subtotal, taxRate]);
   const total = useMemo(() => subtotal + tax, [subtotal, tax]);
@@ -225,6 +244,7 @@ export function useQuickSale({ clientId, priceTier = "retail", checkCreditLimit 
 
   const canFinalize =
     items.length > 0 &&
+    !hasMissingPrice &&
     stockErrors.length === 0 &&
     !creditCheck.isBlocked &&
     remaining <= 0 &&
@@ -236,6 +256,8 @@ export function useQuickSale({ clientId, priceTier = "retail", checkCreditLimit 
     updateQuantity,
     removeItem,
     updateItemTier,
+    updateItemPrice,
+    hasMissingPrice,
     clearCart,
     subtotal,
     tax,

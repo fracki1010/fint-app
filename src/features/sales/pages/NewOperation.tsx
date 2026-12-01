@@ -41,6 +41,8 @@ interface CartItem {
   product: Product;
   presentation?: Presentation;
   quantity: number;
+  // Sucursal only: the seller types the sale price per line.
+  unitPrice?: number;
 }
 
 const PAYMENT_METHODS: PaymentMethod[] = ["cash", "card", "transfer", "mercadopago", "check", "other"];
@@ -130,17 +132,29 @@ export default function NewOperationPage() {
     );
   }, [products, productSearch]);
 
-  const subtotal = useMemo(
-    () =>
-      cart.reduce(
-        (acc, item) => acc + ((item.presentation?.price ?? item.product.price ?? 0) * item.quantity),
-        0,
+  // Sucursal never sees catalog prices: it types the price it charges on each line.
+  const itemUnitPrice = (item: CartItem): number =>
+    isSucursal ? (item.unitPrice ?? 0) : (item.presentation?.price ?? item.product.price ?? 0);
+
+  const subtotal = cart.reduce((acc, item) => acc + itemUnitPrice(item) * item.quantity, 0);
+
+  const updateUnitPrice = (productId: string, presentationId: string | undefined, value: string) => {
+    const parsed = Number(value);
+    const unitPrice = value === "" || !Number.isFinite(parsed) || parsed < 0 ? 0 : parsed;
+    setCart((prev) =>
+      prev.map((item) =>
+        item.product._id === productId && item.presentation?._id === presentationId
+          ? { ...item, unitPrice }
+          : item,
       ),
-    [cart],
-  );
+    );
+  };
+
+  const hasMissingPrice = isSucursal && cart.some((item) => itemUnitPrice(item) <= 0);
 
   const currency = settings?.currency || "USD";
-  const taxRate = (settings?.taxRate || 0) / 100;
+  // Sucursal sells at the price it types, so no tax is added on top of it.
+  const taxRate = isSucursal ? 0 : (settings?.taxRate || 0) / 100;
   const tax = subtotal * taxRate;
   const total = subtotal + tax;
   const itemCount = cart.reduce((acc, item) => acc + item.quantity, 0);
@@ -152,7 +166,9 @@ export default function NewOperationPage() {
     ? "Elegí un cliente para registrar la venta."
     : cart.length === 0
       ? "Agregá al menos un producto."
-      : null;
+      : hasMissingPrice
+        ? "Ingresá el precio de cada producto."
+        : null;
   const canRegister = !isCreating && blockedReason === null;
 
   const addToCart = (product: Product, presentation?: Presentation) => {
@@ -181,7 +197,7 @@ export default function NewOperationPage() {
         );
       }
 
-      return [...prev, { product, presentation, quantity: 1 }];
+      return [...prev, { product, presentation, quantity: 1, unitPrice: undefined }];
     });
     setProductSearch("");
   };
@@ -243,6 +259,12 @@ export default function NewOperationPage() {
       return;
     }
 
+    if (hasMissingPrice) {
+      showToast({ variant: "warning", message: "Ingresá el precio de cada producto." });
+
+      return;
+    }
+
     try {
       const orderPayload: Record<string, unknown> = {
         client: selectedClient._id,
@@ -250,7 +272,7 @@ export default function NewOperationPage() {
           product: item.product.name,
           productId: item.product._id,
           quantity: item.quantity,
-          price: item.presentation?.price ?? item.product.price,
+          price: itemUnitPrice(item),
           ...(item.presentation ? { presentationId: item.presentation._id } : {}),
         })),
         totalAmount: total,
@@ -269,7 +291,7 @@ export default function NewOperationPage() {
         items: cart.map((item) => ({
           productName: item.product.name + (item.presentation ? ` (${item.presentation.name})` : ""),
           quantity: item.quantity,
-          price: item.presentation?.price ?? item.product.price ?? 0,
+          price: itemUnitPrice(item),
         })),
         totalAmount: total,
       });
@@ -506,9 +528,11 @@ export default function NewOperationPage() {
                               {!hasMultiplePresentations && ` · Stock ${singleAvailable}`}
                             </span>
                           </div>
-                          <span className="shrink-0 text-sm font-semibold text-primary">
-                            {formatCompactCurrency(singlePresentation ? singlePresentation.price : (p.price ?? 0), currency)}
-                          </span>
+                          {!isSucursal && (
+                            <span className="shrink-0 text-sm font-semibold text-primary">
+                              {formatCompactCurrency(singlePresentation ? singlePresentation.price : (p.price ?? 0), currency)}
+                            </span>
+                          )}
                         </button>
 
                         {hasMultiplePresentations && (
@@ -539,7 +563,9 @@ export default function NewOperationPage() {
                                     <span className={`text-[11px] font-semibold ${prCantAdd ? "text-danger" : "text-success"}`}>
                                       {prCantAdd ? "Sin stock" : `${prAvailable} disp.`}
                                     </span>
-                                    <span className="text-sm font-bold text-primary">{formatCompactCurrency(pr.price, currency)}</span>
+                                    {!isSucursal && (
+                                      <span className="text-sm font-bold text-primary">{formatCompactCurrency(pr.price, currency)}</span>
+                                    )}
                                   </div>
                                 </button>
                               );
@@ -557,7 +583,7 @@ export default function NewOperationPage() {
               {cart.length > 0 ? (
                 <div className="divide-y divide-divider/70">
                   {cart.map((item) => {
-                    const itemPrice = item.presentation?.price ?? item.product.price;
+                    const itemPrice = itemUnitPrice(item);
                     const available = getAvailableStock(item.product, item.presentation);
 
                     return (
@@ -572,9 +598,26 @@ export default function NewOperationPage() {
                               <span className="ml-1.5 text-xs font-normal text-default-500">({item.presentation.name})</span>
                             )}
                           </h4>
-                          <p className="pt-0.5 text-xs text-default-500">
-                            {formatCompactCurrency(itemPrice, currency)} c/u · {available} {available === 1 ? "disponible" : "disponibles"}
-                          </p>
+                          {isSucursal ? (
+                            <label className="mt-1 flex items-center gap-2 text-xs text-default-500">
+                              Precio c/u
+                              <input
+                                aria-label={`Precio de venta de ${item.product.name}`}
+                                className="h-8 w-28 rounded-lg border border-divider/60 bg-content2/60 px-2 text-sm font-semibold tabular-nums text-foreground outline-none focus:border-primary"
+                                inputMode="decimal"
+                                min={0}
+                                onChange={(e) => updateUnitPrice(item.product._id, item.presentation?._id, e.target.value)}
+                                placeholder="0"
+                                type="number"
+                                value={item.unitPrice ?? ""}
+                              />
+                              · {available} {available === 1 ? "disponible" : "disponibles"}
+                            </label>
+                          ) : (
+                            <p className="pt-0.5 text-xs text-default-500">
+                              {formatCompactCurrency(itemPrice, currency)} c/u · {available} {available === 1 ? "disponible" : "disponibles"}
+                            </p>
+                          )}
                         </div>
 
                         <div className="flex items-center gap-1 rounded-xl border border-divider/60 bg-content2/60 p-1">
@@ -647,10 +690,12 @@ export default function NewOperationPage() {
                 <span className="text-default-500">Subtotal</span>
                 <span className="font-medium tabular-nums text-foreground">{formatCompactCurrency(subtotal, currency)}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-default-500">IVA {settings?.taxRate ?? 0}%</span>
-                <span className="font-medium tabular-nums text-foreground">{formatCompactCurrency(tax, currency)}</span>
-              </div>
+              {!isSucursal && (
+                <div className="flex items-center justify-between">
+                  <span className="text-default-500">IVA {settings?.taxRate ?? 0}%</span>
+                  <span className="font-medium tabular-nums text-foreground">{formatCompactCurrency(tax, currency)}</span>
+                </div>
+              )}
             </div>
 
             <div className="flex items-end justify-between gap-3 border-t border-divider/70 pt-4">
