@@ -28,6 +28,7 @@ import {
 import { useMobileHeaderCompact } from "@shared/hooks/useMobileHeaderCompact";
 import { useIsDesktop } from "@shared/hooks/useIsDesktop";
 import { useSettings } from "@features/settings/hooks/useSettings";
+import { useAuth } from "@features/auth/hooks/useAuth";
 import { formatCompactCurrency } from "@shared/utils/currency";
 import { getClientName, getClientPhone } from "@shared/utils/entity";
 import { PaginationBar } from "@shared/components/PaginationBar";
@@ -60,6 +61,9 @@ export default function SalesPage() {
   const { orders, total, loading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteOrders(20);
   const { settings } = useSettings();
   const currency = settings?.currency || "USD";
+  // Sucursal sells at prices it types itself and must not see any sales amounts.
+  const { user } = useAuth();
+  const isSucursal = user?.role === "sucursal";
 
   const DESKTOP_PAGE_SIZE = 15;
   const [desktopPage, setDesktopPage] = useState(1);
@@ -206,6 +210,7 @@ export default function SalesPage() {
       <div className="flex min-h-dvh flex-col bg-background">
         <OrderDetailPanel
           currency={currency}
+          hideMoney={isSucursal}
           isDesktop={false}
           orderId={orderId}
           settings={settings}
@@ -247,13 +252,15 @@ export default function SalesPage() {
                 >
                   <Plus size={15} /> Nueva venta
                 </Link>
-                <button
-                  className="flex items-center gap-1.5 rounded-xl border border-divider/30 px-4 py-2.5 text-sm font-bold text-default-600 hover:bg-content2/60 transition"
-                  onClick={exportToCsv}
-                  title="Exportar ventas filtradas"
-                >
-                  <FileDown size={15} /> Exportar
-                </button>
+                {!isSucursal && (
+                  <button
+                    className="flex items-center gap-1.5 rounded-xl border border-divider/30 px-4 py-2.5 text-sm font-bold text-default-600 hover:bg-content2/60 transition"
+                    onClick={exportToCsv}
+                    title="Exportar ventas filtradas"
+                  >
+                    <FileDown size={15} /> Exportar
+                  </button>
+                )}
               </>
             ) : (
               <>
@@ -264,13 +271,15 @@ export default function SalesPage() {
                 >
                   <Upload size={18} />
                 </button>
-                <button
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-divider/30 text-default-500 transition active:scale-90"
-                  onClick={exportToCsv}
-                  title="Exportar"
-                >
-                  <FileDown size={18} />
-                </button>
+                {!isSucursal && (
+                  <button
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-divider/30 text-default-500 transition active:scale-90"
+                    onClick={exportToCsv}
+                    title="Exportar"
+                  >
+                    <FileDown size={18} />
+                  </button>
+                )}
               </>
             )}
           </div>
@@ -288,15 +297,17 @@ export default function SalesPage() {
               </div>
               {loading && safeOrders.length === 0 ? <Skeleton className="mt-2 h-7 w-16 rounded-md" /> : <p className="mt-2 text-2xl font-bold tracking-tight text-foreground">{total || safeOrders.length}</p>}
             </div>
-            <div className="stat-card !p-4">
-              <div className="flex items-center justify-between">
-                <span className="stat-card-label">Facturado</span>
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <TrendingUp size={13} />
+            {!isSucursal && (
+              <div className="stat-card !p-4">
+                <div className="flex items-center justify-between">
+                  <span className="stat-card-label">Facturado</span>
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <TrendingUp size={13} />
+                  </div>
                 </div>
+                {loading && safeOrders.length === 0 ? <Skeleton className="mt-2 h-7 w-24 rounded-md" /> : <p className="mt-2 text-2xl font-bold tracking-tight text-foreground">{formatCompactCurrency(totalSales, currency)}</p>}
               </div>
-              {loading && safeOrders.length === 0 ? <Skeleton className="mt-2 h-7 w-24 rounded-md" /> : <p className="mt-2 text-2xl font-bold tracking-tight text-foreground">{formatCompactCurrency(totalSales, currency)}</p>}
-            </div>
+            )}
             {isDesktop && (
               <>
                 <div className="stat-card !p-4">
@@ -482,10 +493,12 @@ export default function SalesPage() {
                         <StatusBadge label={order.deliveryStatus || "Pendiente"} />
                       </div>
                     )}
-                    <div className="shrink-0 text-right">
-                      {isDesktop && <p className="text-[10px] uppercase tracking-[0.12em] text-default-400">Importe</p>}
-                      <p className="text-sm font-bold text-foreground">{formatCompactCurrency(Number(order.totalAmount || 0), currency)}</p>
-                    </div>
+                    {!isSucursal && (
+                      <div className="shrink-0 text-right">
+                        {isDesktop && <p className="text-[10px] uppercase tracking-[0.12em] text-default-400">Importe</p>}
+                        <p className="text-sm font-bold text-foreground">{formatCompactCurrency(Number(order.totalAmount || 0), currency)}</p>
+                      </div>
+                    )}
                     {isDesktop && <ChevronRight size={14} className={`shrink-0 transition-colors ${isSelected ? "text-primary" : "text-default-300"}`} />}
                   </div>
                 </button>
@@ -563,6 +576,7 @@ export default function SalesPage() {
           {orderId && (
             <OrderDetailPanel
               currency={currency}
+              hideMoney={isSucursal}
               isDesktop
               orderId={orderId}
               settings={settings}
