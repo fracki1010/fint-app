@@ -9,7 +9,6 @@ import {
   Shield,
   HardDrive,
 } from "lucide-react";
-
 import { usePermissions } from "@features/auth/hooks/usePermissions";
 import { useTeam } from "@features/team/hooks/useTeam";
 
@@ -40,7 +39,9 @@ export default function AdminDashboard() {
       description: "Gestioná los usuarios del sistema",
       icon: Users,
       show: can.manageTeam,
-      summary: loading ? "..." : `${activeCount} miembro${activeCount !== 1 ? "s" : ""} activo${activeCount !== 1 ? "s" : ""}`,
+      summary: loading
+        ? "..."
+        : `${activeCount} miembro${activeCount !== 1 ? "s" : ""} activo${activeCount !== 1 ? "s" : ""}`,
     },
     {
       path: "/admin/company",
@@ -89,9 +90,7 @@ export default function AdminDashboard() {
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-4 lg:max-w-3xl lg:px-6">
         <header>
           <p className="section-kicker">Panel de control</p>
-          <h1 className="text-xl font-bold text-foreground">
-            Administración
-          </h1>
+          <h1 className="text-xl font-bold text-foreground">Administración</h1>
           <p className="mt-1 text-xs text-default-400">
             Gestioná tu equipo, empresa y configuración del sistema
           </p>
@@ -103,13 +102,13 @@ export default function AdminDashboard() {
             .map((card) => (
               <button
                 key={card.label}
-                type="button"
-                disabled={card.comingSoon}
                 className={`w-full rounded-2xl border border-default-200 bg-content1 p-4 text-left transition ${
                   card.comingSoon
                     ? "cursor-default opacity-60"
                     : "hover:border-primary/30 hover:bg-content2"
                 }`}
+                disabled={card.comingSoon}
+                type="button"
                 onClick={() => card.path && navigate(card.path)}
               >
                 <div className="flex items-start gap-3">
@@ -136,8 +135,8 @@ export default function AdminDashboard() {
                   </div>
                   {!card.comingSoon && (
                     <ArrowRight
-                      size={16}
                       className="mt-1 shrink-0 text-default-300"
+                      size={16}
                     />
                   )}
                 </div>
