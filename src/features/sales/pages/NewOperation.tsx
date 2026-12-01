@@ -599,7 +599,8 @@ export default function NewOperationPage() {
                             )}
                           </h4>
                           {isSucursal ? (
-                            <label className="mt-1 flex items-center gap-2 text-xs text-default-500">
+                            <div className="mt-1.5 space-y-1.5">
+                              <label className="flex items-center gap-2 text-xs text-default-500">
                               Precio c/u
                               <input
                                 aria-label={`Precio de venta de ${item.product.name}`}
@@ -611,8 +612,11 @@ export default function NewOperationPage() {
                                 type="number"
                                 value={item.unitPrice ?? ""}
                               />
-                              · {available} {available === 1 ? "disponible" : "disponibles"}
-                            </label>
+                              </label>
+                              <p className="text-xs text-default-500">
+                                {available} {available === 1 ? "disponible" : "disponibles"}
+                              </p>
+                            </div>
                           ) : (
                             <p className="pt-0.5 text-xs text-default-500">
                               {formatCompactCurrency(itemPrice, currency)} c/u · {available} {available === 1 ? "disponible" : "disponibles"}
