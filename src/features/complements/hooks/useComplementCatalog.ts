@@ -20,6 +20,7 @@ export function useComplementCatalog() {
     queryKey: ["complement-catalog"],
     queryFn: async () => {
       const response = await api.get("/complements/catalog");
+
       return response.data;
     },
     staleTime: 60_000,
