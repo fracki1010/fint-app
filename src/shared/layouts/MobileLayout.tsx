@@ -308,7 +308,7 @@ export default function MobileLayout() {
             { key: "home", label: "Inicio", icon: LayoutGrid, path: "/" },
             { key: "sales", label: "Ventas", icon: ReceiptText, path: "/sales" },
             { key: "new", label: "Nueva venta", icon: Plus, path: "/new-operation" },
-            { key: "stock", label: "Stock", icon: Package, path: "/products" },
+            { key: "stock", label: "Stock", icon: Package, path: isSucursal ? "/locations" : "/products" },
           ].map((tab) => {
             const active = isActive(tab.path);
             const isCenter = tab.key === "new";

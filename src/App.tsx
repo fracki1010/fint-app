@@ -1,6 +1,6 @@
 import { AppShellSkeleton } from "@shared/components/skeleton/screens";
 import { lazy, Suspense } from "react";
-import { Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import PlanGuard from "@shared/components/PlanGuard";
 
 import { useAuth } from "@features/auth/hooks/useAuth";
@@ -105,10 +105,20 @@ function SuperAdminRouteGuard() {
   return <Outlet />;
 }
 
+// Articles and movements show the whole tenant, so a sucursal user only gets its own place.
+const SUCURSAL_BLOCKED_PATHS = ["/products", "/movements"];
+
 function RegularRouteGuard({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
+  const { pathname } = useLocation();
   if (user?.isSuperAdmin) {
     return <Navigate replace to="/superadmin" />;
+  }
+  const blocked = SUCURSAL_BLOCKED_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
+  if (user?.role === "sucursal" && blocked) {
+    return <Navigate replace to="/locations" />;
   }
   return <>{children}</>;
 }
