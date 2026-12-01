@@ -356,7 +356,18 @@ export default function QuickSalePage() {
 
                   return (
                     <div key={p._id} className="border-b border-divider/60 last:border-0">
-                      <div className="pointer-events-none flex w-full items-center justify-between px-4 py-3">
+                      <div
+                        className={`flex w-full items-center justify-between px-4 py-3 ${
+                          hasPresentations
+                            ? "pointer-events-none"
+                            : baseOutOfStock
+                              ? "cursor-not-allowed opacity-50"
+                              : "cursor-pointer hover:bg-content2/60"
+                        }`}
+                        onMouseDown={() => {
+                          if (!hasPresentations && !baseOutOfStock) addProductToCart(p);
+                        }}
+                      >
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold text-foreground">{p.name}</p>
                           <p className="text-xs text-default-500">{p.barcode || p.sku || "Sin código"}</p>
