@@ -276,7 +276,8 @@ export default function QuickSalePage() {
   const tierLabel = (tier: PriceTier) =>
     tier === "retail" ? "Minorista" : tier === "wholesale" ? "Mayorista" : tier === "distributor" ? "Distribuidor" : tier;
 
-  const recentClients = clients.filter((c) => c._id !== genericClient?._id).slice(0, 5);
+  // Sucursal sells only to Consumidor Final, so no other client is offered as a shortcut.
+  const recentClients = isSucursal ? [] : clients.filter((c) => c._id !== genericClient?._id).slice(0, 5);
   const isGenericClient = selectedClient?._id === genericClient?._id;
 
   return (
