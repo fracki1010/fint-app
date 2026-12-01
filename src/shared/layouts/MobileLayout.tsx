@@ -58,7 +58,7 @@ export default function MobileLayout() {
   };
 
   const operationNav = isSucursal ? [
-    { path: "/new-operation", label: "Vender", icon: ShoppingCart },
+    { path: "/sales", label: "Ventas", icon: ReceiptText },
     { path: "/locations", label: "Stock de mi lugar", icon: MapPin },
   ] : [
     { path: "/", label: "Inicio", icon: LayoutGrid },
@@ -303,13 +303,19 @@ export default function MobileLayout() {
         aria-label="Navegación principal"
         className="mobile-chrome relative shrink-0 border-t border-divider/10 bg-background/90 backdrop-blur-xl safe-bottom lg:hidden"
       >
-        <ul className="mx-auto grid max-w-md grid-cols-5 items-end px-2 pt-1.5 pb-2">
-          {[
-            { key: "home", label: "Inicio", icon: LayoutGrid, path: "/" },
-            { key: "sales", label: "Ventas", icon: ReceiptText, path: "/sales" },
-            { key: "new", label: "Nueva venta", icon: Plus, path: "/new-operation" },
-            { key: "stock", label: "Stock", icon: Package, path: isSucursal ? "/locations" : "/products" },
-          ].map((tab) => {
+        <ul className={`mx-auto grid max-w-md ${isSucursal ? "grid-cols-2" : "grid-cols-5"} items-end px-2 pt-1.5 pb-2`}>
+          {(isSucursal
+            ? [
+                { key: "sales", label: "Ventas", icon: ReceiptText, path: "/sales" },
+                { key: "stock", label: "Stock", icon: Package, path: "/locations" },
+              ]
+            : [
+                { key: "home", label: "Inicio", icon: LayoutGrid, path: "/" },
+                { key: "sales", label: "Ventas", icon: ReceiptText, path: "/sales" },
+                { key: "new", label: "Nueva venta", icon: Plus, path: "/new-operation" },
+                { key: "stock", label: "Stock", icon: Package, path: "/products" },
+              ]
+          ).map((tab) => {
             const active = isActive(tab.path);
             const isCenter = tab.key === "new";
             const Icon = tab.icon;
