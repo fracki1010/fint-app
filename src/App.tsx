@@ -105,8 +105,8 @@ function SuperAdminRouteGuard() {
   return <Outlet />;
 }
 
-// Articles and movements show the whole tenant, so a sucursal user only gets its own place.
-const SUCURSAL_BLOCKED_PATHS = ["/products", "/movements"];
+// A sucursal user only gets sales and its own place's stock. Everything else goes to Ventas.
+const SUCURSAL_ALLOWED_PATHS = ["/sales", "/new-operation", "/quick-sale", "/locations"];
 
 function RegularRouteGuard({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
@@ -114,11 +114,11 @@ function RegularRouteGuard({ children }: { children: React.ReactNode }) {
   if (user?.isSuperAdmin) {
     return <Navigate replace to="/superadmin" />;
   }
-  const blocked = SUCURSAL_BLOCKED_PATHS.some(
+  const allowed = SUCURSAL_ALLOWED_PATHS.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   );
-  if (user?.role === "sucursal" && blocked) {
-    return <Navigate replace to="/locations" />;
+  if (user?.role === "sucursal" && !allowed) {
+    return <Navigate replace to="/sales" />;
   }
   return <>{children}</>;
 }
