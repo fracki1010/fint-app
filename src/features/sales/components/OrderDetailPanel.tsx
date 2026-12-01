@@ -60,7 +60,7 @@ export function OrderDetailPanel({
 }: OrderDetailPanelProps) {
   const { showToast } = useAppToast();
   const { updateOrder, isUpdating } = useOrders({ enabled: false });
-  // Admin only: compare what was sold at a sucursal against the list price.
+  // Admin only: show the list price next to the price the sucursal typed (informative, not a balance).
   const { products } = useProducts({ enabled: !hideMoney });
   const { data: locations = [] } = useLocations();
   const {
@@ -159,10 +159,6 @@ export function OrderDetailPanel({
     const list = listPriceOf(i);
     return sum === null || list === null ? null : sum + Number(i.quantity || 0) * list;
   }, 0);
-  const priceDiffLabel = (diff: number) =>
-    diff === 0 ? "igual a lista" : `${diff > 0 ? "+" : "−"}${formatCurrency(Math.abs(diff), currency)}`;
-  const priceDiffClass = (diff: number) =>
-    diff < 0 ? "font-semibold text-danger" : diff > 0 ? "font-semibold text-success" : "";
 
   return (
     <div className={`flex flex-col bg-content1 ${isDesktop ? "h-full" : "min-h-full"}`}>
@@ -294,8 +290,7 @@ export function OrderDetailPanel({
                       </p>
                       {showListPrice && (
                         <p className="text-xs text-default-400">
-                          {list === null ? "Sin precio de lista" : `Lista ${formatCurrency(list, currency)} · `}
-                          {list !== null && <span className={priceDiffClass(Number(item.price || 0) - list)}>{priceDiffLabel(Number(item.price || 0) - list)}</span>}
+                          {list === null ? "Sin precio de lista" : `Precio de lista ${formatCurrency(list, currency)}`}
                         </p>
                       )}
                     </div>
@@ -318,12 +313,6 @@ export function OrderDetailPanel({
                     <span>Total vendido</span>
                     <span>{formatCurrency(soldTotal, currency)}</span>
                   </div>
-                  {listTotal !== null && (
-                    <div className="flex items-center justify-between font-semibold">
-                      <span>Diferencia</span>
-                      <span className={priceDiffClass(soldTotal - listTotal)}>{priceDiffLabel(soldTotal - listTotal)}</span>
-                    </div>
-                  )}
                 </div>
               )}
             </div>
