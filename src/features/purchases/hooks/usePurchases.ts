@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-
 import api from "@shared/api/axios";
-import { Purchase, PaymentCondition, PaymentMethod } from "@shared/types";
+import { PaymentMethod } from "@shared/types";
+import { Purchase, PaymentCondition } from "@features/purchases/types";
 
 export interface PayPurchaseData {
   amount: number;
@@ -29,11 +29,14 @@ export type LineItemInput = {
   unitCost: string;
 };
 
-export function buildPurchaseItemsPayload(items: LineItemInput[]): CreatePurchaseItemPayload[] {
+export function buildPurchaseItemsPayload(
+  items: LineItemInput[],
+): CreatePurchaseItemPayload[] {
   return items
     .filter((it) => {
       const qty = Number(it.quantity || 0);
       const cost = Number(it.unitCost || 0);
+
       return it.productId && qty > 0 && cost >= 0;
     })
     .map((it) => ({
@@ -159,12 +162,15 @@ export function usePayPurchase() {
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: PayPurchaseData }) => {
       const response = await api.post(`/purchases/${id}/pay`, data);
+
       return response.data;
     },
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["purchases"] });
       if (result?.data?._id) {
-        queryClient.invalidateQueries({ queryKey: ["purchase", result.data._id] });
+        queryClient.invalidateQueries({
+          queryKey: ["purchase", result.data._id],
+        });
       }
       queryClient.invalidateQueries({ queryKey: ["supplier-account"] });
     },

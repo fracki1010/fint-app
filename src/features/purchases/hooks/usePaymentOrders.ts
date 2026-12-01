@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-
 import api from "@shared/api/axios";
-import { PaymentOrder } from "@shared/types";
+import { PaymentOrder } from "@features/purchases/types";
 
 export interface PaymentOrderFilters {
   from?: string;

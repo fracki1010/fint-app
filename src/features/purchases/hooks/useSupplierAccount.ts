@@ -1,11 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-
 import api from "@shared/api/axios";
 import {
   SupplierAccount,
   SupplierAccountEntry,
   SupplierEntryType,
-} from "@shared/types";
+} from "@features/purchases/types";
 
 // ── Payloads ────────────────────────────────────────────────────────
 
@@ -108,6 +107,7 @@ export function useSupplierAccount(supplierId?: string) {
         `/suppliers/${supplierId}/account/allocate`,
         payload,
       );
+
       return response.data;
     },
     onSuccess: () => {

@@ -1,8 +1,23 @@
 import { useState, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Loader2, CreditCard, ArrowUpRight, ArrowDownLeft, FileText, AlertCircle, Filter, X, Search, Plus, FileDown } from "lucide-react";
-
-import { useSupplierAccount, CreatePaymentPayload } from "@features/purchases/hooks/useSupplierAccount";
+import {
+  ArrowLeft,
+  Loader2,
+  CreditCard,
+  ArrowUpRight,
+  ArrowDownLeft,
+  FileText,
+  AlertCircle,
+  Filter,
+  X,
+  Search,
+  Plus,
+  FileDown,
+} from "lucide-react";
+import {
+  useSupplierAccount,
+  CreatePaymentPayload,
+} from "@features/purchases/hooks/useSupplierAccount";
 import { useSupplierDetail } from "@features/suppliers/hooks/useSuppliers";
 import { useSettings } from "@features/settings/hooks/useSettings";
 import { usePermissions } from "@features/auth/hooks/usePermissions";
@@ -10,10 +25,20 @@ import { useAppToast } from "@features/notifications/components/AppToast";
 import { formatCurrency, formatCompactCurrency } from "@shared/utils/currency";
 import { getErrorMessage } from "@shared/utils/errors";
 import { formatDate, formatDateTime } from "@shared/utils/date";
-import { SupplierAccountEntry, SupplierEntryType } from "@shared/types";
+import {
+  SupplierAccountEntry,
+  SupplierEntryType,
+} from "@features/purchases/types";
 
 // Tipos de filtros
-type DateFilter = "all" | "today" | "yesterday" | "7days" | "30days" | "90days" | "custom";
+type DateFilter =
+  | "all"
+  | "today"
+  | "yesterday"
+  | "7days"
+  | "30days"
+  | "90days"
+  | "custom";
 
 interface Filters {
   dateFilter: DateFilter;
@@ -59,7 +84,6 @@ const ENTRY_TYPE_LABELS_EXPORT: Record<SupplierEntryType, string> = {
   DEBIT_NOTE: "Nota de Débito",
 };
 
-
 export default function SupplierAccountDetailPage() {
   const { supplierId } = useParams<{ supplierId: string }>();
   const navigate = useNavigate();
@@ -69,9 +93,11 @@ export default function SupplierAccountDetailPage() {
   const currency = settings?.currency || "USD";
 
   const { supplier } = useSupplierDetail(supplierId);
-  const { data, entries, balance, loading, createPayment, isCreatingPayment } = useSupplierAccount(supplierId);
-  
-  const [selectedEntry, setSelectedEntry] = useState<SupplierAccountEntry | null>(null);
+  const { data, entries, balance, loading, createPayment, isCreatingPayment } =
+    useSupplierAccount(supplierId);
+
+  const [selectedEntry, setSelectedEntry] =
+    useState<SupplierAccountEntry | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [filters, setFilters] = useState<Filters>({
@@ -89,44 +115,53 @@ export default function SupplierAccountDetailPage() {
   // Calcular fechas para filtros rápidos
   const getDateRange = (filter: DateFilter): { from: string; to: string } => {
     const today = new Date();
+
     today.setHours(0, 0, 0, 0);
-    
+
     switch (filter) {
       case "today":
-        return { 
-          from: today.toISOString().split('T')[0], 
-          to: today.toISOString().split('T')[0] 
+        return {
+          from: today.toISOString().split("T")[0],
+          to: today.toISOString().split("T")[0],
         };
       case "yesterday": {
         const yesterday = new Date(today);
+
         yesterday.setDate(yesterday.getDate() - 1);
-        return { 
-          from: yesterday.toISOString().split('T')[0], 
-          to: yesterday.toISOString().split('T')[0] 
+
+        return {
+          from: yesterday.toISOString().split("T")[0],
+          to: yesterday.toISOString().split("T")[0],
         };
       }
       case "7days": {
         const sevenDaysAgo = new Date(today);
+
         sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-        return { 
-          from: sevenDaysAgo.toISOString().split('T')[0], 
-          to: today.toISOString().split('T')[0] 
+
+        return {
+          from: sevenDaysAgo.toISOString().split("T")[0],
+          to: today.toISOString().split("T")[0],
         };
       }
       case "30days": {
         const thirtyDaysAgo = new Date(today);
+
         thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-        return { 
-          from: thirtyDaysAgo.toISOString().split('T')[0], 
-          to: today.toISOString().split('T')[0] 
+
+        return {
+          from: thirtyDaysAgo.toISOString().split("T")[0],
+          to: today.toISOString().split("T")[0],
         };
       }
       case "90days": {
         const ninetyDaysAgo = new Date(today);
+
         ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
-        return { 
-          from: ninetyDaysAgo.toISOString().split('T')[0], 
-          to: today.toISOString().split('T')[0] 
+
+        return {
+          from: ninetyDaysAgo.toISOString().split("T")[0],
+          to: today.toISOString().split("T")[0],
         };
       }
       case "custom":
@@ -142,32 +177,37 @@ export default function SupplierAccountDetailPage() {
 
     if (filters.dateFilter !== "all") {
       const { from, to } = getDateRange(filters.dateFilter);
-      if (from) result = result.filter(e => e.date >= from);
-      if (to) result = result.filter(e => e.date <= to);
+
+      if (from) result = result.filter((e) => e.date >= from);
+      if (to) result = result.filter((e) => e.date <= to);
     }
 
     if (filters.types.length > 0) {
-      result = result.filter(e => filters.types.includes(e.type));
+      result = result.filter((e) => filters.types.includes(e.type));
     }
 
     if (filters.minAmount) {
-      result = result.filter(e => e.amount >= parseFloat(filters.minAmount));
+      result = result.filter((e) => e.amount >= parseFloat(filters.minAmount));
     }
 
     if (filters.maxAmount) {
-      result = result.filter(e => e.amount <= parseFloat(filters.maxAmount));
+      result = result.filter((e) => e.amount <= parseFloat(filters.maxAmount));
     }
 
     if (filters.search) {
       const searchLower = filters.search.toLowerCase();
-      result = result.filter(e => 
-        e.reference?.toLowerCase().includes(searchLower) ||
-        e.notes?.toLowerCase().includes(searchLower) ||
-        e.paymentMethod?.toLowerCase().includes(searchLower)
+
+      result = result.filter(
+        (e) =>
+          e.reference?.toLowerCase().includes(searchLower) ||
+          e.notes?.toLowerCase().includes(searchLower) ||
+          e.paymentMethod?.toLowerCase().includes(searchLower),
       );
     }
 
-    result.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    result.sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+    );
 
     return result;
   }, [entries, filters]);
@@ -175,10 +215,12 @@ export default function SupplierAccountDetailPage() {
   const filteredTotals = useMemo(() => {
     let charges = 0;
     let payments = 0;
-    filteredEntries.forEach(e => {
+
+    filteredEntries.forEach((e) => {
       if (e.sign > 0) charges += e.amount;
       else payments += e.amount;
     });
+
     return { charges, payments, count: filteredEntries.length };
   }, [filteredEntries]);
 
@@ -192,11 +234,11 @@ export default function SupplierAccountDetailPage() {
   ] as const;
 
   const toggleType = (type: SupplierEntryType) => {
-    setFilters(prev => ({
+    setFilters((prev) => ({
       ...prev,
       types: prev.types.includes(type)
-        ? prev.types.filter(t => t !== type)
-        : [...prev.types, type]
+        ? prev.types.filter((t) => t !== type)
+        : [...prev.types, type],
     }));
   };
 
@@ -212,16 +254,28 @@ export default function SupplierAccountDetailPage() {
     });
   };
 
-  const hasActiveFilters = filters.dateFilter !== "all" || 
-    filters.types.length > 0 || 
-    filters.minAmount || 
-    filters.maxAmount || 
+  const hasActiveFilters =
+    filters.dateFilter !== "all" ||
+    filters.types.length > 0 ||
+    filters.minAmount ||
+    filters.maxAmount ||
     filters.search;
 
   // Export to CSV
   const handleExportCSV = () => {
-    const headers = ["Fecha", "Tipo", "Monto", "Signo", "Metodo", "Referencia", "Notas", "Vencimiento", "Saldo Restante", "Estado"];
-    const rows = filteredEntries.map(entry => [
+    const headers = [
+      "Fecha",
+      "Tipo",
+      "Monto",
+      "Signo",
+      "Metodo",
+      "Referencia",
+      "Notas",
+      "Vencimiento",
+      "Saldo Restante",
+      "Estado",
+    ];
+    const rows = filteredEntries.map((entry) => [
       entry.date,
       ENTRY_TYPE_LABELS_EXPORT[entry.type],
       entry.amount.toString(),
@@ -233,11 +287,19 @@ export default function SupplierAccountDetailPage() {
       entry.remainingAmount != null ? entry.remainingAmount.toString() : "",
       entry.status || "",
     ]);
-    
-    const csvContent = [headers.join(","), ...rows.map(row => row.map(cell => `"${cell.replace(/"/g, '""')}"`).join(","))].join("\n");
-    const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+
+    const csvContent = [
+      headers.join(","),
+      ...rows.map((row) =>
+        row.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(","),
+      ),
+    ].join("\n");
+    const blob = new Blob(["\uFEFF" + csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
+
     link.href = url;
     link.download = `cta_cte_proveedor_${supplier?.name?.replace(/[^a-zA-Z0-9]/g, "_") || "proveedor"}_${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
@@ -248,11 +310,16 @@ export default function SupplierAccountDetailPage() {
   // Export to PDF
   const handleExportPDF = () => {
     const printWindow = window.open("", "_blank");
+
     if (!printWindow) {
-      showToast({ variant: "error", message: "No se pudo abrir ventana de impresión" });
+      showToast({
+        variant: "error",
+        message: "No se pudo abrir ventana de impresión",
+      });
+
       return;
     }
-    
+
     const html = `
       <html>
         <head>
@@ -282,7 +349,9 @@ export default function SupplierAccountDetailPage() {
               </tr>
             </thead>
             <tbody>
-              ${filteredEntries.map(e => `
+              ${filteredEntries
+                .map(
+                  (e) => `
                 <tr>
                   <td>${e.date}</td>
                   <td>${ENTRY_TYPE_LABELS_EXPORT[e.type]}</td>
@@ -290,13 +359,15 @@ export default function SupplierAccountDetailPage() {
                   <td>${e.paymentMethod || "-"}</td>
                   <td>${e.reference || "-"}</td>
                 </tr>
-              `).join("")}
+              `,
+                )
+                .join("")}
             </tbody>
           </table>
         </body>
       </html>
     `;
-    
+
     printWindow.document.write(html);
     printWindow.document.close();
     printWindow.print();
@@ -331,15 +402,15 @@ export default function SupplierAccountDetailPage() {
           {/* Export Buttons */}
           <div className="flex items-center gap-2">
             <button
-              onClick={handleExportCSV}
               className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-content2 px-3 py-2 text-xs font-semibold text-default-500 transition hover:text-foreground"
+              onClick={handleExportCSV}
             >
               <FileDown size={14} />
               <span className="hidden sm:inline">CSV</span>
             </button>
             <button
-              onClick={handleExportPDF}
               className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-content2 px-3 py-2 text-xs font-semibold text-default-500 transition hover:text-foreground"
+              onClick={handleExportPDF}
             >
               <FileDown size={14} />
               <span className="hidden sm:inline">PDF</span>
@@ -354,26 +425,40 @@ export default function SupplierAccountDetailPage() {
           {/* Summary Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
             <div className="rounded-2xl border border-danger/20 bg-danger/10 p-3">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-danger/70">Deuda Total</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-danger/70">
+                Deuda Total
+              </p>
               <p className="mt-1 text-xl font-bold text-danger">
                 {formatCurrency(data?.totalDebt || 0, currency)}
               </p>
             </div>
             <div className="rounded-2xl border border-success/20 bg-success/10 p-3">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-success/70">Total Pagado</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-success/70">
+                Total Pagado
+              </p>
               <p className="mt-1 text-xl font-bold text-success">
                 {formatCurrency(data?.totalPaid || 0, currency)}
               </p>
             </div>
-            <div className={`rounded-2xl border p-3 ${balance > 0 ? "border-danger/20 bg-danger/5" : "border-success/20 bg-success/5"}`}>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-default-500">Saldo</p>
-              <p className={`mt-1 text-xl font-bold ${balance > 0 ? "text-danger" : "text-success"}`}>
+            <div
+              className={`rounded-2xl border p-3 ${balance > 0 ? "border-danger/20 bg-danger/5" : "border-success/20 bg-success/5"}`}
+            >
+              <p className="text-[10px] font-bold uppercase tracking-widest text-default-500">
+                Saldo
+              </p>
+              <p
+                className={`mt-1 text-xl font-bold ${balance > 0 ? "text-danger" : "text-success"}`}
+              >
                 {formatCurrency(Math.abs(balance), currency)}
-                <span className="text-xs font-normal ml-1">{balance > 0 ? "(Debe)" : "(A Favor)"}</span>
+                <span className="text-xs font-normal ml-1">
+                  {balance > 0 ? "(Debe)" : "(A Favor)"}
+                </span>
               </p>
             </div>
             <div className="rounded-2xl border border-warning/20 bg-warning/10 p-3">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-warning/70">Compras Pend.</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-warning/70">
+                Compras Pend.
+              </p>
               <p className="mt-1 text-xl font-bold text-warning">
                 {data?.pendingPurchases?.length || 0}
               </p>
@@ -381,34 +466,72 @@ export default function SupplierAccountDetailPage() {
           </div>
 
           {/* Aging Breakdown */}
-          {data?.aging && (data.aging.days30 > 0 || data.aging.days60 > 0 || data.aging.days90plus > 0) && (
-            <div className="rounded-2xl border border-divider/10 bg-content2/30 p-4 mb-4">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-default-500 mb-3">Antigüedad de la Deuda</p>
-              <div className="space-y-2">
-                {[
-                  { key: 'current', label: '1-30 días', color: 'text-success', bar: 'bg-success' },
-                  { key: 'days30', label: '31-60 días', color: 'text-warning', bar: 'bg-warning' },
-                  { key: 'days60', label: '61-90 días', color: 'text-orange-500', bar: 'bg-orange-500' },
-                  { key: 'days90plus', label: '+90 días', color: 'text-danger', bar: 'bg-danger' },
-                ].map(({ key, label, color, bar }) => {
-                  const amount = data.aging![key as keyof typeof data.aging] || 0;
-                  const max = Math.max(data.aging!.current, data.aging!.days30, data.aging!.days60, data.aging!.days90plus, 1);
-                  const pct = (amount / max) * 100;
-                  return (
-                    <div key={key} className="flex items-center gap-3">
-                      <span className={`w-20 text-xs font-semibold ${color}`}>{label}</span>
-                      <div className="flex-1 h-2 bg-default-100 rounded-full overflow-hidden">
-                        <div className={`h-full rounded-full ${bar} transition-[color,background-color,border-color,box-shadow,opacity,transform]`} style={{ width: `${pct}%` }} />
+          {data?.aging &&
+            (data.aging.days30 > 0 ||
+              data.aging.days60 > 0 ||
+              data.aging.days90plus > 0) && (
+              <div className="rounded-2xl border border-divider/10 bg-content2/30 p-4 mb-4">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-default-500 mb-3">
+                  Antigüedad de la Deuda
+                </p>
+                <div className="space-y-2">
+                  {[
+                    {
+                      key: "current",
+                      label: "1-30 días",
+                      color: "text-success",
+                      bar: "bg-success",
+                    },
+                    {
+                      key: "days30",
+                      label: "31-60 días",
+                      color: "text-warning",
+                      bar: "bg-warning",
+                    },
+                    {
+                      key: "days60",
+                      label: "61-90 días",
+                      color: "text-orange-500",
+                      bar: "bg-orange-500",
+                    },
+                    {
+                      key: "days90plus",
+                      label: "+90 días",
+                      color: "text-danger",
+                      bar: "bg-danger",
+                    },
+                  ].map(({ key, label, color, bar }) => {
+                    const amount =
+                      data.aging![key as keyof typeof data.aging] || 0;
+                    const max = Math.max(
+                      data.aging!.current,
+                      data.aging!.days30,
+                      data.aging!.days60,
+                      data.aging!.days90plus,
+                      1,
+                    );
+                    const pct = (amount / max) * 100;
+
+                    return (
+                      <div key={key} className="flex items-center gap-3">
+                        <span className={`w-20 text-xs font-semibold ${color}`}>
+                          {label}
+                        </span>
+                        <div className="flex-1 h-2 bg-default-100 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${bar} transition-[color,background-color,border-color,box-shadow,opacity,transform]`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <span className="w-24 text-right text-xs font-mono text-foreground">
+                          {formatCurrency(amount, currency)}
+                        </span>
                       </div>
-                      <span className="w-24 text-right text-xs font-mono text-foreground">
-                        {formatCurrency(amount, currency)}
-                      </span>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
           {/* Pending Purchases */}
           {data?.pendingPurchases && data.pendingPurchases.length > 0 && (
@@ -419,19 +542,33 @@ export default function SupplierAccountDetailPage() {
               <div className="space-y-2">
                 {data.pendingPurchases.map((pp) => {
                   const remaining = (pp.total || 0) - (pp.paidAmount || 0);
+
                   return (
-                    <div key={pp._id} className="flex items-center justify-between rounded-xl bg-background/50 px-3 py-2">
+                    <div
+                      key={pp._id}
+                      className="flex items-center justify-between rounded-xl bg-background/50 px-3 py-2"
+                    >
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-foreground truncate">
-                          {pp.date} · {pp.paymentCondition === "CASH" ? "Contado" : "Crédito"}
+                          {pp.date} ·{" "}
+                          {pp.paymentCondition === "CASH"
+                            ? "Contado"
+                            : "Crédito"}
                         </p>
                         <p className="text-xs text-default-500">
-                          {pp.status === "RECEIVED" ? "Recibida" : "Confirmada"} · 
-                          {pp.paymentStatus === "PENDING" ? " Sin pagar" : pp.paymentStatus === "PARTIAL" ? ` Pagado ${formatCurrency(pp.paidAmount || 0, currency)}` : ""}
+                          {pp.status === "RECEIVED" ? "Recibida" : "Confirmada"}{" "}
+                          ·
+                          {pp.paymentStatus === "PENDING"
+                            ? " Sin pagar"
+                            : pp.paymentStatus === "PARTIAL"
+                              ? ` Pagado ${formatCurrency(pp.paidAmount || 0, currency)}`
+                              : ""}
                         </p>
                       </div>
                       <div className="shrink-0 text-right">
-                        <p className="text-sm font-bold text-danger">{formatCurrency(remaining, currency)}</p>
+                        <p className="text-sm font-bold text-danger">
+                          {formatCurrency(remaining, currency)}
+                        </p>
                         <p className="text-xs text-default-500">adeudado</p>
                       </div>
                     </div>
@@ -447,31 +584,33 @@ export default function SupplierAccountDetailPage() {
               {quickDateFilters.map(({ key, label }) => (
                 <button
                   key={key}
-                  onClick={() => setFilters(prev => ({ ...prev, dateFilter: key }))}
                   className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                     filters.dateFilter === key
                       ? "bg-primary text-primary-foreground"
                       : "bg-content2 text-default-500 hover:text-foreground"
                   }`}
+                  onClick={() =>
+                    setFilters((prev) => ({ ...prev, dateFilter: key }))
+                  }
                 >
                   {label}
                 </button>
               ))}
               <button
-                onClick={() => setShowFilters(!showFilters)}
                 className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                   showFilters || hasActiveFilters
                     ? "bg-primary/10 text-primary"
                     : "bg-content2 text-default-500 hover:text-foreground"
                 }`}
+                onClick={() => setShowFilters(!showFilters)}
               >
                 <Filter size={12} />
                 {hasActiveFilters ? "Filtros activos" : "Más filtros"}
               </button>
               {hasActiveFilters && (
                 <button
-                  onClick={clearFilters}
                   className="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold bg-danger/10 text-danger transition hover:bg-danger/20"
+                  onClick={clearFilters}
                 >
                   <X size={12} />
                   Limpiar
@@ -489,15 +628,22 @@ export default function SupplierAccountDetailPage() {
                   Tipo de movimiento
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {(["CHARGE", "PAYMENT", "CREDIT_NOTE", "DEBIT_NOTE"] as SupplierEntryType[]).map((type) => (
+                  {(
+                    [
+                      "CHARGE",
+                      "PAYMENT",
+                      "CREDIT_NOTE",
+                      "DEBIT_NOTE",
+                    ] as SupplierEntryType[]
+                  ).map((type) => (
                     <button
                       key={type}
-                      onClick={() => toggleType(type)}
                       className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                         filters.types.includes(type)
                           ? ENTRY_TYPE_COLORS[type]
                           : "bg-content1 text-default-500 hover:text-foreground"
                       }`}
+                      onClick={() => toggleType(type)}
                     >
                       {ENTRY_TYPE_LABELS[type]}
                     </button>
@@ -512,11 +658,16 @@ export default function SupplierAccountDetailPage() {
                     Monto mínimo
                   </label>
                   <input
-                    type="number"
-                    placeholder="0.00"
-                    value={filters.minAmount}
-                    onChange={(e) => setFilters(prev => ({ ...prev, minAmount: e.target.value }))}
                     className="w-full rounded-xl border border-white/10 bg-content1 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    placeholder="0.00"
+                    type="number"
+                    value={filters.minAmount}
+                    onChange={(e) =>
+                      setFilters((prev) => ({
+                        ...prev,
+                        minAmount: e.target.value,
+                      }))
+                    }
                   />
                 </div>
                 <div>
@@ -524,11 +675,16 @@ export default function SupplierAccountDetailPage() {
                     Monto máximo
                   </label>
                   <input
-                    type="number"
-                    placeholder="0.00"
-                    value={filters.maxAmount}
-                    onChange={(e) => setFilters(prev => ({ ...prev, maxAmount: e.target.value }))}
                     className="w-full rounded-xl border border-white/10 bg-content1 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    placeholder="0.00"
+                    type="number"
+                    value={filters.maxAmount}
+                    onChange={(e) =>
+                      setFilters((prev) => ({
+                        ...prev,
+                        maxAmount: e.target.value,
+                      }))
+                    }
                   />
                 </div>
               </div>
@@ -541,16 +697,23 @@ export default function SupplierAccountDetailPage() {
                 </label>
                 <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-content1 px-3 py-2">
                   <input
-                    type="text"
-                    placeholder="Referencia, notas o método de pago..."
-                    value={filters.search}
-                    onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
                     className="flex-1 bg-transparent text-sm text-foreground placeholder:text-default-400 focus:outline-none"
+                    placeholder="Referencia, notas o método de pago..."
+                    type="text"
+                    value={filters.search}
+                    onChange={(e) =>
+                      setFilters((prev) => ({
+                        ...prev,
+                        search: e.target.value,
+                      }))
+                    }
                   />
                   {filters.search && (
                     <button
-                      onClick={() => setFilters(prev => ({ ...prev, search: "" }))}
                       className="text-default-400 hover:text-foreground"
+                      onClick={() =>
+                        setFilters((prev) => ({ ...prev, search: "" }))
+                      }
                     >
                       <X size={14} />
                     </button>
@@ -563,16 +726,28 @@ export default function SupplierAccountDetailPage() {
           {/* Totales Filtrados */}
           <div className="mb-4 grid grid-cols-3 gap-2">
             <div className="rounded-xl border border-white/10 bg-content2 p-3 text-center">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-default-500">Mostrando</p>
-              <p className="mt-1 text-lg font-bold text-foreground">{filteredTotals.count}</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-default-500">
+                Mostrando
+              </p>
+              <p className="mt-1 text-lg font-bold text-foreground">
+                {filteredTotals.count}
+              </p>
             </div>
             <div className="rounded-xl border border-white/10 bg-content2 p-3 text-center">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-danger">Cargos</p>
-              <p className="mt-1 text-sm font-bold text-danger">{formatCompactCurrency(filteredTotals.charges, currency)}</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-danger">
+                Cargos
+              </p>
+              <p className="mt-1 text-sm font-bold text-danger">
+                {formatCompactCurrency(filteredTotals.charges, currency)}
+              </p>
             </div>
             <div className="rounded-xl border border-white/10 bg-content2 p-3 text-center">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-success">Pagos</p>
-              <p className="mt-1 text-sm font-bold text-success">{formatCompactCurrency(filteredTotals.payments, currency)}</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-success">
+                Pagos
+              </p>
+              <p className="mt-1 text-sm font-bold text-success">
+                {formatCompactCurrency(filteredTotals.payments, currency)}
+              </p>
             </div>
           </div>
 
@@ -588,8 +763,8 @@ export default function SupplierAccountDetailPage() {
                 <p className="font-semibold">Sin movimientos</p>
                 {hasActiveFilters && (
                   <button
-                    onClick={clearFilters}
                     className="text-sm text-primary hover:underline"
+                    onClick={clearFilters}
                   >
                     Limpiar filtros
                   </button>
@@ -598,21 +773,28 @@ export default function SupplierAccountDetailPage() {
             ) : (
               filteredEntries.map((entry) => {
                 const signed = entry.amount * entry.sign;
+
                 return (
                   <button
                     key={entry._id}
                     className="flex w-full items-start gap-3 rounded-xl border border-white/6 bg-content2 px-4 py-3 text-left transition hover:border-primary/20 hover:bg-primary/5"
                     onClick={() => setSelectedEntry(entry)}
                   >
-                    <div className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${ENTRY_TYPE_COLORS[entry.type]}`}>
+                    <div
+                      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${ENTRY_TYPE_COLORS[entry.type]}`}
+                    >
                       <EntryTypeIcon type={entry.type} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${ENTRY_TYPE_COLORS[entry.type]}`}>
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${ENTRY_TYPE_COLORS[entry.type]}`}
+                        >
                           {ENTRY_TYPE_LABELS[entry.type]}
                         </span>
-                        <span className={`text-sm font-bold ${signed > 0 ? "text-danger" : "text-success"}`}>
+                        <span
+                          className={`text-sm font-bold ${signed > 0 ? "text-danger" : "text-success"}`}
+                        >
                           {signed > 0 ? "+" : ""}
                           {formatCompactCurrency(signed, currency)}
                         </span>
@@ -633,35 +815,52 @@ export default function SupplierAccountDetailPage() {
                         {entry.reference && (
                           <>
                             <span>·</span>
-                            <span className="truncate max-w-[120px]">{entry.reference}</span>
+                            <span className="truncate max-w-[120px]">
+                              {entry.reference}
+                            </span>
                           </>
                         )}
                         {/* Reconciliation status badge */}
                         {entry.status && entry.status !== "cancelled" && (
                           <>
                             <span>·</span>
-                            <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
-                              entry.status === "pending" ? "bg-warning/15 text-warning" :
-                              entry.status === "partial" ? "bg-primary/15 text-primary" :
-                              "bg-success/15 text-success"
-                            }`}>
-                              {entry.status === "pending" ? "Pendiente" :
-                               entry.status === "partial" ? "Parcial" :
-                               entry.status === "paid" ? "Pagado" : "Cancelado"}
+                            <span
+                              className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                                entry.status === "pending"
+                                  ? "bg-warning/15 text-warning"
+                                  : entry.status === "partial"
+                                    ? "bg-primary/15 text-primary"
+                                    : "bg-success/15 text-success"
+                              }`}
+                            >
+                              {entry.status === "pending"
+                                ? "Pendiente"
+                                : entry.status === "partial"
+                                  ? "Parcial"
+                                  : entry.status === "paid"
+                                    ? "Pagado"
+                                    : "Cancelado"}
                             </span>
                           </>
                         )}
-                        {entry.remainingAmount != null && entry.remainingAmount > 0 && (
-                          <>
-                            <span>·</span>
-                            <span className="text-danger font-semibold">
-                              Resta: {formatCompactCurrency(entry.remainingAmount, currency)}
-                            </span>
-                          </>
-                        )}
+                        {entry.remainingAmount != null &&
+                          entry.remainingAmount > 0 && (
+                            <>
+                              <span>·</span>
+                              <span className="text-danger font-semibold">
+                                Resta:{" "}
+                                {formatCompactCurrency(
+                                  entry.remainingAmount,
+                                  currency,
+                                )}
+                              </span>
+                            </>
+                          )}
                       </div>
                       {entry.notes && (
-                        <p className="mt-1 text-[11px] text-default-400 line-clamp-1">{entry.notes}</p>
+                        <p className="mt-1 text-[11px] text-default-400 line-clamp-1">
+                          {entry.notes}
+                        </p>
                       )}
                     </div>
                   </button>
@@ -675,8 +874,8 @@ export default function SupplierAccountDetailPage() {
       {/* Floating Action Button - Register Payment */}
       {canCreatePayment && (
         <button
-          onClick={() => setShowPaymentModal(true)}
           className="fixed bottom-[100px] right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-success text-white shadow-lg shadow-success/35 transition hover:scale-105 active:scale-95"
+          onClick={() => setShowPaymentModal(true)}
         >
           <Plus size={28} strokeWidth={2.5} />
         </button>
@@ -686,6 +885,7 @@ export default function SupplierAccountDetailPage() {
       {showPaymentModal && (
         <PaymentModal
           currency={currency}
+          submitting={isCreatingPayment}
           onClose={() => setShowPaymentModal(false)}
           onSubmit={async (data) => {
             try {
@@ -696,23 +896,29 @@ export default function SupplierAccountDetailPage() {
                 reference: data.reference || undefined,
                 notes: data.notes || undefined,
               };
+
               await createPayment(payload);
-              showToast({ variant: "success", message: "Pago registrado correctamente" });
+              showToast({
+                variant: "success",
+                message: "Pago registrado correctamente",
+              });
               setShowPaymentModal(false);
             } catch (err) {
-              showToast({ variant: "error", message: getErrorMessage(err, "Error al registrar pago") });
+              showToast({
+                variant: "error",
+                message: getErrorMessage(err, "Error al registrar pago"),
+              });
             }
           }}
-          submitting={isCreatingPayment}
         />
       )}
 
       {/* Entry Detail Modal */}
       {selectedEntry && (
         <EntryDetailModal
+          currency={currency}
           entry={selectedEntry}
           supplierName={supplier?.name || "Proveedor"}
-          currency={currency}
           onClose={() => setSelectedEntry(null)}
         />
       )}
@@ -742,7 +948,7 @@ function PaymentModal({
   submitting: boolean;
 }) {
   const [form, setForm] = useState<PaymentFormData>({
-    date: new Date().toISOString().split('T')[0],
+    date: new Date().toISOString().split("T")[0],
     amount: "",
     paymentMethod: "",
     reference: "",
@@ -756,7 +962,10 @@ function PaymentModal({
 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={onClose} />
+      <div
+        className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
+        onClick={onClose}
+      />
       <div className="relative z-10 w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto rounded-3xl border border-white/10 bg-content1 shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <div className="flex items-center gap-3">
@@ -764,11 +973,18 @@ function PaymentModal({
               <ArrowUpRight size={20} />
             </div>
             <div>
-              <p className="text-sm font-semibold text-foreground">Registrar Pago</p>
-              <p className="text-xs text-default-400">Nuevo pago al proveedor</p>
+              <p className="text-sm font-semibold text-foreground">
+                Registrar Pago
+              </p>
+              <p className="text-xs text-default-400">
+                Nuevo pago al proveedor
+              </p>
             </div>
           </div>
-          <button className="rounded-full p-2 text-default-400 transition hover:bg-content2" onClick={onClose}>
+          <button
+            className="rounded-full p-2 text-default-400 transition hover:bg-content2"
+            onClick={onClose}
+          >
             <X size={20} />
           </button>
         </div>
@@ -780,10 +996,10 @@ function PaymentModal({
             </label>
             <input
               required
+              className="w-full rounded-xl border border-white/10 bg-content2 px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
               type="date"
               value={form.date}
-              onChange={(e) => setForm(f => ({ ...f, date: e.target.value }))}
-              className="w-full rounded-xl border border-white/10 bg-content2 px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+              onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
             />
           </div>
 
@@ -793,13 +1009,15 @@ function PaymentModal({
             </label>
             <input
               required
-              type="number"
-              min="0.01"
-              step="0.01"
-              placeholder="0.00"
-              value={form.amount}
-              onChange={(e) => setForm(f => ({ ...f, amount: e.target.value }))}
               className="w-full rounded-xl border border-white/10 bg-content2 px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+              min="0.01"
+              placeholder="0.00"
+              step="0.01"
+              type="number"
+              value={form.amount}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, amount: e.target.value }))
+              }
             />
           </div>
 
@@ -808,11 +1026,13 @@ function PaymentModal({
               Método de Pago
             </label>
             <input
-              type="text"
-              placeholder="Transferencia, efectivo..."
-              value={form.paymentMethod}
-              onChange={(e) => setForm(f => ({ ...f, paymentMethod: e.target.value }))}
               className="w-full rounded-xl border border-white/10 bg-content2 px-3 py-2.5 text-sm text-foreground placeholder:text-default-400 focus:outline-none focus:ring-2 focus:ring-primary/40"
+              placeholder="Transferencia, efectivo..."
+              type="text"
+              value={form.paymentMethod}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, paymentMethod: e.target.value }))
+              }
             />
           </div>
 
@@ -821,11 +1041,13 @@ function PaymentModal({
               Referencia
             </label>
             <input
-              type="text"
-              placeholder="N° comprobante..."
-              value={form.reference}
-              onChange={(e) => setForm(f => ({ ...f, reference: e.target.value }))}
               className="w-full rounded-xl border border-white/10 bg-content2 px-3 py-2.5 text-sm text-foreground placeholder:text-default-400 focus:outline-none focus:ring-2 focus:ring-primary/40"
+              placeholder="N° comprobante..."
+              type="text"
+              value={form.reference}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, reference: e.target.value }))
+              }
             />
           </div>
 
@@ -834,28 +1056,34 @@ function PaymentModal({
               Notas
             </label>
             <textarea
-              rows={3}
-              placeholder="Observaciones..."
-              value={form.notes}
-              onChange={(e) => setForm(f => ({ ...f, notes: e.target.value }))}
               className="w-full resize-none rounded-xl border border-white/10 bg-content2 px-3 py-2.5 text-sm text-foreground placeholder:text-default-400 focus:outline-none focus:ring-2 focus:ring-primary/40"
+              placeholder="Observaciones..."
+              rows={3}
+              value={form.notes}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, notes: e.target.value }))
+              }
             />
           </div>
 
           <div className="flex gap-2 pt-2">
             <button
+              className="flex-1 rounded-xl bg-content2 py-3 text-sm font-semibold text-foreground transition hover:bg-content2/80"
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-xl bg-content2 py-3 text-sm font-semibold text-foreground transition hover:bg-content2/80"
             >
               Cancelar
             </button>
             <button
-              type="submit"
-              disabled={submitting || !form.amount}
               className="flex-1 rounded-xl bg-success py-3 text-sm font-semibold text-white transition hover:bg-success/90 disabled:opacity-50"
+              disabled={submitting || !form.amount}
+              type="submit"
             >
-              {submitting ? <Loader2 className="mx-auto animate-spin" size={18} /> : "Confirmar Pago"}
+              {submitting ? (
+                <Loader2 className="mx-auto animate-spin" size={18} />
+              ) : (
+                "Confirmar Pago"
+              )}
             </button>
           </div>
         </form>
@@ -866,11 +1094,30 @@ function PaymentModal({
 
 // ── Entry Detail Modal Component ──────────────────────────────────────
 
-const ENTRY_TYPE_DETAIL_COLORS: Record<SupplierEntryType, { bg: string; text: string; border: string }> = {
-  CHARGE: { bg: "bg-danger/10", text: "text-danger", border: "border-danger/20" },
-  PAYMENT: { bg: "bg-success/10", text: "text-success", border: "border-success/20" },
-  CREDIT_NOTE: { bg: "bg-primary/10", text: "text-primary", border: "border-primary/20" },
-  DEBIT_NOTE: { bg: "bg-warning/10", text: "text-warning", border: "border-warning/20" },
+const ENTRY_TYPE_DETAIL_COLORS: Record<
+  SupplierEntryType,
+  { bg: string; text: string; border: string }
+> = {
+  CHARGE: {
+    bg: "bg-danger/10",
+    text: "text-danger",
+    border: "border-danger/20",
+  },
+  PAYMENT: {
+    bg: "bg-success/10",
+    text: "text-success",
+    border: "border-success/20",
+  },
+  CREDIT_NOTE: {
+    bg: "bg-primary/10",
+    text: "text-primary",
+    border: "border-primary/20",
+  },
+  DEBIT_NOTE: {
+    bg: "bg-warning/10",
+    text: "text-warning",
+    border: "border-warning/20",
+  },
 };
 
 function EntryDetailModal({
@@ -888,20 +1135,26 @@ function EntryDetailModal({
   const signedAmount = entry.amount * entry.sign;
   const isSystemEntry = !!entry.purchase;
 
-
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={onClose} />
-      
+      <div
+        className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
+        onClick={onClose}
+      />
+
       <div className="relative z-10 w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto rounded-3xl border border-white/10 bg-content1 shadow-2xl">
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-content1 px-5 py-4">
           <div className="flex items-center gap-3">
-            <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${colors.bg} ${colors.text}`}>
+            <div
+              className={`flex h-10 w-10 items-center justify-center rounded-xl ${colors.bg} ${colors.text}`}
+            >
               <EntryTypeIcon type={entry.type} />
             </div>
             <div>
-              <p className="text-sm font-semibold text-foreground">{ENTRY_TYPE_LABELS[entry.type]}</p>
+              <p className="text-sm font-semibold text-foreground">
+                {ENTRY_TYPE_LABELS[entry.type]}
+              </p>
               <p className="text-xs text-default-400">{supplierName}</p>
             </div>
           </div>
@@ -909,15 +1162,19 @@ function EntryDetailModal({
             className="rounded-full p-2 text-default-400 transition hover:bg-content2 hover:text-foreground"
             onClick={onClose}
           >
-            <ArrowLeft size={20} className="rotate-180" />
+            <ArrowLeft className="rotate-180" size={20} />
           </button>
         </div>
 
         {/* Content */}
         <div className="p-5 space-y-5">
           {/* Amount Card */}
-          <div className={`rounded-2xl border ${colors.border} ${colors.bg} p-5`}>
-            <p className="text-xs font-semibold uppercase tracking-widest text-default-500">Monto</p>
+          <div
+            className={`rounded-2xl border ${colors.border} ${colors.bg} p-5`}
+          >
+            <p className="text-xs font-semibold uppercase tracking-widest text-default-500">
+              Monto
+            </p>
             <p className={`mt-2 text-3xl font-bold ${colors.text}`}>
               {signedAmount > 0 ? "+" : ""}
               {formatCurrency(signedAmount, currency)}
@@ -931,38 +1188,51 @@ function EntryDetailModal({
           <div className="grid gap-3">
             <div className="flex items-center justify-between rounded-xl bg-content2 px-4 py-3">
               <span className="text-sm text-default-500">Fecha</span>
-              <span className="text-sm font-semibold text-foreground">{formatDateTime(entry.date)}</span>
+              <span className="text-sm font-semibold text-foreground">
+                {formatDateTime(entry.date)}
+              </span>
             </div>
-            
+
             <div className="flex items-center justify-between rounded-xl bg-content2 px-4 py-3">
               <span className="text-sm text-default-500">Registrado</span>
-              <span className="text-sm text-foreground">{formatDateTime(entry.createdAt)}</span>
+              <span className="text-sm text-foreground">
+                {formatDateTime(entry.createdAt)}
+              </span>
             </div>
 
             {entry.paymentMethod && (
               <div className="flex items-center justify-between rounded-xl bg-content2 px-4 py-3">
                 <span className="text-sm text-default-500">Método de pago</span>
-                <span className="text-sm font-semibold text-foreground">{entry.paymentMethod}</span>
+                <span className="text-sm font-semibold text-foreground">
+                  {entry.paymentMethod}
+                </span>
               </div>
             )}
 
             {entry.reference && (
               <div className="flex items-center justify-between rounded-xl bg-content2 px-4 py-3">
                 <span className="text-sm text-default-500">Referencia</span>
-                <span className="text-sm font-mono text-foreground">{entry.reference}</span>
+                <span className="text-sm font-mono text-foreground">
+                  {entry.reference}
+                </span>
               </div>
             )}
 
             {entry.purchase && (
               <div className="rounded-xl bg-primary/5 border border-primary/20 px-4 py-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-primary">Compra asociada</span>
+                  <span className="text-sm font-semibold text-primary">
+                    Compra asociada
+                  </span>
                   <button
                     className="text-xs font-semibold text-primary hover:underline"
                     onClick={() => {
-                      const purchaseId = typeof entry.purchase === 'object' && entry.purchase !== null 
-                        ? (entry.purchase as { _id: string })._id 
-                        : entry.purchase;
+                      const purchaseId =
+                        typeof entry.purchase === "object" &&
+                        entry.purchase !== null
+                          ? (entry.purchase as { _id: string })._id
+                          : entry.purchase;
+
                       window.open(`/purchases/${purchaseId}`, "_blank");
                     }}
                   >
@@ -977,7 +1247,10 @@ function EntryDetailModal({
           </div>
 
           {/* Reconciliation Fields */}
-          {(entry.dueDate || entry.remainingAmount != null || entry.status || (entry.allocations && entry.allocations.length > 0)) && (
+          {(entry.dueDate ||
+            entry.remainingAmount != null ||
+            entry.status ||
+            (entry.allocations && entry.allocations.length > 0)) && (
             <div className="rounded-xl border border-divider/10 bg-content2/50 px-4 py-3">
               <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-default-500">
                 Conciliación
@@ -985,14 +1258,22 @@ function EntryDetailModal({
               <div className="space-y-2">
                 {entry.dueDate && (
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-default-500">Vencimiento</span>
-                    <span className="text-sm font-semibold text-foreground">{formatDate(entry.dueDate)}</span>
+                    <span className="text-sm text-default-500">
+                      Vencimiento
+                    </span>
+                    <span className="text-sm font-semibold text-foreground">
+                      {formatDate(entry.dueDate)}
+                    </span>
                   </div>
                 )}
                 {entry.remainingAmount != null && (
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-default-500">Saldo pendiente</span>
-                    <span className={`text-sm font-bold ${entry.remainingAmount > 0 ? "text-danger" : "text-success"}`}>
+                    <span className="text-sm text-default-500">
+                      Saldo pendiente
+                    </span>
+                    <span
+                      className={`text-sm font-bold ${entry.remainingAmount > 0 ? "text-danger" : "text-success"}`}
+                    >
                       {formatCurrency(entry.remainingAmount, currency)}
                     </span>
                   </div>
@@ -1000,26 +1281,42 @@ function EntryDetailModal({
                 {entry.status && (
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-default-500">Estado</span>
-                    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                      entry.status === "pending" ? "bg-warning/15 text-warning" :
-                      entry.status === "partial" ? "bg-primary/15 text-primary" :
-                      entry.status === "paid" ? "bg-success/15 text-success" :
-                      "bg-danger/15 text-danger"
-                    }`}>
-                      {entry.status === "pending" ? "Pendiente" :
-                       entry.status === "partial" ? "Parcial" :
-                       entry.status === "paid" ? "Pagado" : "Cancelado"}
+                    <span
+                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                        entry.status === "pending"
+                          ? "bg-warning/15 text-warning"
+                          : entry.status === "partial"
+                            ? "bg-primary/15 text-primary"
+                            : entry.status === "paid"
+                              ? "bg-success/15 text-success"
+                              : "bg-danger/15 text-danger"
+                      }`}
+                    >
+                      {entry.status === "pending"
+                        ? "Pendiente"
+                        : entry.status === "partial"
+                          ? "Parcial"
+                          : entry.status === "paid"
+                            ? "Pagado"
+                            : "Cancelado"}
                     </span>
                   </div>
                 )}
                 {entry.allocations && entry.allocations.length > 0 && (
                   <div>
-                    <p className="mb-1.5 text-sm text-default-500">Asignaciones</p>
+                    <p className="mb-1.5 text-sm text-default-500">
+                      Asignaciones
+                    </p>
                     <div className="space-y-1">
                       {entry.allocations.map((alloc, idx) => (
-                        <div key={idx} className="flex items-center justify-between rounded-lg bg-background/50 px-2.5 py-1.5">
+                        <div
+                          key={idx}
+                          className="flex items-center justify-between rounded-lg bg-background/50 px-2.5 py-1.5"
+                        >
                           <div className="flex items-center gap-2">
-                            <span className="text-xs text-default-400">{formatDate(alloc.date)}</span>
+                            <span className="text-xs text-default-400">
+                              {formatDate(alloc.date)}
+                            </span>
                           </div>
                           <span className="text-xs font-bold text-success">
                             -{formatCurrency(alloc.amount, currency)}
@@ -1036,14 +1333,20 @@ function EntryDetailModal({
           {/* Notes */}
           {entry.notes && (
             <div className="rounded-xl bg-content2 px-4 py-3">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-default-500">Notas</p>
-              <p className="text-sm text-foreground whitespace-pre-wrap">{entry.notes}</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-default-500">
+                Notas
+              </p>
+              <p className="text-sm text-foreground whitespace-pre-wrap">
+                {entry.notes}
+              </p>
             </div>
           )}
 
           {/* Entry Type Badge */}
           <div className="flex items-center gap-2">
-            <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${colors.bg} ${colors.text}`}>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${colors.bg} ${colors.text}`}
+            >
               {isSystemEntry ? "Generado automáticamente" : "Entrada manual"}
             </span>
           </div>

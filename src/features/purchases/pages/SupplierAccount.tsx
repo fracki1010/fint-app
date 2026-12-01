@@ -1,12 +1,6 @@
 import { useMemo, useState } from "react";
-import {
-  Search,
-  Loader2,
-  X,
-  CreditCard,
-} from "lucide-react";
+import { Search, Loader2, X, CreditCard } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-
 import { useSuppliers } from "@features/suppliers/hooks/useSuppliers";
 import { useMobileHeaderCompact } from "@shared/hooks/useMobileHeaderCompact";
 import { Supplier } from "@shared/types";
@@ -28,7 +22,9 @@ export default function SupplierAccountPage() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
+
     if (!q) return suppliers;
+
     return suppliers.filter(
       (s) =>
         s.name.toLowerCase().includes(q) ||
@@ -87,7 +83,9 @@ export default function SupplierAccountPage() {
             <div>
               <p className="font-semibold">Sin proveedores</p>
               <p className="text-xs">
-                {search ? "No hay coincidencias" : "Todavía no hay proveedores cargados"}
+                {search
+                  ? "No hay coincidencias"
+                  : "Todavía no hay proveedores cargados"}
               </p>
             </div>
           </div>
@@ -120,7 +118,7 @@ export default function SupplierAccountPage() {
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   <span className="text-xs text-default-400">Ver cuenta</span>
-                  <CreditCard size={16} className="text-default-400" />
+                  <CreditCard className="text-default-400" size={16} />
                 </div>
               </button>
             ))}
