@@ -1,29 +1,44 @@
 import { useMemo, useState, useEffect } from "react";
-import {
-  Loader2,
-  Mail,
-  Plus,
-  Shield,
-  UserCheck,
-  UserX,
-  X,
-} from "lucide-react";
+import { Loader2, Mail, Plus, Shield, UserCheck, UserX, X } from "lucide-react";
 import { Drawer, DrawerBody, DrawerContent } from "@heroui/drawer";
-
-import { useTeam, CreateTeamMemberPayload, UpdateTeamMemberPayload } from "@features/team/hooks/useTeam";
+import {
+  useTeam,
+  CreateTeamMemberPayload,
+  UpdateTeamMemberPayload,
+} from "@features/team/hooks/useTeam";
 import { usePermissions } from "@features/auth/hooks/usePermissions";
 import { getInitials } from "@shared/utils/string";
 import { useAuth } from "@features/auth/hooks/useAuth";
-import { TeamMember, UserRole } from "@shared/types";
+import { TeamMember, UserRole } from "@features/team/types";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { getErrorMessage } from "@shared/utils/errors";
 
 const ROLES: { value: UserRole; label: string; description: string }[] = [
-  { value: "admin", label: "Administrador", description: "Acceso completo a todo el sistema" },
-  { value: "ventas", label: "Ventas", description: "Clientes, pedidos y productos" },
-  { value: "deposito", label: "Depósito", description: "Insumos, compras y recetas" },
-  { value: "contabilidad", label: "Contabilidad", description: "Centro financiero y reportes" },
-  { value: "lectura", label: "Solo lectura", description: "Puede ver todo, no modificar" },
+  {
+    value: "admin",
+    label: "Administrador",
+    description: "Acceso completo a todo el sistema",
+  },
+  {
+    value: "ventas",
+    label: "Ventas",
+    description: "Clientes, pedidos y productos",
+  },
+  {
+    value: "deposito",
+    label: "Depósito",
+    description: "Insumos, compras y recetas",
+  },
+  {
+    value: "contabilidad",
+    label: "Contabilidad",
+    description: "Centro financiero y reportes",
+  },
+  {
+    value: "lectura",
+    label: "Solo lectura",
+    description: "Puede ver todo, no modificar",
+  },
 ];
 
 const ROLE_COLORS: Record<UserRole, string> = {
@@ -34,7 +49,6 @@ const ROLE_COLORS: Record<UserRole, string> = {
   lectura: "bg-default/15 text-default-500",
 };
 
-
 function useIsDesktop() {
   const [isDesktop, setIsDesktop] = useState(
     typeof window !== "undefined" ? window.innerWidth >= 1024 : false,
@@ -43,15 +57,22 @@ function useIsDesktop() {
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
     const handler = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+
     setIsDesktop(mq.matches);
     mq.addEventListener("change", handler);
+
     return () => mq.removeEventListener("change", handler);
   }, []);
 
   return isDesktop;
 }
 
-function Dialog({ isOpen, onClose, title, children }: {
+function Dialog({
+  isOpen,
+  onClose,
+  title,
+  children,
+}: {
   isOpen: boolean;
   onClose: () => void;
   title: string;
@@ -62,7 +83,9 @@ function Dialog({ isOpen, onClose, title, children }: {
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
+
     document.addEventListener("keydown", handler);
+
     return () => document.removeEventListener("keydown", handler);
   }, [isOpen, onClose]);
 
@@ -85,9 +108,7 @@ function Dialog({ isOpen, onClose, title, children }: {
             <X size={18} />
           </button>
         </div>
-        <div className="px-5 pb-5 pt-4">
-          {children}
-        </div>
+        <div className="px-5 pb-5 pt-4">{children}</div>
       </div>
     </div>
   );
@@ -99,11 +120,19 @@ interface MemberFormProps {
   mode: FormMode;
   initial?: Partial<CreateTeamMemberPayload>;
   saving: boolean;
-  onSave: (data: CreateTeamMemberPayload | UpdateTeamMemberPayload) => Promise<void>;
+  onSave: (
+    data: CreateTeamMemberPayload | UpdateTeamMemberPayload,
+  ) => Promise<void>;
   onCancel: () => void;
 }
 
-function MemberForm({ mode, initial, saving, onSave, onCancel }: MemberFormProps) {
+function MemberForm({
+  mode,
+  initial,
+  saving,
+  onSave,
+  onCancel,
+}: MemberFormProps) {
   const [fullName, setFullName] = useState(initial?.fullName ?? "");
   const [email, setEmail] = useState(initial?.email ?? "");
   const [password, setPassword] = useState("");
@@ -115,6 +144,7 @@ function MemberForm({ mode, initial, saving, onSave, onCancel }: MemberFormProps
       await onSave({ fullName, email, password, role });
     } else {
       const update: UpdateTeamMemberPayload = { fullName, role };
+
       if (password) update.password = password;
       await onSave(update);
     }
@@ -155,13 +185,17 @@ function MemberForm({ mode, initial, saving, onSave, onCancel }: MemberFormProps
         <label className="mb-1.5 block text-sm font-semibold text-foreground">
           {mode === "create" ? "Contraseña" : "Nueva contraseña"}{" "}
           {mode === "create" && <span className="text-danger">*</span>}
-          {mode === "edit" && <span className="text-default-500">(dejar vacío para no cambiar)</span>}
+          {mode === "edit" && (
+            <span className="text-default-500">
+              (dejar vacío para no cambiar)
+            </span>
+          )}
         </label>
         <input
-          required={mode === "create"}
           className="corp-input w-full"
           minLength={mode === "create" ? 6 : undefined}
           placeholder={mode === "create" ? "Mínimo 6 caracteres" : "••••••"}
+          required={mode === "create"}
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -169,7 +203,9 @@ function MemberForm({ mode, initial, saving, onSave, onCancel }: MemberFormProps
       </div>
 
       <div>
-        <label className="mb-1.5 block text-sm font-semibold text-foreground">Rol</label>
+        <label className="mb-1.5 block text-sm font-semibold text-foreground">
+          Rol
+        </label>
         <div className="mt-1 space-y-2">
           {ROLES.map((r) => (
             <button
@@ -183,10 +219,14 @@ function MemberForm({ mode, initial, saving, onSave, onCancel }: MemberFormProps
               onClick={() => setRole(r.value)}
             >
               <div className="flex items-center justify-between">
-                <span className={`text-sm font-semibold ${role === r.value ? "text-primary" : "text-foreground"}`}>
+                <span
+                  className={`text-sm font-semibold ${role === r.value ? "text-primary" : "text-foreground"}`}
+                >
                   {r.label}
                 </span>
-                {role === r.value && <Shield size={14} className="text-primary" />}
+                {role === r.value && (
+                  <Shield className="text-primary" size={14} />
+                )}
               </div>
               <p className="mt-0.5 text-xs text-default-500">{r.description}</p>
             </button>
@@ -207,7 +247,11 @@ function MemberForm({ mode, initial, saving, onSave, onCancel }: MemberFormProps
           disabled={saving}
           type="submit"
         >
-          {saving ? "Guardando..." : mode === "create" ? "Crear miembro" : "Guardar"}
+          {saving
+            ? "Guardando..."
+            : mode === "create"
+              ? "Crear miembro"
+              : "Guardar"}
         </button>
       </div>
     </form>
@@ -237,7 +281,9 @@ function MemberCard({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <p className="truncate text-sm font-bold text-foreground">{member.fullName}</p>
+            <p className="truncate text-sm font-bold text-foreground">
+              {member.fullName}
+            </p>
             {isSelf && (
               <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
                 Vos
@@ -254,7 +300,9 @@ function MemberCard({
             {member.email}
           </p>
         </div>
-        <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${ROLE_COLORS[member.role]}`}>
+        <span
+          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${ROLE_COLORS[member.role]}`}
+        >
           {member.roleLabel}
         </span>
       </div>
@@ -289,67 +337,73 @@ function MemberPanel({
 
   if (!member) return null;
 
-  const title = drawerMode === "confirmDeactivate" ? "¿Desactivar usuario?" : "Editar miembro";
+  const title =
+    drawerMode === "confirmDeactivate"
+      ? "¿Desactivar usuario?"
+      : "Editar miembro";
 
-  const content = drawerMode === "edit" ? (
-    <>
-      <MemberForm
-        initial={{ fullName: member.fullName, role: member.role }}
-        mode="edit"
-        saving={saving}
-        onCancel={onClose}
-        onSave={onSaveEdit}
-      />
-      {member.isActive && (
-        <button
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-danger/30 py-2.5 text-sm font-semibold text-danger transition hover:bg-danger/10"
-          type="button"
-          onClick={() => onSetMode("confirmDeactivate")}
-        >
-          <UserX size={14} />
-          Desactivar usuario
-        </button>
-      )}
-      {!member.isActive && (
-        <button
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-success/30 py-2.5 text-sm font-semibold text-success transition hover:bg-success/10"
-          type="button"
-          onClick={() => onSaveEdit({ isActive: true })}
-        >
-          <UserCheck size={14} />
-          Reactivar usuario
-        </button>
-      )}
-    </>
-  ) : (
-    <div className="space-y-4 py-2">
-      <p className="text-center text-sm text-default-500">
-        <span className="font-semibold text-foreground">{member.fullName}</span> perderá el acceso al sistema.
-        Podés reactivarlo en cualquier momento.
-      </p>
-      <div className="flex gap-2">
-        <button
-          className="flex-1 rounded-xl border border-default-200 bg-default-50 py-2.5 text-sm font-semibold text-foreground hover:bg-default-100"
-          type="button"
-          onClick={() => onSetMode("edit")}
-        >
-          Cancelar
-        </button>
-        <button
-          className="flex-1 rounded-xl bg-danger py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-          disabled={deactivating}
-          type="button"
-          onClick={onDeactivate}
-        >
-          {deactivating ? "Desactivando..." : "Desactivar"}
-        </button>
+  const content =
+    drawerMode === "edit" ? (
+      <>
+        <MemberForm
+          initial={{ fullName: member.fullName, role: member.role }}
+          mode="edit"
+          saving={saving}
+          onCancel={onClose}
+          onSave={onSaveEdit}
+        />
+        {member.isActive && (
+          <button
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-danger/30 py-2.5 text-sm font-semibold text-danger transition hover:bg-danger/10"
+            type="button"
+            onClick={() => onSetMode("confirmDeactivate")}
+          >
+            <UserX size={14} />
+            Desactivar usuario
+          </button>
+        )}
+        {!member.isActive && (
+          <button
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-success/30 py-2.5 text-sm font-semibold text-success transition hover:bg-success/10"
+            type="button"
+            onClick={() => onSaveEdit({ isActive: true })}
+          >
+            <UserCheck size={14} />
+            Reactivar usuario
+          </button>
+        )}
+      </>
+    ) : (
+      <div className="space-y-4 py-2">
+        <p className="text-center text-sm text-default-500">
+          <span className="font-semibold text-foreground">
+            {member.fullName}
+          </span>{" "}
+          perderá el acceso al sistema. Podés reactivarlo en cualquier momento.
+        </p>
+        <div className="flex gap-2">
+          <button
+            className="flex-1 rounded-xl border border-default-200 bg-default-50 py-2.5 text-sm font-semibold text-foreground hover:bg-default-100"
+            type="button"
+            onClick={() => onSetMode("edit")}
+          >
+            Cancelar
+          </button>
+          <button
+            className="flex-1 rounded-xl bg-danger py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+            disabled={deactivating}
+            type="button"
+            onClick={onDeactivate}
+          >
+            {deactivating ? "Desactivando..." : "Desactivar"}
+          </button>
+        </div>
       </div>
-    </div>
-  );
+    );
 
   if (isDesktop) {
     return (
-      <Dialog isOpen={!!member} onClose={onClose} title={title}>
+      <Dialog isOpen={!!member} title={title} onClose={onClose}>
         {content}
       </Dialog>
     );
@@ -361,7 +415,11 @@ function MemberPanel({
         <DrawerBody className="overflow-y-auto px-4 py-5">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-base font-bold text-foreground">{title}</h2>
-            <button className="rounded-xl p-1.5 text-default-500 hover:bg-default-100 transition" type="button" onClick={onClose}>
+            <button
+              className="rounded-xl p-1.5 text-default-500 hover:bg-default-100 transition"
+              type="button"
+              onClick={onClose}
+            >
               <X size={18} />
             </button>
           </div>
@@ -381,7 +439,9 @@ function InvitePanel({
   isOpen: boolean;
   onClose: () => void;
   saving: boolean;
-  onSave: (data: CreateTeamMemberPayload | UpdateTeamMemberPayload) => Promise<void>;
+  onSave: (
+    data: CreateTeamMemberPayload | UpdateTeamMemberPayload,
+  ) => Promise<void>;
 }) {
   const isDesktop = useIsDesktop();
 
@@ -396,7 +456,7 @@ function InvitePanel({
 
   if (isDesktop) {
     return (
-      <Dialog isOpen={isOpen} onClose={onClose} title="Invitar miembro">
+      <Dialog isOpen={isOpen} title="Invitar miembro" onClose={onClose}>
         {form}
       </Dialog>
     );
@@ -407,8 +467,14 @@ function InvitePanel({
       <DrawerContent className="max-h-[92dvh] rounded-t-3xl bg-content1">
         <DrawerBody className="overflow-y-auto px-4 py-5">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-bold text-foreground">Invitar miembro</h2>
-            <button className="rounded-xl p-1.5 text-default-500 hover:bg-default-100 transition" type="button" onClick={onClose}>
+            <h2 className="text-base font-bold text-foreground">
+              Invitar miembro
+            </h2>
+            <button
+              className="rounded-xl p-1.5 text-default-500 hover:bg-default-100 transition"
+              type="button"
+              onClick={onClose}
+            >
               <X size={18} />
             </button>
           </div>
@@ -422,8 +488,16 @@ function InvitePanel({
 export default function TeamPage() {
   const { user } = useAuth();
   const { can } = usePermissions();
-  const { members, loading, createMember, isCreating, updateMember, isUpdating, deactivateMember, isDeactivating } =
-    useTeam();
+  const {
+    members,
+    loading,
+    createMember,
+    isCreating,
+    updateMember,
+    isUpdating,
+    deactivateMember,
+    isDeactivating,
+  } = useTeam();
   const { showToast } = useAppToast();
 
   const [createOpen, setCreateOpen] = useState(false);
@@ -440,13 +514,18 @@ export default function TeamPage() {
 
   const closeDrawer = () => setSelected(null);
 
-  const handleCreate = async (data: CreateTeamMemberPayload | UpdateTeamMemberPayload) => {
+  const handleCreate = async (
+    data: CreateTeamMemberPayload | UpdateTeamMemberPayload,
+  ) => {
     try {
       await createMember(data as CreateTeamMemberPayload);
       showToast({ variant: "success", message: "Miembro creado" });
       setCreateOpen(false);
     } catch (err) {
-      showToast({ variant: "error", message: getErrorMessage(err, "Error al crear miembro") });
+      showToast({
+        variant: "error",
+        message: getErrorMessage(err, "Error al crear miembro"),
+      });
     }
   };
 
@@ -457,7 +536,10 @@ export default function TeamPage() {
       showToast({ variant: "success", message: "Miembro actualizado" });
       closeDrawer();
     } catch (err) {
-      showToast({ variant: "error", message: getErrorMessage(err, "Error al actualizar") });
+      showToast({
+        variant: "error",
+        message: getErrorMessage(err, "Error al actualizar"),
+      });
     }
   };
 
@@ -468,85 +550,93 @@ export default function TeamPage() {
       showToast({ variant: "success", message: "Usuario desactivado" });
       closeDrawer();
     } catch (err) {
-      showToast({ variant: "error", message: getErrorMessage(err, "Error al desactivar") });
+      showToast({
+        variant: "error",
+        message: getErrorMessage(err, "Error al desactivar"),
+      });
     }
   };
 
   return (
-    <div className="h-full"><div className="mx-auto max-w-2xl space-y-4 px-4 py-4 lg:max-w-3xl lg:px-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-foreground">Equipo</h1>
-          <p className="text-xs text-default-400">{active.length} miembro{active.length !== 1 ? "s" : ""} activo{active.length !== 1 ? "s" : ""}</p>
-        </div>
-        {can.manageTeam && (
-          <button
-            className="flex items-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
-            type="button"
-            onClick={() => setCreateOpen(true)}
-          >
-            <Plus size={16} />
-            Invitar
-          </button>
-        )}
-      </div>
-
-      {loading ? (
-        <div className="flex justify-center py-16">
-          <Loader2 className="animate-spin text-primary" size={24} />
-        </div>
-      ) : (
-        <>
-          <div className="space-y-2">
-            {active.map((m) => (
-              <MemberCard
-                key={m._id}
-                canManage={can.manageTeam && m._id !== user?._id}
-                isSelf={m._id === user?._id}
-                member={m}
-                onClick={() => openEdit(m)}
-              />
-            ))}
+    <div className="h-full">
+      <div className="mx-auto max-w-2xl space-y-4 px-4 py-4 lg:max-w-3xl lg:px-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-xl font-bold text-foreground">Equipo</h1>
+            <p className="text-xs text-default-400">
+              {active.length} miembro{active.length !== 1 ? "s" : ""} activo
+              {active.length !== 1 ? "s" : ""}
+            </p>
           </div>
-
-          {inactive.length > 0 && (
-            <div>
-              <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-widest text-default-400">
-                Inactivos
-              </p>
-              <div className="space-y-2">
-                {inactive.map((m) => (
-                  <MemberCard
-                    key={m._id}
-                    canManage={can.manageTeam}
-                    isSelf={false}
-                    member={m}
-                    onClick={() => openEdit(m)}
-                  />
-                ))}
-              </div>
-            </div>
+          {can.manageTeam && (
+            <button
+              className="flex items-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+              type="button"
+              onClick={() => setCreateOpen(true)}
+            >
+              <Plus size={16} />
+              Invitar
+            </button>
           )}
-        </>
-      )}
+        </div>
 
-      <InvitePanel
-        isOpen={createOpen}
-        onClose={() => setCreateOpen(false)}
-        saving={isCreating}
-        onSave={handleCreate}
-      />
+        {loading ? (
+          <div className="flex justify-center py-16">
+            <Loader2 className="animate-spin text-primary" size={24} />
+          </div>
+        ) : (
+          <>
+            <div className="space-y-2">
+              {active.map((m) => (
+                <MemberCard
+                  key={m._id}
+                  canManage={can.manageTeam && m._id !== user?._id}
+                  isSelf={m._id === user?._id}
+                  member={m}
+                  onClick={() => openEdit(m)}
+                />
+              ))}
+            </div>
 
-      <MemberPanel
-        deactivating={isDeactivating}
-        drawerMode={drawerMode}
-        member={selected}
-        saving={isUpdating}
-        onClose={closeDrawer}
-        onDeactivate={handleDeactivate}
-        onSaveEdit={handleEdit}
-        onSetMode={setDrawerMode}
-      />
-    </div></div>
+            {inactive.length > 0 && (
+              <div>
+                <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-widest text-default-400">
+                  Inactivos
+                </p>
+                <div className="space-y-2">
+                  {inactive.map((m) => (
+                    <MemberCard
+                      key={m._id}
+                      canManage={can.manageTeam}
+                      isSelf={false}
+                      member={m}
+                      onClick={() => openEdit(m)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        <InvitePanel
+          isOpen={createOpen}
+          saving={isCreating}
+          onClose={() => setCreateOpen(false)}
+          onSave={handleCreate}
+        />
+
+        <MemberPanel
+          deactivating={isDeactivating}
+          drawerMode={drawerMode}
+          member={selected}
+          saving={isUpdating}
+          onClose={closeDrawer}
+          onDeactivate={handleDeactivate}
+          onSaveEdit={handleEdit}
+          onSetMode={setDrawerMode}
+        />
+      </div>
+    </div>
   );
 }

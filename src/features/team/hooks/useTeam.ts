@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-
 import api from "@shared/api/axios";
-import { TeamMember, UserRole } from "@shared/types";
+import { TeamMember, UserRole } from "@features/team/types";
 
 export interface CreateTeamMemberPayload {
   fullName: string;
@@ -29,6 +28,7 @@ export function useTeam(options?: { enabled?: boolean }) {
     enabled: options?.enabled ?? true,
     queryFn: async () => {
       const response = await api.get<TeamMember[]>("/team");
+
       return response.data;
     },
   });
@@ -36,14 +36,22 @@ export function useTeam(options?: { enabled?: boolean }) {
   const createMutation = useMutation({
     mutationFn: async (payload: CreateTeamMemberPayload) => {
       const response = await api.post<TeamMember>("/team", payload);
+
       return response.data;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["team"] }),
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: UpdateTeamMemberPayload }) => {
+    mutationFn: async ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: UpdateTeamMemberPayload;
+    }) => {
       const response = await api.patch<TeamMember>(`/team/${id}`, data);
+
       return response.data;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["team"] }),
