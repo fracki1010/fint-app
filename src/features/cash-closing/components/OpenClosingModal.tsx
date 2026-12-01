@@ -1,8 +1,14 @@
-import { useState } from 'react';
-import { Loader2, Plus, X } from 'lucide-react';
-import { Button } from '@heroui/button';
-import { Input } from '@heroui/input';
-import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter } from '@heroui/modal';
+import { useState } from "react";
+import { Loader2, Plus, X } from "lucide-react";
+import { Button } from "@heroui/button";
+import { Input } from "@heroui/input";
+import {
+  Modal,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+} from "@heroui/modal";
 
 interface OpenClosingModalProps {
   isOpen: boolean;
@@ -11,8 +17,13 @@ interface OpenClosingModalProps {
   isOpening: boolean;
 }
 
-export function OpenClosingModal({ isOpen, onClose, onOpen, isOpening }: OpenClosingModalProps) {
-  const [notes, setNotes] = useState('');
+export function OpenClosingModal({
+  isOpen,
+  onClose,
+  onOpen,
+  isOpening,
+}: OpenClosingModalProps) {
+  const [notes, setNotes] = useState("");
   const [initialCash, setInitialCash] = useState(0);
 
   const handleSubmit = () => {
@@ -20,18 +31,18 @@ export function OpenClosingModal({ isOpen, onClose, onOpen, isOpening }: OpenClo
       notes: notes.trim() || undefined,
       initialCash: initialCash || undefined,
     });
-    setNotes('');
+    setNotes("");
     setInitialCash(0);
   };
 
   const handleClose = () => {
-    setNotes('');
+    setNotes("");
     setInitialCash(0);
     onClose();
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} size="md">
+    <Modal isOpen={isOpen} size="md" onClose={handleClose}>
       <ModalContent>
         <ModalHeader className="flex items-center gap-2">
           <Plus className="w-5 h-5 text-blue-500" />
@@ -39,7 +50,8 @@ export function OpenClosingModal({ isOpen, onClose, onOpen, isOpening }: OpenClo
         </ModalHeader>
         <ModalBody>
           <p className="text-sm text-gray-600 mb-4">
-            Abre un nuevo período de caja. Se contarán todas las ventas desde este momento hasta que cierres.
+            Abre un nuevo período de caja. Se contarán todas las ventas desde
+            este momento hasta que cierres.
           </p>
           <div className="space-y-4">
             <div>
@@ -47,12 +59,14 @@ export function OpenClosingModal({ isOpen, onClose, onOpen, isOpening }: OpenClo
                 Efectivo inicial ($)
               </label>
               <Input
-                name="initialCash"
-                type="number"
-                placeholder="0.00"
-                value={String(initialCash)}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInitialCash(Number(e.target.value))}
                 disabled={isOpening}
+                name="initialCash"
+                placeholder="0.00"
+                type="number"
+                value={String(initialCash)}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  setInitialCash(Number(e.target.value))
+                }
               />
             </div>
             <div>
@@ -60,20 +74,22 @@ export function OpenClosingModal({ isOpen, onClose, onOpen, isOpening }: OpenClo
                 Notas (opcional)
               </label>
               <Input
+                disabled={isOpening}
                 placeholder="Ej: Turno mañana, feriado, etc."
                 value={notes}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNotes(e.target.value)}
-                disabled={isOpening}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  setNotes(e.target.value)
+                }
               />
             </div>
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button variant="flat" onClick={handleClose} disabled={isOpening}>
+          <Button disabled={isOpening} variant="flat" onClick={handleClose}>
             <X className="w-4 h-4 mr-2" />
             Cancelar
           </Button>
-          <Button color="primary" onClick={handleSubmit} disabled={isOpening}>
+          <Button color="primary" disabled={isOpening} onClick={handleSubmit}>
             {isOpening ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />

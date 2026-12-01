@@ -1,6 +1,6 @@
 // Cash Closing / Cierre de Caja types
 
-export type CashClosingStatus = 'open' | 'closed' | 'reopened';
+export type CashClosingStatus = "open" | "closed" | "reopened";
 
 export interface CashClosing {
   _id: string;
