@@ -190,7 +190,7 @@ export function useOrders(options?: { enabled?: boolean }) {
   };
 }
 
-export function useInfiniteOrders(limit = 20) {
+export function useInfiniteOrders(limit = 20, options?: { locationId?: string }) {
   const {
     data,
     isLoading,
@@ -200,13 +200,13 @@ export function useInfiniteOrders(limit = 20) {
     isFetchingNextPage,
     refetch,
   } = useInfiniteQuery({
-    queryKey: ["orders-infinite", limit],
+    queryKey: ["orders-infinite", limit, options?.locationId ?? ""],
     initialPageParam: 1,
     queryFn: async ({ pageParam }) => {
       const response = await api.get<PaginatedOrdersResponse | Order[]>(
         "/orders",
         {
-          params: { page: pageParam, limit },
+          params: { page: pageParam, limit, ...(options?.locationId ? { location: options.locationId } : {}) },
         },
       );
 
