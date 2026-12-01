@@ -303,7 +303,7 @@ export default function MobileLayout() {
         aria-label="Navegación principal"
         className="mobile-chrome relative shrink-0 border-t border-divider/10 bg-background/90 backdrop-blur-xl safe-bottom lg:hidden"
       >
-        <ul className={`mx-auto grid max-w-md ${isSucursal ? "grid-cols-2" : "grid-cols-5"} items-end px-2 pt-1.5 pb-2`}>
+        <ul className={`mx-auto grid max-w-md ${isSucursal ? "grid-cols-3" : "grid-cols-5"} items-end px-2 pt-1.5 pb-2`}>
           {(isSucursal
             ? [
                 { key: "sales", label: "Ventas", icon: ReceiptText, path: "/sales" },
