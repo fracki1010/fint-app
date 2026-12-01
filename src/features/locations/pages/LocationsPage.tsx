@@ -185,6 +185,7 @@ export default function LocationsPage() {
   const [quantity, setQuantity] = useState("");
 
   const { data: originStock = [], isLoading: originLoading } = useLocationStock(fromId || null);
+  const { data: destinationStockRows = [] } = useLocationStock(toId || null);
 
   const availableProducts: SearchableProduct[] = useMemo(
     () =>
@@ -201,6 +202,9 @@ export default function LocationsPage() {
 
   const availableForSelected = originStock.find((row) => row.productId === productId)?.stock ?? 0;
   const requested = Number(quantity);
+  // What the destination already holds, so the owner sees the before and after of the move.
+  const destinationHolds = destinationStockRows.find((row) => row.productId === productId)?.stock ?? 0;
+  const originAfter = Math.max(0, availableForSelected - (requested > 0 ? requested : 0));
   const transferError =
     !quantity || requested <= 0
       ? null
@@ -436,6 +440,11 @@ export default function LocationsPage() {
                 required
               />
               {transferError && <p className="text-xs font-semibold text-danger">{transferError}</p>}
+              {productId && toId && (
+                <p className="text-xs text-default-500">
+                  Hoy hay {destinationHolds} en el destino. Quedan {originAfter} en el origen después de transferir.
+                </p>
+              )}
             </div>
             <button
               type="submit"
