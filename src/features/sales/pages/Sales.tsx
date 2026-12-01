@@ -36,6 +36,7 @@ import { StatusBadge } from "@shared/components/StatusBadge";
 import { OrderDetailPanel } from "@features/sales/components/OrderDetailPanel";
 import { getCommercialStatus } from "@features/sales/utils/salesUtils";
 import { getPaymentLabel } from "@features/sales/utils/payment";
+import { useLocations } from "@features/locations/hooks/useLocations";
 
 const SALES_STATUS_OPTIONS: SalesStatus[] = ["Pendiente", "Confirmada", "Cancelada"];
 
@@ -58,7 +59,9 @@ export default function SalesPage() {
   const isDesktop = useIsDesktop();
   const isHeaderCompact = useMobileHeaderCompact();
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
-  const { orders, total, loading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteOrders(20);
+  const [placeFilter, setPlaceFilter] = useState<string>("");
+  const { data: locations = [] } = useLocations();
+  const { orders, total, loading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteOrders(20, { locationId: placeFilter || undefined });
   const { settings } = useSettings();
   const currency = settings?.currency || "USD";
   // Sucursal sells at prices it types itself and must not see any sales amounts.
@@ -77,7 +80,7 @@ export default function SalesPage() {
   const [sourceFilter, setSourceFilter] = useState<string>("");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const salesFilterCount =
-    (activeFilter !== "all" ? 1 : 0) + (paymentStatusFilter ? 1 : 0) + (paymentMethodFilter ? 1 : 0) + (deliveryFilter ? 1 : 0) + (sourceFilter ? 1 : 0);
+    (activeFilter !== "all" ? 1 : 0) + (paymentStatusFilter ? 1 : 0) + (paymentMethodFilter ? 1 : 0) + (deliveryFilter ? 1 : 0) + (sourceFilter ? 1 : 0) + (placeFilter ? 1 : 0);
 
   // Date filters
   type DateFilter = "today" | "yesterday" | "7days" | "month" | "90days" | "custom";
@@ -437,6 +440,15 @@ export default function SalesPage() {
           </FilterGroup>
 
           {/* Source */}
+          {!isSucursal && (
+            <FilterGroup label="Lugar" value={locations.find((l) => l._id === placeFilter)?.name ?? null} onClear={() => setPlaceFilter("")}>
+              {locations.map((l) => (
+                <button key={l._id} className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${placeFilter === l._id ? "bg-primary/10 text-primary" : "text-default-500"}`} onClick={() => setPlaceFilter(l._id)}>
+                  {l.name}
+                </button>
+              ))}
+            </FilterGroup>
+          )}
           <FilterGroup label="Origen" value={sourceFilter || null} onClear={() => setSourceFilter("")}>
             {SOURCES.map((s) => (
               <button key={s} className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${sourceFilter === s ? "bg-secondary/10 text-secondary" : "text-default-500"}`} onClick={() => setSourceFilter(s)}>
