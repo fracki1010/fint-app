@@ -27,6 +27,8 @@ export interface AuthUser {
   role: UserRole;
   isActive: boolean;
   isSuperAdmin?: boolean;
+  // Set for a sucursal user: the place they sell from and see stock for.
+  location?: string | null;
   tenant?: TenantInfo;
 }
 

@@ -114,6 +114,10 @@ function RegularRouteGuard({ children }: { children: React.ReactNode }) {
   if (user?.isSuperAdmin) {
     return <Navigate replace to="/superadmin" />;
   }
+  // A sucursal user goes straight to its own place instead of the places list.
+  if (user?.role === "sucursal" && user.location && pathname === "/locations") {
+    return <Navigate replace to={`/locations/${user.location}`} />;
+  }
   const allowed = SUCURSAL_ALLOWED_PATHS.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   );
