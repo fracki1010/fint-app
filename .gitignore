@@ -39,3 +39,8 @@ bun.lockb
 .firebaserc
 # Next.js build output
 .next
+
+# Tool-generated artifacts (not app code)
+.impeccable/
+graphify-out/
+landing/
