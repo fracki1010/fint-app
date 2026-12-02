@@ -102,7 +102,7 @@ describe("useVouchers", () => {
         expect(result.current.loading).toBe(false);
       });
 
-      expect(result.current.error).toBeTruthy();
+      await waitFor(() => expect(result.current.error).toBeTruthy());
     });
   });
 
@@ -132,9 +132,7 @@ describe("useVouchers", () => {
     });
 
     it("returns error state on generation failure", async () => {
-      (api.post as any).mockRejectedValueOnce({
-        response: { data: { message: "Invalid voucher type" } },
-      });
+      (api.post as any).mockRejectedValueOnce(new Error("Invalid voucher type"));
 
       const { result } = renderHook(() => useGenerateVouchers(), {
         wrapper: createWrapper(),
@@ -149,7 +147,7 @@ describe("useVouchers", () => {
         // Expected to throw
       }
 
-      expect(result.current.error).toBeTruthy();
+      await waitFor(() => expect(result.current.error).toBeTruthy());
     });
   });
 
@@ -179,9 +177,7 @@ describe("useVouchers", () => {
     });
 
     it("handles void error", async () => {
-      (api.post as any).mockRejectedValueOnce({
-        response: { data: { message: "Already voided" } },
-      });
+      (api.post as any).mockRejectedValueOnce(new Error("Already voided"));
 
       const { result } = renderHook(() => useVoidVoucher(), {
         wrapper: createWrapper(),
@@ -196,7 +192,7 @@ describe("useVouchers", () => {
         // Expected to throw
       }
 
-      expect(result.current.error).toBeTruthy();
+      await waitFor(() => expect(result.current.error).toBeTruthy());
     });
   });
 
@@ -288,7 +284,7 @@ describe("useVouchers", () => {
         expect(result.current.loading).toBe(false);
       });
 
-      expect(result.current.error).toBeTruthy();
+      await waitFor(() => expect(result.current.error).toBeTruthy());
     });
   });
 });

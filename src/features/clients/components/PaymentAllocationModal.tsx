@@ -394,6 +394,10 @@ export function PaymentAllocationModal({
                       <div className="flex items-start gap-3">
                         {allocationMode === "manual" && (
                           <button
+                            type="button"
+                            role="checkbox"
+                            aria-checked={isSelected}
+                            aria-label={`Seleccionar cargo del ${charge.date}`}
                             className={`mt-0.5 flex h-5 w-5 items-center justify-center rounded border transition ${
                               isSelected
                                 ? "border-success bg-success text-success-foreground"

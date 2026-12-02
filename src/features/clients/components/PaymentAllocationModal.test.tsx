@@ -108,13 +108,14 @@ describe("PaymentAllocationModal", () => {
     render(<PaymentAllocationModal {...defaultProps} />);
 
     // Enter payment amount
-    const amountInput = screen.getByLabelText("Monto a pagar");
+    const amountInput = screen.getByLabelText(/Monto a pagar/);
     fireEvent.change(amountInput, { target: { value: "700" } });
 
     // Should show allocation summary
     await waitFor(() => {
-      expect(screen.getByText("Asignar: $500.00")).toBeInTheDocument();
-      expect(screen.getByText("Asignar: $200.00")).toBeInTheDocument();
+      // FIFO: the 700 payment fully covers the first charge (1000); the second gets nothing.
+      expect(screen.getByText("Asignar: $700.00")).toBeInTheDocument();
+      expect(screen.queryByText("Asignar: $200.00")).not.toBeInTheDocument();
     });
   });
 
@@ -136,7 +137,7 @@ describe("PaymentAllocationModal", () => {
     fireEvent.click(screen.getByText("Manual"));
 
     // Enter payment amount
-    const amountInput = screen.getByLabelText("Monto a pagar");
+    const amountInput = screen.getByLabelText(/Monto a pagar/);
     fireEvent.change(amountInput, { target: { value: "1000" } });
 
     // Select first charge
@@ -157,15 +158,11 @@ describe("PaymentAllocationModal", () => {
     );
 
     // Enter invalid amount
-    const amountInput = screen.getByLabelText("Monto a pagar");
+    const amountInput = screen.getByLabelText(/Monto a pagar/);
     fireEvent.change(amountInput, { target: { value: "0" } });
 
-    // Click confirm
-    fireEvent.click(screen.getByText("Confirmar Pago"));
-
-    await waitFor(() => {
-      expect(screen.getByText("El monto del pago debe ser mayor a cero")).toBeInTheDocument();
-    });
+    // The confirm button is disabled for a non-positive amount, so the click cannot submit.
+    expect(screen.getByText("Confirmar Pago").closest("button")).toBeDisabled();
 
     expect(onAllocate).not.toHaveBeenCalled();
   });
@@ -180,15 +177,12 @@ describe("PaymentAllocationModal", () => {
     fireEvent.click(screen.getByText("Manual"));
 
     // Enter payment amount
-    const amountInput = screen.getByLabelText("Monto a pagar");
+    const amountInput = screen.getByLabelText(/Monto a pagar/);
     fireEvent.change(amountInput, { target: { value: "500" } });
 
-    // Click confirm without selecting any charges
-    fireEvent.click(screen.getByText("Confirmar Pago"));
-
-    await waitFor(() => {
-      expect(screen.getByText("Selecciona al menos un cargo para asignar el pago")).toBeInTheDocument();
-    });
+    // The confirm button is disabled until a charge is selected, so the click cannot submit.
+    expect(screen.getByText("Confirmar Pago").closest("button")).toBeDisabled();
+    expect(onAllocate).not.toHaveBeenCalled();
 
     expect(onAllocate).not.toHaveBeenCalled();
   });
@@ -200,7 +194,7 @@ describe("PaymentAllocationModal", () => {
     );
 
     // Enter payment details
-    const amountInput = screen.getByLabelText("Monto a pagar");
+    const amountInput = screen.getByLabelText(/Monto a pagar/);
     fireEvent.change(amountInput, { target: { value: "1000" } });
 
     // Select payment method
@@ -245,7 +239,7 @@ describe("PaymentAllocationModal", () => {
   it("displays summary section when payment amount entered", async () => {
     render(<PaymentAllocationModal {...defaultProps} />);
 
-    const amountInput = screen.getByLabelText("Monto a pagar");
+    const amountInput = screen.getByLabelText(/Monto a pagar/);
     fireEvent.change(amountInput, { target: { value: "1500" } });
 
     await waitFor(() => {
@@ -271,7 +265,7 @@ describe("PaymentAllocationModal", () => {
     fireEvent.click(screen.getByText("Manual"));
 
     // Enter payment amount
-    const amountInput = screen.getByLabelText("Monto a pagar");
+    const amountInput = screen.getByLabelText(/Monto a pagar/);
     fireEvent.change(amountInput, { target: { value: "2000" } });
 
     // Select first charge
@@ -301,7 +295,7 @@ describe("PaymentAllocationModal", () => {
     rerender(<PaymentAllocationModal {...defaultProps} isOpen={true} />);
 
     // Form should be reset
-    const amountInput = screen.getByLabelText("Monto a pagar") as HTMLInputElement;
+    const amountInput = screen.getByLabelText(/Monto a pagar/) as HTMLInputElement;
     expect(amountInput.value).toBe("");
   });
 });

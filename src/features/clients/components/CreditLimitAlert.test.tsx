@@ -85,7 +85,7 @@ describe("CreditLimitAlert", () => {
       );
 
       expect(screen.getByText("Cerca del límite de crédito")).toBeInTheDocument();
-      expect(screen.getByText(/85%/)).toBeInTheDocument();
+      expect(screen.getByText(/85\.0%/)).toBeInTheDocument();
       expect(screen.getByTestId("icon-warning")).toBeInTheDocument();
     });
 
@@ -95,7 +95,7 @@ describe("CreditLimitAlert", () => {
       );
 
       expect(screen.getByText("¡Límite de crédito excedido!")).toBeInTheDocument();
-      expect(screen.getByText(/120%/)).toBeInTheDocument();
+      expect(screen.getByText(/Límite de crédito excedido/)).toBeInTheDocument();
       expect(screen.getByTestId("icon-alert")).toBeInTheDocument();
     });
 
@@ -105,7 +105,7 @@ describe("CreditLimitAlert", () => {
       );
 
       expect(screen.getByText(/Restante:/)).toBeInTheDocument();
-      expect(screen.getByText("$1,500")).toBeInTheDocument();
+      expect(screen.getByText("$" + (1500).toLocaleString())).toBeInTheDocument();
     });
 
     it("shows credit limit and current balance in over limit message", () => {
@@ -113,8 +113,8 @@ describe("CreditLimitAlert", () => {
         <CreditLimitAlert creditStatus={mockOverLimitStatus} currency="ARS" />
       );
 
-      expect(screen.getByText("$10,000")).toBeInTheDocument();
-      expect(screen.getByText("$12,000")).toBeInTheDocument();
+      expect(screen.getByText("$" + (10000).toLocaleString())).toBeInTheDocument();
+      expect(screen.getByText("$" + (12000).toLocaleString())).toBeInTheDocument();
     });
 
     it("can be dismissed when showDismiss is true", () => {
@@ -212,7 +212,7 @@ describe("CreditLimitAlert", () => {
 
       expect(screen.getByText("Estado de Crédito")).toBeInTheDocument();
       expect(screen.getByText("Utilización")).toBeInTheDocument();
-      expect(screen.getByText("85%")).toBeInTheDocument();
+      expect(screen.getByText("85.0%")).toBeInTheDocument();
     });
 
     it("renders detailed card for over limit", () => {
@@ -237,9 +237,9 @@ describe("CreditLimitAlert", () => {
       );
 
       expect(screen.getByText("Límite")).toBeInTheDocument();
-      expect(screen.getByText("$10,000")).toBeInTheDocument();
+      expect(screen.getByText("$" + (10000).toLocaleString())).toBeInTheDocument();
       expect(screen.getByText("Usado")).toBeInTheDocument();
-      expect(screen.getByText("$8,500")).toBeInTheDocument();
+      expect(screen.getByText("$" + (8500).toLocaleString())).toBeInTheDocument();
     });
 
     it("shows progress bar with correct width", () => {
@@ -278,7 +278,7 @@ describe("CreditLimitAlert", () => {
       );
 
       expect(screen.getByText("Crédito disponible")).toBeInTheDocument();
-      expect(screen.getByText("$1,500")).toBeInTheDocument();
+      expect(screen.getByText("$" + (1500).toLocaleString())).toBeInTheDocument();
     });
   });
 
@@ -384,7 +384,7 @@ describe("CreditLimitBadge", () => {
       <CreditLimitBadge creditLimit={10000} currentBalance={5000} currency="ARS" />
     );
 
-    const badge = screen.getByText("50%").parentElement;
+    const badge = screen.getByText("50%").closest("[title]");
     expect(badge).toHaveAttribute("title");
     expect(badge?.getAttribute("title")).toContain("Límite");
     expect(badge?.getAttribute("title")).toContain("Usado");

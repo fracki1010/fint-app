@@ -15,6 +15,7 @@ import {
 } from "@heroui/modal";
 import { Button } from "@heroui/button";
 import { Input } from "@heroui/input";
+import axios from "axios";
 
 import { Voucher } from "../types/voucher";
 import {
@@ -96,7 +97,10 @@ export function VoucherList({
     } catch (error) {
       showToast({
         variant: "error",
-        message: getErrorMessage(error, "No se pudo descargar el comprobante"),
+        // Server messages are already in Spanish; other errors would show raw English text.
+        message: axios.isAxiosError(error)
+          ? getErrorMessage(error, "No se pudo descargar el comprobante")
+          : "No se pudo descargar el comprobante",
       });
     } finally {
       setDownloadingId(null);

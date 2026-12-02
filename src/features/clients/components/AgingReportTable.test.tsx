@@ -125,7 +125,8 @@ describe("AgingReportTable", () => {
 
       expect(screen.getByText("Test Client")).toBeInTheDocument();
       expect(screen.getByText(/Total adeudado/)).toBeInTheDocument();
-      expect(screen.getByText("$4,100")).toBeInTheDocument();
+      // Same formatting as the currency mock, so the assertion does not depend on the machine locale.
+      expect(screen.getByText(`$${(4100).toLocaleString()}`, { exact: false })).toBeInTheDocument();
     });
 
     it("displays all aging buckets with correct labels", () => {
@@ -208,7 +209,7 @@ describe("AgingReportTable", () => {
       fireEvent.click(expandButton);
 
       expect(screen.getByText(/Detalle de facturas/)).toBeInTheDocument();
-      expect(screen.getByText(/Vencimiento:/)).toBeInTheDocument();
+      expect(screen.getAllByText(/Vencimiento:/)[0]).toBeInTheDocument();
     });
 
     it("collapses details when clicked again", () => {
@@ -242,7 +243,7 @@ describe("AgingReportTable", () => {
 
       expect(screen.getByText("Resumen General")).toBeInTheDocument();
       expect(screen.getByText(/Total por cobrar/)).toBeInTheDocument();
-      expect(screen.getByText("$6,100")).toBeInTheDocument();
+      expect(screen.getByText(`$${(6100).toLocaleString()}`, { exact: false })).toBeInTheDocument();
     });
 
     it("displays all client rows", () => {
@@ -280,7 +281,7 @@ describe("AgingReportTable", () => {
         />
       );
 
-      expect(screen.getByText(/Límite:/)).toBeInTheDocument();
+      expect(screen.getAllByText(/Límite:/)[0]).toBeInTheDocument();
     });
 
     it("shows mini progress bars for each client", () => {
@@ -331,7 +332,7 @@ describe("AgingReportTable", () => {
 
       render(<AgingReportTable data={zeroData} currency="ARS" viewMode="single" />);
 
-      expect(screen.getByText("$0")).toBeInTheDocument();
+      expect(screen.getAllByText("$0")[0]).toBeInTheDocument();
     });
 
     it("handles empty clients list in all view", () => {
@@ -351,7 +352,7 @@ describe("AgingReportTable", () => {
       render(<AgingReportTable data={emptyData} currency="ARS" viewMode="all" />);
 
       expect(screen.getByText("Resumen General")).toBeInTheDocument();
-      expect(screen.getByText("$0")).toBeInTheDocument();
+      expect(screen.getAllByText("$0")[0]).toBeInTheDocument();
     });
   });
 });

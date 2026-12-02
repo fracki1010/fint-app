@@ -239,12 +239,12 @@ describe("useBulkSalesImport - Integration", () => {
       const store = useBulkImportStore.getState();
 
       // Start with initial state
-      expect(store.status).toBe("idle");
-      expect(store.progress.total).toBe(0);
+      expect(useBulkImportStore.getState().status).toBe("idle");
+      expect(useBulkImportStore.getState().progress.total).toBe(0);
 
       // Set raw text
       store.setRawText("test");
-      expect(store.rawText).toBe("test");
+      expect(useBulkImportStore.getState().rawText).toBe("test");
 
       // Start import
       store.setValidatedRows([
@@ -265,17 +265,17 @@ describe("useBulkSalesImport - Integration", () => {
       ]);
       store.startImport();
 
-      expect(store.status).toBe("importing");
-      expect(store.progress.total).toBe(1);
+      expect(useBulkImportStore.getState().status).toBe("importing");
+      expect(useBulkImportStore.getState().progress.total).toBe(1);
 
       // Mark success
       store.markRowSuccess(1);
-      expect(store.progress.succeeded).toBe(1);
-      expect(store.progress.processed).toBe(1);
+      expect(useBulkImportStore.getState().progress.succeeded).toBe(1);
+      expect(useBulkImportStore.getState().progress.processed).toBe(1);
 
       // Complete
       store.completeImport();
-      expect(store.status).toBe("complete");
+      expect(useBulkImportStore.getState().status).toBe("complete");
     });
 
     it("should track failed rows", () => {
@@ -301,9 +301,9 @@ describe("useBulkSalesImport - Integration", () => {
 
       store.markRowFailed(1, "Error de servidor");
 
-      expect(store.progress.failed).toBe(1);
-      expect(store.errors).toHaveLength(1);
-      expect(store.errors[0].message).toBe("Error de servidor");
+      expect(useBulkImportStore.getState().progress.failed).toBe(1);
+      expect(useBulkImportStore.getState().errors).toHaveLength(1);
+      expect(useBulkImportStore.getState().errors[0].message).toBe("Error de servidor");
     });
 
     it("should reset to initial state", () => {

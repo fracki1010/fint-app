@@ -86,8 +86,8 @@ describe("VoucherList", () => {
 
     render(<VoucherList vouchers={vouchers} />);
 
-    expect(screen.getByText("F-000001")).toBeInTheDocument();
-    expect(screen.getByText("R-000002")).toBeInTheDocument();
+    expect(screen.getByText(/F-000001/)).toBeInTheDocument();
+    expect(screen.getByText(/R-000002/)).toBeInTheDocument();
   });
 
   it("shows correct status badges", () => {
@@ -125,8 +125,9 @@ describe("VoucherList", () => {
     fireEvent.click(voidButton);
 
     expect(screen.getByTestId("modal")).toBeInTheDocument();
-    expect(screen.getByText(/Anular comprobante/)).toBeInTheDocument();
-    expect(screen.getByText(/F-000042/)).toBeInTheDocument();
+    expect(screen.getByText(/Estás por anular el comprobante/)).toBeInTheDocument();
+    // Once in the row and once in the modal.
+    expect(screen.getAllByText(/F-000042/)).toHaveLength(2);
   });
 
   it("calls download when clicking download button", async () => {
@@ -211,7 +212,8 @@ describe("VoucherList", () => {
     fireEvent.change(reasonInput, { target: { value: "Test reason" } });
 
     // Confirm void
-    const confirmButton = screen.getByText("Anular comprobante");
+    // The modal is portaled after the list, so its confirm button is the last match.
+    const confirmButton = screen.getAllByRole("button", { name: "Anular comprobante" }).at(-1)!;
     fireEvent.click(confirmButton);
 
     await waitFor(() => {
