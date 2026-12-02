@@ -35,9 +35,12 @@ export default function ProductSearchSelect({
     const term = query.trim().toLowerCase();
     const filtered = term
       ? products.filter(
-          (p) => p.name.toLowerCase().includes(term) || (p.sku ?? "").toLowerCase().includes(term),
+          (p) =>
+            p.name.toLowerCase().includes(term) ||
+            (p.sku ?? "").toLowerCase().includes(term),
         )
       : products;
+
     return filtered.slice(0, MAX_RESULTS);
   }, [products, query]);
 
@@ -51,18 +54,18 @@ export default function ProductSearchSelect({
     <div className="relative">
       <input
         className="w-full rounded-xl border border-divider bg-background px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none disabled:opacity-50"
-        placeholder={placeholder}
-        value={open ? query : selected?.name ?? ""}
         disabled={disabled}
-        onFocus={() => {
-          setQuery("");
-          setOpen(true);
-        }}
+        placeholder={placeholder}
+        value={open ? query : (selected?.name ?? "")}
+        onBlur={() => setOpen(false)}
         onChange={(e) => {
           setQuery(e.target.value);
           setOpen(true);
         }}
-        onBlur={() => setOpen(false)}
+        onFocus={() => {
+          setQuery("");
+          setOpen(true);
+        }}
         onKeyDown={(e) => {
           // Keep Escape here: it closes the list, not the drawer around it.
           if (e.key === "Escape") {
@@ -75,18 +78,20 @@ export default function ProductSearchSelect({
       {open && (
         <ul className="absolute z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-divider bg-content1 shadow-lg">
           {matches.length === 0 ? (
-            <li className="px-3 py-2 text-sm text-default-500">Sin resultados</li>
+            <li className="px-3 py-2 text-sm text-default-500">
+              Sin resultados
+            </li>
           ) : (
             matches.map((p) => (
               <li key={p._id}>
                 <button
+                  className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm transition hover:bg-content2"
                   type="button"
                   // mousedown fires before the input's blur, so the pick lands.
                   onMouseDown={(e) => {
                     e.preventDefault();
                     pick(p);
                   }}
-                  className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm transition hover:bg-content2"
                 >
                   <span className="truncate text-foreground">{p.name}</span>
                   {p.available !== undefined && (

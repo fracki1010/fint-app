@@ -49,7 +49,13 @@ export default function CashMovementForm({
 
   const handleSubmit = () => {
     if (!category || !amount || Number(amount) <= 0) return;
-    onSubmit({ date, type, category, amount: Number(amount), description: description || undefined });
+    onSubmit({
+      date,
+      type,
+      category,
+      amount: Number(amount),
+      description: description || undefined,
+    });
     setDate(today);
     setType("expense");
     setCategory("");
@@ -62,12 +68,17 @@ export default function CashMovementForm({
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-default-400">Tesorería</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-default-400">
+            Tesorería
+          </p>
           <h2 className="mt-1.5 text-xl font-bold tracking-[-0.02em] text-foreground">
             Nuevo movimiento
           </h2>
         </div>
-        <button className="flex h-9 w-9 items-center justify-center rounded-xl border border-divider/20 text-default-400 hover:bg-content2/60 hover:text-foreground transition-colors" onClick={onClose}>
+        <button
+          className="flex h-9 w-9 items-center justify-center rounded-xl border border-divider/20 text-default-400 hover:bg-content2/60 hover:text-foreground transition-colors"
+          onClick={onClose}
+        >
           <X size={16} />
         </button>
       </div>
@@ -75,7 +86,9 @@ export default function CashMovementForm({
       <div className="mt-6 flex-1 space-y-5">
         {/* Tipo: Ingreso / Egreso */}
         <div>
-          <span className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.1em] text-default-500">Tipo</span>
+          <span className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.1em] text-default-500">
+            Tipo
+          </span>
           <div className="flex gap-2">
             <button
               className={`flex-1 rounded-xl px-4 py-3 text-left transition-[color,background-color,border-color,box-shadow,opacity,transform] ${
@@ -86,7 +99,7 @@ export default function CashMovementForm({
               type="button"
               onClick={() => setType("expense")}
             >
-              <ArrowDownLeft size={16} className="inline mr-1.5" />
+              <ArrowDownLeft className="inline mr-1.5" size={16} />
               <span className="text-xs font-bold">Egreso</span>
             </button>
             <button
@@ -98,7 +111,7 @@ export default function CashMovementForm({
               type="button"
               onClick={() => setType("income")}
             >
-              <ArrowUpRight size={16} className="inline mr-1.5" />
+              <ArrowUpRight className="inline mr-1.5" size={16} />
               <span className="text-xs font-bold">Ingreso</span>
             </button>
           </div>
@@ -106,7 +119,9 @@ export default function CashMovementForm({
 
         {/* Fecha */}
         <label className="block">
-          <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.1em] text-default-500">Fecha</span>
+          <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.1em] text-default-500">
+            Fecha
+          </span>
           <input
             className="corp-input w-full rounded-xl border-divider/25 bg-content1 px-4 py-2.5 text-sm"
             type="date"
@@ -117,19 +132,24 @@ export default function CashMovementForm({
 
         {/* Categoría */}
         <label className="block">
-          <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.1em] text-default-500">Categoría</span>
+          <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.1em] text-default-500">
+            Categoría
+          </span>
           <Select
             aria-label="Categoría"
             classNames={{
               base: "w-full",
-              trigger: "corp-input min-h-[42px] rounded-xl border-divider/25 bg-content1 px-4 text-sm text-foreground",
+              trigger:
+                "corp-input min-h-[42px] rounded-xl border-divider/25 bg-content1 px-4 text-sm text-foreground",
               value: "text-foreground",
               popoverContent: "bg-content1 text-foreground",
               listbox: "bg-content1 text-foreground",
             }}
             selectedKeys={category ? [category] : []}
             variant="bordered"
-            onSelectionChange={(keys) => setCategory(Array.from(keys)[0] as string || "")}
+            onSelectionChange={(keys) =>
+              setCategory((Array.from(keys)[0] as string) || "")
+            }
           >
             {CASH_CATEGORIES.map((cat) => (
               <SelectItem key={cat}>{CATEGORY_LABELS[cat] || cat}</SelectItem>
@@ -139,13 +159,15 @@ export default function CashMovementForm({
 
         {/* Monto */}
         <label className="block">
-          <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.1em] text-default-500">Monto</span>
+          <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.1em] text-default-500">
+            Monto
+          </span>
           <input
             className="corp-input w-full rounded-xl border-divider/25 bg-content1 px-4 py-2.5 text-sm font-mono"
             min="1"
+            placeholder="0.00"
             step="0.01"
             type="number"
-            placeholder="0.00"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
           />
@@ -153,7 +175,9 @@ export default function CashMovementForm({
 
         {/* Descripción */}
         <label className="block">
-          <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.1em] text-default-500">Descripción</span>
+          <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.1em] text-default-500">
+            Descripción
+          </span>
           <textarea
             className="corp-input min-h-[60px] w-full rounded-xl border-divider/25 bg-content1 px-4 py-2.5 text-sm resize-none"
             placeholder="Ej: Pago de sueldos mayo 2026"
@@ -165,15 +189,21 @@ export default function CashMovementForm({
 
       {/* Footer */}
       <div className="mt-6 flex gap-3 border-t border-divider/10 pt-4">
-        <Button className="flex-1" variant="flat" onPress={onClose}>Cancelar</Button>
+        <Button className="flex-1" variant="flat" onPress={onClose}>
+          Cancelar
+        </Button>
         <Button
           className="flex-1"
           color={type === "expense" ? "danger" : "success"}
-          isLoading={submitting}
           isDisabled={!category || !amount || Number(amount) <= 0}
+          isLoading={submitting}
           onPress={handleSubmit}
         >
-          {submitting ? "Guardando..." : type === "expense" ? "Registrar egreso" : "Registrar ingreso"}
+          {submitting
+            ? "Guardando..."
+            : type === "expense"
+              ? "Registrar egreso"
+              : "Registrar ingreso"}
         </Button>
       </div>
     </div>
@@ -182,14 +212,24 @@ export default function CashMovementForm({
   if (!isDesktop) {
     return (
       <div className="fixed inset-0 z-[120] bg-black/45 backdrop-blur-[1px]">
-        <div className="h-[100dvh] w-full max-w-full overflow-hidden bg-background">{content}</div>
+        <div className="h-[100dvh] w-full max-w-full overflow-hidden bg-background">
+          {content}
+        </div>
       </div>
     );
   }
 
   return (
-    <Drawer hideCloseButton isOpen={isOpen} backdrop="opaque" placement="right" scrollBehavior="inside" size="md"
-      onOpenChange={(open: boolean) => { if (!open) onClose(); }}
+    <Drawer
+      hideCloseButton
+      backdrop="opaque"
+      isOpen={isOpen}
+      placement="right"
+      scrollBehavior="inside"
+      size="md"
+      onOpenChange={(open: boolean) => {
+        if (!open) onClose();
+      }}
     >
       <DrawerContent className="h-[100dvh] w-full max-w-lg overflow-x-hidden rounded-none bg-content1 safe-bottom">
         <DrawerBody className="p-0">{content}</DrawerBody>

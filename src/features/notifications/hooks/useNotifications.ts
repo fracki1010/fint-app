@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-
 import api, { AUTH_TOKEN_STORAGE_KEY } from "@shared/api/axios";
 
 export interface NotificationItem {

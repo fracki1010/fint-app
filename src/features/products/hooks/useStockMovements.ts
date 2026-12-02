@@ -1,5 +1,4 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-
 import api from "@shared/api/axios";
 
 export interface StockMovement {

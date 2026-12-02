@@ -20,6 +20,7 @@ export function generateTicketHTML(data: TicketData): string {
   const items = order.items
     .map((item) => {
       const lineTotal = item.quantity * item.price;
+
       return `
       <tr>
         <td style="padding:2px 0">${item.product}</td>
@@ -30,7 +31,9 @@ export function generateTicketHTML(data: TicketData): string {
     .join("");
 
   const showTax = taxRate > 0;
-  const subtotal = showTax ? order.totalAmount / (1 + taxRate / 100) : order.totalAmount;
+  const subtotal = showTax
+    ? order.totalAmount / (1 + taxRate / 100)
+    : order.totalAmount;
   const taxAmount = showTax ? order.totalAmount - subtotal : 0;
 
   return `
@@ -91,6 +94,7 @@ export function generateTicketHTML(data: TicketData): string {
 export function printTicket(data: TicketData): void {
   const html = generateTicketHTML(data);
   const printWindow = window.open("", "_blank", "width=400,height=600");
+
   if (printWindow) {
     printWindow.document.write(html);
     printWindow.document.close();

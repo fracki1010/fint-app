@@ -21,9 +21,13 @@ export function useClientOrders(
     enabled: Boolean(clientId) && enabled,
     staleTime: 30_000,
     queryFn: async () => {
-      const response = await api.get<ClientOrdersPage>(`/clients/${clientId}/orders`, {
-        params: { page, limit },
-      });
+      const response = await api.get<ClientOrdersPage>(
+        `/clients/${clientId}/orders`,
+        {
+          params: { page, limit },
+        },
+      );
+
       return response.data;
     },
   });

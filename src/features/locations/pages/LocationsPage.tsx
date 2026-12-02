@@ -1,6 +1,20 @@
+import type {
+  LocationKind,
+  TransferPaymentMethod,
+} from "@features/locations/types";
+
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRightLeft, CheckCircle2, Loader2, MapPin, Package, Plus, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRightLeft,
+  CheckCircle2,
+  Loader2,
+  MapPin,
+  Package,
+  Plus,
+  X,
+} from "lucide-react";
 import { usePermissions } from "@features/auth/hooks/usePermissions";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { useProducts } from "@features/products/hooks/useProducts";
@@ -11,8 +25,9 @@ import {
   useLocations,
   useTransferStock,
 } from "@features/locations/hooks/useLocations";
-import ProductSearchSelect, { type SearchableProduct } from "@features/locations/components/ProductSearchSelect";
-import type { LocationKind, TransferPaymentMethod } from "@features/locations/types";
+import ProductSearchSelect, {
+  type SearchableProduct,
+} from "@features/locations/components/ProductSearchSelect";
 
 type ActionKind = "create" | "load" | "transfer";
 
@@ -40,8 +55,12 @@ const submitClass =
   "w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50";
 
 const errorMessage = (error: unknown, fallback: string) => {
-  const data = (error as { response?: { data?: { error?: { message?: string }; message?: string } } })
-    ?.response?.data;
+  const data = (
+    error as {
+      response?: { data?: { error?: { message?: string }; message?: string } };
+    }
+  )?.response?.data;
+
   return data?.error?.message ?? data?.message ?? fallback;
 };
 
@@ -61,20 +80,32 @@ function ActionDrawer({
 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+
     window.addEventListener("keydown", onKey);
+
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={title}>
-      <button type="button" aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-black/40" />
+    <div
+      aria-label={title}
+      aria-modal="true"
+      className="fixed inset-0 z-50 flex justify-end"
+      role="dialog"
+    >
+      <button
+        aria-label="Cerrar"
+        className="absolute inset-0 bg-black/40"
+        type="button"
+        onClick={onClose}
+      />
       <div className="relative flex h-full w-full flex-col bg-content1 shadow-2xl lg:max-w-md">
         <div className="flex items-center justify-between border-b border-divider px-5 py-4">
           <h2 className="text-base font-bold text-foreground">{title}</h2>
           <button
+            className="flex h-8 w-8 items-center justify-center rounded-xl text-default-400 transition hover:bg-content2 hover:text-foreground"
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-xl text-default-400 transition hover:bg-content2 hover:text-foreground"
           >
             <X size={18} />
           </button>
@@ -82,8 +113,11 @@ function ActionDrawer({
         <div className="flex-1 overflow-y-auto p-5">{children}</div>
 
         {busy && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-content1/80" role="status">
-            <Loader2 size={32} className="animate-spin text-primary" />
+          <div
+            className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-content1/80"
+            role="status"
+          >
+            <Loader2 className="animate-spin text-primary" size={32} />
             <p className="text-sm font-semibold text-foreground">{busyText}</p>
           </div>
         )}
@@ -93,21 +127,39 @@ function ActionDrawer({
 }
 
 // Confirmation shown once an action has been saved.
-function ResultModal({ result, onClose }: { result: ResultState; onClose: () => void }) {
+function ResultModal({
+  result,
+  onClose,
+}: {
+  result: ResultState;
+  onClose: () => void;
+}) {
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={result.title}>
-      <button type="button" aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-black/50" />
+    <div
+      aria-label={result.title}
+      aria-modal="true"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4"
+      role="dialog"
+    >
+      <button
+        aria-label="Cerrar"
+        className="absolute inset-0 bg-black/50"
+        type="button"
+        onClick={onClose}
+      />
       <div className="relative w-full max-w-sm space-y-4 rounded-2xl border border-divider bg-content1 p-6 shadow-2xl">
         <div className="flex items-center gap-3">
-          <CheckCircle2 size={28} className="text-success" />
-          <h2 className="text-base font-bold text-foreground">{result.title}</h2>
+          <CheckCircle2 className="text-success" size={28} />
+          <h2 className="text-base font-bold text-foreground">
+            {result.title}
+          </h2>
         </div>
         <ul className="space-y-1 text-sm text-default-600">
           {result.lines.map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
-        <button type="button" onClick={onClose} className={submitClass}>
+        <button className={submitClass} type="button" onClick={onClose}>
           Entendido
         </button>
       </div>
@@ -139,17 +191,24 @@ export default function LocationsPage() {
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     const name = newName.trim();
+
     createLocation.mutate(
       { name, kind: newKind, address: newAddress.trim() },
       {
         onSuccess: () => {
-          setResult({ title: "Lugar creado", lines: [`${name} (${KIND_LABELS[newKind]})`] });
+          setResult({
+            title: "Lugar creado",
+            lines: [`${name} (${KIND_LABELS[newKind]})`],
+          });
           setNewName("");
           setNewAddress("");
           closeDrawer();
         },
         onError: (error) =>
-          showToast({ variant: "error", message: errorMessage(error, "No se pudo crear el lugar") }),
+          showToast({
+            variant: "error",
+            message: errorMessage(error, "No se pudo crear el lugar"),
+          }),
       },
     );
   };
@@ -163,10 +222,15 @@ export default function LocationsPage() {
   const handleLoad = (e: React.FormEvent) => {
     e.preventDefault();
     const quantity = Number(loadQuantity);
+
     loadStock.mutate(
       { depositId: loadDepositId, productId: loadProductId, quantity },
       {
-        onSuccess: (data: { product: string; location: string; stock: number }) => {
+        onSuccess: (data: {
+          product: string;
+          location: string;
+          stock: number;
+        }) => {
           setResult({
             title: "Stock cargado",
             lines: [
@@ -178,7 +242,10 @@ export default function LocationsPage() {
           closeDrawer();
         },
         onError: (error) =>
-          showToast({ variant: "error", message: errorMessage(error, "No se pudo cargar el stock") }),
+          showToast({
+            variant: "error",
+            message: errorMessage(error, "No se pudo cargar el stock"),
+          }),
       },
     );
   };
@@ -193,10 +260,16 @@ export default function LocationsPage() {
   const [paidAnswer, setPaidAnswer] = useState<"" | "yes" | "no">("");
   const [paidMethod, setPaidMethod] = useState<TransferPaymentMethod | "">("");
 
-  const originIsBranch = locations.find((l) => l._id === fromId)?.kind === "sucursal";
-  const paidAnswered = !originIsBranch || paidAnswer === "no" || (paidAnswer === "yes" && paidMethod !== "");
+  const originIsBranch =
+    locations.find((l) => l._id === fromId)?.kind === "sucursal";
+  const paidAnswered =
+    !originIsBranch ||
+    paidAnswer === "no" ||
+    (paidAnswer === "yes" && paidMethod !== "");
 
-  const { data: originStock = [], isLoading: originLoading } = useLocationStock(fromId || null);
+  const { data: originStock = [], isLoading: originLoading } = useLocationStock(
+    fromId || null,
+  );
   const { data: destinationStockRows = [] } = useLocationStock(toId || null);
 
   const availableProducts: SearchableProduct[] = useMemo(
@@ -212,11 +285,16 @@ export default function LocationsPage() {
     [originStock],
   );
 
-  const availableForSelected = originStock.find((row) => row.productId === productId)?.stock ?? 0;
+  const availableForSelected =
+    originStock.find((row) => row.productId === productId)?.stock ?? 0;
   const requested = Number(quantity);
   // What the destination already holds, so the owner sees the before and after of the move.
-  const destinationHolds = destinationStockRows.find((row) => row.productId === productId)?.stock ?? 0;
-  const originAfter = Math.max(0, availableForSelected - (requested > 0 ? requested : 0));
+  const destinationHolds =
+    destinationStockRows.find((row) => row.productId === productId)?.stock ?? 0;
+  const originAfter = Math.max(
+    0,
+    availableForSelected - (requested > 0 ? requested : 0),
+  );
   const transferError =
     !quantity || requested <= 0
       ? null
@@ -231,8 +309,15 @@ export default function LocationsPage() {
         ? { paid: true, paymentMethod: paidMethod as TransferPaymentMethod }
         : { paid: false }
       : {};
+
     transfer.mutate(
-      { fromLocationId: fromId, toLocationId: toId, productId, quantity: requested, ...payment },
+      {
+        fromLocationId: fromId,
+        toLocationId: toId,
+        productId,
+        quantity: requested,
+        ...payment,
+      },
       {
         onSuccess: (data: {
           product: string;
@@ -254,20 +339,27 @@ export default function LocationsPage() {
           closeDrawer();
         },
         onError: (error) =>
-          showToast({ variant: "error", message: errorMessage(error, "No se pudo transferir el stock") }),
+          showToast({
+            variant: "error",
+            message: errorMessage(error, "No se pudo transferir el stock"),
+          }),
       },
     );
   };
 
-  const loadProducts: SearchableProduct[] = products.map((p) => ({ _id: p._id, name: p.name, sku: p.sku }));
+  const loadProducts: SearchableProduct[] = products.map((p) => ({
+    _id: p._id,
+    name: p.name,
+    sku: p.sku,
+  }));
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-4 lg:px-6">
       <div className="flex items-center gap-3">
         <button
+          className="flex h-8 w-8 items-center justify-center rounded-xl border border-default-200 text-default-500 transition hover:bg-default-100"
           type="button"
           onClick={() => navigate(-1)}
-          className="flex h-8 w-8 items-center justify-center rounded-xl border border-default-200 text-default-500 transition hover:bg-default-100"
         >
           <ArrowLeft size={16} />
         </button>
@@ -281,53 +373,63 @@ export default function LocationsPage() {
       {isAdmin && (
         <div className="grid gap-3 sm:grid-cols-3">
           <button
+            className="flex items-center gap-3 rounded-2xl border border-default-200 bg-content1 p-4 text-left transition hover:border-primary/40 hover:bg-primary/5"
             type="button"
             onClick={() => setDrawer("create")}
-            className="flex items-center gap-3 rounded-2xl border border-default-200 bg-content1 p-4 text-left transition hover:border-primary/40 hover:bg-primary/5"
           >
-            <Plus size={18} className="text-primary" />
-            <span className="text-sm font-bold text-foreground">Crear lugar</span>
+            <Plus className="text-primary" size={18} />
+            <span className="text-sm font-bold text-foreground">
+              Crear lugar
+            </span>
           </button>
           <button
+            className="flex items-center gap-3 rounded-2xl border border-default-200 bg-content1 p-4 text-left transition hover:border-primary/40 hover:bg-primary/5"
             type="button"
             onClick={() => setDrawer("load")}
-            className="flex items-center gap-3 rounded-2xl border border-default-200 bg-content1 p-4 text-left transition hover:border-primary/40 hover:bg-primary/5"
           >
-            <Package size={18} className="text-primary" />
-            <span className="text-sm font-bold text-foreground">Cargar stock</span>
+            <Package className="text-primary" size={18} />
+            <span className="text-sm font-bold text-foreground">
+              Cargar stock
+            </span>
           </button>
           <button
+            className="flex items-center gap-3 rounded-2xl border border-default-200 bg-content1 p-4 text-left transition hover:border-primary/40 hover:bg-primary/5"
             type="button"
             onClick={() => setDrawer("transfer")}
-            className="flex items-center gap-3 rounded-2xl border border-default-200 bg-content1 p-4 text-left transition hover:border-primary/40 hover:bg-primary/5"
           >
-            <ArrowRightLeft size={18} className="text-primary" />
-            <span className="text-sm font-bold text-foreground">Transferir</span>
+            <ArrowRightLeft className="text-primary" size={18} />
+            <span className="text-sm font-bold text-foreground">
+              Transferir
+            </span>
           </button>
         </div>
       )}
 
       {/* List */}
       <section className="rounded-2xl border border-default-200 bg-content1 p-5 space-y-3">
-        <h2 className="text-sm font-bold text-foreground">Depósitos y sucursales</h2>
+        <h2 className="text-sm font-bold text-foreground">
+          Depósitos y sucursales
+        </h2>
         {isLoading ? (
           <p className="text-sm text-default-500">Cargando lugares...</p>
         ) : locations.length === 0 ? (
-          <p className="text-sm text-default-500">Todavía no hay lugares cargados.</p>
+          <p className="text-sm text-default-500">
+            Todavía no hay lugares cargados.
+          </p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {locations.map((loc) => (
               <button
                 key={loc._id}
+                className={`flex items-start gap-3 rounded-xl border p-4 text-left transition ${"border-divider hover:border-primary/30 hover:bg-primary/5"}`}
                 type="button"
                 onClick={() => navigate(`/locations/${loc._id}`)}
-                className={`flex items-start gap-3 rounded-xl border p-4 text-left transition ${
-                  "border-divider hover:border-primary/30 hover:bg-primary/5"
-                }`}
               >
-                <MapPin size={18} className="mt-0.5 text-primary" />
+                <MapPin className="mt-0.5 text-primary" size={18} />
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-foreground">{loc.name}</p>
+                  <p className="text-sm font-bold text-foreground">
+                    {loc.name}
+                  </p>
                   <p className="text-xs text-default-500">
                     {KIND_LABELS[loc.kind]}
                     {loc.address ? ` · ${loc.address}` : ""}
@@ -340,14 +442,19 @@ export default function LocationsPage() {
       </section>
 
       {isAdmin && drawer === "create" && (
-        <ActionDrawer title="Nuevo lugar" busy={createLocation.isPending} busyText="Creando lugar..." onClose={closeDrawer}>
-          <form onSubmit={handleCreate} className="space-y-3">
+        <ActionDrawer
+          busy={createLocation.isPending}
+          busyText="Creando lugar..."
+          title="Nuevo lugar"
+          onClose={closeDrawer}
+        >
+          <form className="space-y-3" onSubmit={handleCreate}>
             <input
+              required
               className={inputClass}
               placeholder="Nombre"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              required
             />
             <select
               className={inputClass}
@@ -363,7 +470,11 @@ export default function LocationsPage() {
               value={newAddress}
               onChange={(e) => setNewAddress(e.target.value)}
             />
-            <button type="submit" disabled={createLocation.isPending || !newName.trim()} className={submitClass}>
+            <button
+              className={submitClass}
+              disabled={createLocation.isPending || !newName.trim()}
+              type="submit"
+            >
               Crear lugar
             </button>
           </form>
@@ -371,34 +482,51 @@ export default function LocationsPage() {
       )}
 
       {isAdmin && drawer === "load" && (
-        <ActionDrawer title="Cargar stock en un depósito" busy={loadStock.isPending} busyText="Cargando stock..." onClose={closeDrawer}>
-          <form onSubmit={handleLoad} className="space-y-3">
-            <select className={inputClass} value={loadDepositId} onChange={(e) => setLoadDepositId(e.target.value)} required>
+        <ActionDrawer
+          busy={loadStock.isPending}
+          busyText="Cargando stock..."
+          title="Cargar stock en un depósito"
+          onClose={closeDrawer}
+        >
+          <form className="space-y-3" onSubmit={handleLoad}>
+            <select
+              required
+              className={inputClass}
+              value={loadDepositId}
+              onChange={(e) => setLoadDepositId(e.target.value)}
+            >
               <option value="">Depósito</option>
               {deposits.map((l) => (
-                <option key={l._id} value={l._id}>{l.name}</option>
+                <option key={l._id} value={l._id}>
+                  {l.name}
+                </option>
               ))}
             </select>
             <ProductSearchSelect
+              placeholder="Buscar producto para cargar"
               products={loadProducts}
               value={loadProductId}
               onChange={setLoadProductId}
-              placeholder="Buscar producto para cargar"
             />
             <input
+              required
               className={inputClass}
-              type="number"
               min="0"
-              step="any"
               placeholder="Cantidad recibida"
+              step="any"
+              type="number"
               value={loadQuantity}
               onChange={(e) => setLoadQuantity(e.target.value)}
-              required
             />
             <button
-              type="submit"
-              disabled={loadStock.isPending || !loadDepositId || !loadProductId || !(Number(loadQuantity) > 0)}
               className={submitClass}
+              disabled={
+                loadStock.isPending ||
+                !loadDepositId ||
+                !loadProductId ||
+                !(Number(loadQuantity) > 0)
+              }
+              type="submit"
             >
               Cargar stock
             </button>
@@ -407,51 +535,69 @@ export default function LocationsPage() {
       )}
 
       {isAdmin && drawer === "transfer" && (
-        <ActionDrawer title="Transferir stock" busy={transfer.isPending} busyText="Transfiriendo stock..." onClose={closeDrawer}>
-          <form onSubmit={handleTransfer} className="space-y-3">
+        <ActionDrawer
+          busy={transfer.isPending}
+          busyText="Transfiriendo stock..."
+          title="Transferir stock"
+          onClose={closeDrawer}
+        >
+          <form className="space-y-3" onSubmit={handleTransfer}>
             <select
+              required
               className={inputClass}
               value={fromId}
               onChange={(e) => {
                 setFromId(e.target.value);
                 setProductId("");
-                setToId((current) => (current === e.target.value ? "" : current));
+                setToId((current) =>
+                  current === e.target.value ? "" : current,
+                );
                 setPaidAnswer("");
                 setPaidMethod("");
               }}
-              required
             >
               <option value="">Lugar de origen</option>
               {locations.map((l) => (
-                <option key={l._id} value={l._id}>{l.name} ({KIND_LABELS[l.kind]})</option>
+                <option key={l._id} value={l._id}>
+                  {l.name} ({KIND_LABELS[l.kind]})
+                </option>
               ))}
             </select>
-            <select className={inputClass} value={toId} onChange={(e) => setToId(e.target.value)} required>
+            <select
+              required
+              className={inputClass}
+              value={toId}
+              onChange={(e) => setToId(e.target.value)}
+            >
               <option value="">Lugar de destino</option>
               {locations
                 .filter((l) => l._id !== fromId)
                 .map((l) => (
-                  <option key={l._id} value={l._id}>{l.name} ({KIND_LABELS[l.kind]})</option>
+                  <option key={l._id} value={l._id}>
+                    {l.name} ({KIND_LABELS[l.kind]})
+                  </option>
                 ))}
             </select>
 
             {originIsBranch && (
               <div className="space-y-2 rounded-xl border border-default-200 p-3">
-                <p className="text-sm font-semibold text-foreground">¿Estos productos ya fueron pagados?</p>
+                <p className="text-sm font-semibold text-foreground">
+                  ¿Estos productos ya fueron pagados?
+                </p>
                 <div className="flex gap-2">
                   {(["yes", "no"] as const).map((answer) => (
                     <button
                       key={answer}
-                      type="button"
-                      onClick={() => {
-                        setPaidAnswer(answer);
-                        if (answer === "no") setPaidMethod("");
-                      }}
                       className={`flex-1 rounded-xl border px-3 py-2 text-sm font-semibold transition ${
                         paidAnswer === answer
                           ? "border-primary bg-primary/10 text-primary"
                           : "border-default-200 text-default-500 hover:bg-default-100"
                       }`}
+                      type="button"
+                      onClick={() => {
+                        setPaidAnswer(answer);
+                        if (answer === "no") setPaidMethod("");
+                      }}
                     >
                       {answer === "yes" ? "Sí" : "No"}
                     </button>
@@ -459,14 +605,20 @@ export default function LocationsPage() {
                 </div>
                 {paidAnswer === "yes" && (
                   <select
+                    required
                     className={inputClass}
                     value={paidMethod}
-                    onChange={(e) => setPaidMethod(e.target.value as TransferPaymentMethod | "")}
-                    required
+                    onChange={(e) =>
+                      setPaidMethod(
+                        e.target.value as TransferPaymentMethod | "",
+                      )
+                    }
                   >
                     <option value="">¿Con qué método?</option>
                     {PAID_METHOD_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>{option.label}</option>
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
                     ))}
                   </select>
                 )}
@@ -484,34 +636,51 @@ export default function LocationsPage() {
             )}
 
             <ProductSearchSelect
+              disabled={!fromId}
+              placeholder={
+                fromId
+                  ? "Buscar producto con stock"
+                  : "Elegí primero el depósito de origen"
+              }
               products={availableProducts}
               value={productId}
               onChange={setProductId}
-              placeholder={fromId ? "Buscar producto con stock" : "Elegí primero el depósito de origen"}
-              disabled={!fromId}
             />
             <div className="space-y-1">
               <input
+                required
                 className={inputClass}
-                type="number"
                 min="0"
-                step="any"
                 placeholder="Cantidad"
+                step="any"
+                type="number"
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
-                required
               />
-              {transferError && <p className="text-xs font-semibold text-danger">{transferError}</p>}
+              {transferError && (
+                <p className="text-xs font-semibold text-danger">
+                  {transferError}
+                </p>
+              )}
               {productId && toId && (
                 <p className="text-xs text-default-500">
-                  Hoy hay {destinationHolds} en el destino. Quedan {originAfter} en el origen después de transferir.
+                  Hoy hay {destinationHolds} en el destino. Quedan {originAfter}{" "}
+                  en el origen después de transferir.
                 </p>
               )}
             </div>
             <button
-              type="submit"
-              disabled={transfer.isPending || !fromId || !toId || !productId || !(requested > 0) || Boolean(transferError) || !paidAnswered}
               className={submitClass}
+              disabled={
+                transfer.isPending ||
+                !fromId ||
+                !toId ||
+                !productId ||
+                !(requested > 0) ||
+                Boolean(transferError) ||
+                !paidAnswered
+              }
+              type="submit"
             >
               Transferir
             </button>
@@ -519,7 +688,9 @@ export default function LocationsPage() {
         </ActionDrawer>
       )}
 
-      {result && <ResultModal result={result} onClose={() => setResult(null)} />}
+      {result && (
+        <ResultModal result={result} onClose={() => setResult(null)} />
+      )}
     </div>
   );
 }

@@ -1,19 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  Building2,
-  ArrowLeft,
-  Loader2,
-  Check,
-  Copy,
-} from "lucide-react";
+import { Building2, ArrowLeft, Loader2, Check, Copy } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@shared/api/axios";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import SuperAdminLayout from "@features/superadmin/components/SuperAdminLayout";
 
-const fmtArs = (n: number) =>
-  "$ " + n.toLocaleString("es-AR");
+const fmtArs = (n: number) => "$ " + n.toLocaleString("es-AR");
 
 const plans = [
   {
@@ -21,7 +14,15 @@ const plans = [
     name: "Edición estándar",
     price: 8000,
     description: "Base operativa para todo negocio",
-    features: ["1 usuario", "200 productos", "500 ventas/mes", "Soporte email", "Cta. cte. clientes/proveedores", "Presupuestos", "Conciliación bancaria"],
+    features: [
+      "1 usuario",
+      "200 productos",
+      "500 ventas/mes",
+      "Soporte email",
+      "Cta. cte. clientes/proveedores",
+      "Presupuestos",
+      "Conciliación bancaria",
+    ],
   },
 ];
 
@@ -60,11 +61,13 @@ export default function TenantCreate() {
         plan: data.plan,
         complements: data.complements,
         passwordType: data.passwordType,
-        customPassword: data.passwordType === "custom" ? data.customPassword : undefined,
+        customPassword:
+          data.passwordType === "custom" ? data.customPassword : undefined,
         sendWelcomeEmail: data.sendWelcomeEmail,
         supportEmail: data.supportEmail || undefined,
         notes: data.notes,
       });
+
       return response.data;
     },
     onSuccess: (data) => {
@@ -98,21 +101,27 @@ export default function TenantCreate() {
         <div className="mx-auto max-w-lg">
           <div className="rounded-2xl border border-success/20 bg-success/5 p-6 text-center">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-success/20">
-              <Check size={32} className="text-success" />
+              <Check className="text-success" size={32} />
             </div>
-            <h2 className="text-xl font-bold text-foreground">¡Tenant Creado!</h2>
+            <h2 className="text-xl font-bold text-foreground">
+              ¡Tenant Creado!
+            </h2>
             <p className="mt-2 text-sm text-default-400">
               El tenant ha sido creado exitosamente. Guarda estas credenciales:
             </p>
 
             <div className="mt-6 space-y-3 rounded-xl border border-divider bg-content1 p-4 text-left">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-default-500">Email</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-default-500">
+                  Email
+                </p>
                 <div className="mt-1 flex items-center gap-2">
-                  <p className="text-sm font-mono text-foreground">{createdCredentials.email}</p>
+                  <p className="text-sm font-mono text-foreground">
+                    {createdCredentials.email}
+                  </p>
                   <button
-                    onClick={() => copyToClipboard(createdCredentials.email)}
                     className="text-default-400 hover:text-foreground"
+                    onClick={() => copyToClipboard(createdCredentials.email)}
                   >
                     <Copy size={14} />
                   </button>
@@ -120,12 +129,18 @@ export default function TenantCreate() {
               </div>
               {createdCredentials.tempPassword && (
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-default-500">Contraseña Temporal</p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-default-500">
+                    Contraseña Temporal
+                  </p>
                   <div className="mt-1 flex items-center gap-2">
-                    <p className="text-sm font-mono text-foreground">{createdCredentials.tempPassword}</p>
+                    <p className="text-sm font-mono text-foreground">
+                      {createdCredentials.tempPassword}
+                    </p>
                     <button
-                      onClick={() => copyToClipboard(createdCredentials.tempPassword!)}
                       className="text-default-400 hover:text-foreground"
+                      onClick={() =>
+                        copyToClipboard(createdCredentials.tempPassword!)
+                      }
                     >
                       <Copy size={14} />
                     </button>
@@ -136,6 +151,7 @@ export default function TenantCreate() {
 
             <div className="mt-6 flex gap-3">
               <button
+                className="flex-1 rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground transition hover:opacity-90"
                 onClick={() => {
                   setShowCredentials(false);
                   setCreatedCredentials(null);
@@ -153,13 +169,12 @@ export default function TenantCreate() {
                     notes: "",
                   });
                 }}
-                className="flex-1 rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground transition hover:opacity-90"
               >
                 Crear Otro
               </button>
               <button
-                onClick={() => navigate("/superadmin/tenants")}
                 className="flex-1 rounded-xl border border-divider bg-content2 py-3 text-sm font-bold text-foreground transition hover:bg-content3"
+                onClick={() => navigate("/superadmin/tenants")}
               >
                 Ver Lista
               </button>
@@ -176,21 +191,25 @@ export default function TenantCreate() {
         {/* Header */}
         <div className="mb-6 flex items-center gap-4">
           <button
-            onClick={() => navigate("/superadmin/tenants")}
             className="flex h-10 w-10 items-center justify-center rounded-xl border border-divider bg-content1 text-default-400 transition hover:text-foreground"
+            onClick={() => navigate("/superadmin/tenants")}
           >
             <ArrowLeft size={18} />
           </button>
           <div>
             <h1 className="text-2xl font-bold text-foreground">Nuevo Tenant</h1>
-            <p className="text-sm text-default-400">Crea una nueva cuenta de cliente</p>
+            <p className="text-sm text-default-400">
+              Crea una nueva cuenta de cliente
+            </p>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form className="space-y-6" onSubmit={handleSubmit}>
           {/* Business Info */}
           <div className="rounded-2xl border border-divider bg-content1 p-6">
-            <h2 className="text-lg font-bold text-foreground">Información del Negocio</h2>
+            <h2 className="text-lg font-bold text-foreground">
+              Información del Negocio
+            </h2>
             <div className="mt-4 grid gap-4">
               <div>
                 <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500">
@@ -198,11 +217,13 @@ export default function TenantCreate() {
                 </label>
                 <input
                   required
-                  type="text"
-                  value={formData.businessName}
-                  onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
                   className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground placeholder:text-default-500 focus:border-primary focus:outline-none"
                   placeholder="Ej: Kiosco El Barato"
+                  type="text"
+                  value={formData.businessName}
+                  onChange={(e) =>
+                    setFormData({ ...formData, businessName: e.target.value })
+                  }
                 />
               </div>
             </div>
@@ -218,11 +239,13 @@ export default function TenantCreate() {
                 </label>
                 <input
                   required
-                  type="text"
-                  value={formData.adminName}
-                  onChange={(e) => setFormData({ ...formData, adminName: e.target.value })}
                   className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground placeholder:text-default-500 focus:border-primary focus:outline-none"
                   placeholder="Juan Pérez"
+                  type="text"
+                  value={formData.adminName}
+                  onChange={(e) =>
+                    setFormData({ ...formData, adminName: e.target.value })
+                  }
                 />
               </div>
               <div>
@@ -231,11 +254,13 @@ export default function TenantCreate() {
                 </label>
                 <input
                   required
-                  type="email"
-                  value={formData.adminEmail}
-                  onChange={(e) => setFormData({ ...formData, adminEmail: e.target.value })}
                   className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground placeholder:text-default-500 focus:border-primary focus:outline-none"
                   placeholder="admin@negocio.com"
+                  type="email"
+                  value={formData.adminEmail}
+                  onChange={(e) =>
+                    setFormData({ ...formData, adminEmail: e.target.value })
+                  }
                 />
               </div>
               <div>
@@ -243,11 +268,13 @@ export default function TenantCreate() {
                   Teléfono
                 </label>
                 <input
-                  type="tel"
-                  value={formData.adminPhone}
-                  onChange={(e) => setFormData({ ...formData, adminPhone: e.target.value })}
                   className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground placeholder:text-default-500 focus:border-primary focus:outline-none"
                   placeholder="+5491123456789"
+                  type="tel"
+                  value={formData.adminPhone}
+                  onChange={(e) =>
+                    setFormData({ ...formData, adminPhone: e.target.value })
+                  }
                 />
               </div>
             </div>
@@ -260,23 +287,32 @@ export default function TenantCreate() {
               {plans.map((plan) => (
                 <button
                   key={plan.id}
-                  type="button"
-                  onClick={() => setFormData({ ...formData, plan: plan.id })}
                   className={`rounded-xl border p-4 text-left transition ${
                     formData.plan === plan.id
                       ? "border-primary bg-primary/10"
                       : "border-divider bg-content2 hover:border-primary/30"
                   }`}
+                  type="button"
+                  onClick={() => setFormData({ ...formData, plan: plan.id })}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-foreground">{plan.name}</span>
-                    <span className="text-lg font-bold text-primary">{fmtArs(plan.price)}</span>
+                    <span className="font-bold text-foreground">
+                      {plan.name}
+                    </span>
+                    <span className="text-lg font-bold text-primary">
+                      {fmtArs(plan.price)}
+                    </span>
                   </div>
-                  <p className="mt-1 text-xs text-default-400">{plan.description}</p>
+                  <p className="mt-1 text-xs text-default-400">
+                    {plan.description}
+                  </p>
                   <ul className="mt-3 space-y-1">
                     {plan.features.map((feature, i) => (
-                      <li key={i} className="flex items-center gap-1.5 text-xs text-default-300">
-                        <Check size={12} className="text-success" />
+                      <li
+                        key={i}
+                        className="flex items-center gap-1.5 text-xs text-default-300"
+                      >
+                        <Check className="text-success" size={12} />
                         {feature}
                       </li>
                     ))}
@@ -292,39 +328,56 @@ export default function TenantCreate() {
             <div className="mt-4 space-y-3">
               <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
                 <button
-                  type="button"
-                  onClick={() => setFormData({ ...formData, passwordType: "auto" })}
                   className={`flex-1 rounded-xl border p-3 text-center transition ${
                     formData.passwordType === "auto"
                       ? "border-primary bg-primary/10"
                       : "border-divider bg-content2"
                   }`}
+                  type="button"
+                  onClick={() =>
+                    setFormData({ ...formData, passwordType: "auto" })
+                  }
                 >
-                  <p className="text-sm font-semibold text-foreground">Auto-generar</p>
-                  <p className="text-xs text-default-400">Sistema crea contraseña segura</p>
+                  <p className="text-sm font-semibold text-foreground">
+                    Auto-generar
+                  </p>
+                  <p className="text-xs text-default-400">
+                    Sistema crea contraseña segura
+                  </p>
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setFormData({ ...formData, passwordType: "custom" })}
                   className={`flex-1 rounded-xl border p-3 text-center transition ${
                     formData.passwordType === "custom"
                       ? "border-primary bg-primary/10"
                       : "border-divider bg-content2"
                   }`}
+                  type="button"
+                  onClick={() =>
+                    setFormData({ ...formData, passwordType: "custom" })
+                  }
                 >
-                  <p className="text-sm font-semibold text-foreground">Personalizada</p>
-                  <p className="text-xs text-default-400">Vos definís la contraseña</p>
+                  <p className="text-sm font-semibold text-foreground">
+                    Personalizada
+                  </p>
+                  <p className="text-xs text-default-400">
+                    Vos definís la contraseña
+                  </p>
                 </button>
               </div>
 
               {formData.passwordType === "custom" && (
                 <div>
                   <input
-                    type="text"
-                    value={formData.customPassword}
-                    onChange={(e) => setFormData({ ...formData, customPassword: e.target.value })}
                     className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground placeholder:text-default-500 focus:border-primary focus:outline-none"
                     placeholder="Ingresa la contraseña"
+                    type="text"
+                    value={formData.customPassword}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        customPassword: e.target.value,
+                      })
+                    }
                   />
                 </div>
               )}
@@ -337,14 +390,23 @@ export default function TenantCreate() {
             <div className="mt-4 space-y-4">
               <label className="flex items-center gap-3">
                 <input
-                  type="checkbox"
                   checked={formData.sendWelcomeEmail}
-                  onChange={(e) => setFormData({ ...formData, sendWelcomeEmail: e.target.checked })}
                   className="h-5 w-5 rounded border-divider bg-background text-primary focus:ring-primary"
+                  type="checkbox"
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      sendWelcomeEmail: e.target.checked,
+                    })
+                  }
                 />
                 <div>
-                  <p className="text-sm font-semibold text-foreground">Enviar email de bienvenida</p>
-                  <p className="text-xs text-default-400">El cliente recibirá un email con sus credenciales</p>
+                  <p className="text-sm font-semibold text-foreground">
+                    Enviar email de bienvenida
+                  </p>
+                  <p className="text-xs text-default-400">
+                    El cliente recibirá un email con sus credenciales
+                  </p>
                 </div>
               </label>
 
@@ -354,14 +416,17 @@ export default function TenantCreate() {
                     Email de Soporte (Remitente)
                   </label>
                   <input
-                    type="email"
-                    value={formData.supportEmail}
-                    onChange={(e) => setFormData({ ...formData, supportEmail: e.target.value })}
                     className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground placeholder:text-default-500 focus:border-primary focus:outline-none"
                     placeholder="soporte@mi-dominio.com"
+                    type="email"
+                    value={formData.supportEmail}
+                    onChange={(e) =>
+                      setFormData({ ...formData, supportEmail: e.target.value })
+                    }
                   />
                   <p className="mt-1.5 text-xs text-default-400">
-                    El email de bienvenida se enviará desde esta dirección. Si lo dejás vacío, se usará el valor por defecto del sistema.
+                    El email de bienvenida se enviará desde esta dirección. Si
+                    lo dejás vacío, se usará el valor por defecto del sistema.
                   </p>
                 </div>
               )}
@@ -371,11 +436,13 @@ export default function TenantCreate() {
                   Notas Internas
                 </label>
                 <textarea
-                  rows={3}
-                  value={formData.notes}
-                  onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground placeholder:text-default-500 focus:border-primary focus:outline-none"
                   placeholder="Notas para referencia interna..."
+                  rows={3}
+                  value={formData.notes}
+                  onChange={(e) =>
+                    setFormData({ ...formData, notes: e.target.value })
+                  }
                 />
               </div>
             </div>
@@ -384,20 +451,20 @@ export default function TenantCreate() {
           {/* Submit */}
           <div className="flex flex-col gap-3 sm:flex-row">
             <button
+              className="rounded-xl border border-divider bg-content2 px-6 py-3 text-sm font-bold text-foreground transition hover:bg-content3"
               type="button"
               onClick={() => navigate("/superadmin/tenants")}
-              className="rounded-xl border border-divider bg-content2 px-6 py-3 text-sm font-bold text-foreground transition hover:bg-content3"
             >
               Cancelar
             </button>
             <button
-              type="submit"
-              disabled={createTenantMutation.isPending}
               className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
+              disabled={createTenantMutation.isPending}
+              type="submit"
             >
               {createTenantMutation.isPending ? (
                 <>
-                  <Loader2 size={18} className="animate-spin" />
+                  <Loader2 className="animate-spin" size={18} />
                   Creando...
                 </>
               ) : (

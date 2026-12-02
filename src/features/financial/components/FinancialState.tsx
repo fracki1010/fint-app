@@ -10,7 +10,9 @@ export function FinancialErrorState({ message }: { message: string }) {
     <div className="financial-card flex items-start gap-3 border-danger/30">
       <AlertTriangle className="financial-icon mt-0.5 text-danger" />
       <div>
-        <p className="text-sm font-semibold text-danger">No se pudieron cargar los datos financieros</p>
+        <p className="text-sm font-semibold text-danger">
+          No se pudieron cargar los datos financieros
+        </p>
         <p className="mt-1 text-sm text-default-500">{message}</p>
       </div>
     </div>

@@ -1,10 +1,10 @@
+import type { PriceTierConfig } from "@shared/types";
+
 import { useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-
 import api from "@shared/api/axios";
 import { useThemeStore } from "@shared/stores/themeStore";
 import { setGlobalCurrency } from "@shared/utils/currency";
-import type { PriceTierConfig } from "@shared/types";
 
 export interface Setting {
   _id: string;

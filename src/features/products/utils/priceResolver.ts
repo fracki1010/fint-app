@@ -11,7 +11,7 @@ import { formatCompactCurrency } from "@shared/utils/currency";
  */
 export function resolveProductPrice(
   product: Product | null | undefined,
-  tier: PriceTier = "retail"
+  tier: PriceTier = "retail",
 ): number {
   if (!product) {
     return 0;
@@ -20,6 +20,7 @@ export function resolveProductPrice(
   // Check priceTiers first
   if (product.priceTiers) {
     const tierPrice = product.priceTiers[tier];
+
     if (tierPrice !== undefined && tierPrice > 0) {
       return tierPrice;
     }
@@ -27,6 +28,7 @@ export function resolveProductPrice(
     // Fallback to retail if requested tier is not available
     if (tier !== "retail") {
       const retailPrice = product.priceTiers.retail;
+
       if (retailPrice !== undefined && retailPrice > 0) {
         return retailPrice;
       }
@@ -52,9 +54,10 @@ export function resolveProductPrice(
 export function formatProductPrice(
   product: Product | null | undefined,
   tier: PriceTier = "retail",
-  currency: string = "USD"
+  currency: string = "USD",
 ): string {
   const price = resolveProductPrice(product, tier);
+
   return formatCompactCurrency(price, currency);
 }
 
@@ -82,7 +85,7 @@ export function calculateMargin(tierPrice: number, costPrice: number): number {
  * @returns Object with tier names and their prices
  */
 export function getAvailableTierPrices(
-  product: Product | null | undefined
+  product: Product | null | undefined,
 ): Partial<PriceTiers> {
   if (!product?.priceTiers) {
     return {};
@@ -92,6 +95,7 @@ export function getAvailableTierPrices(
 
   (Object.keys(product.priceTiers) as PriceTier[]).forEach((tier) => {
     const price = product.priceTiers?.[tier];
+
     if (price !== undefined && price > 0) {
       available[tier] = price;
     }
@@ -112,7 +116,7 @@ export function hasTierPrices(product: Product | null | undefined): boolean {
   }
 
   return (Object.values(product.priceTiers) as number[]).some(
-    (price) => price !== undefined && price > 0
+    (price) => price !== undefined && price > 0,
   );
 }
 
@@ -125,7 +129,7 @@ export function hasTierPrices(product: Product | null | undefined): boolean {
  */
 export function getTierDisplayName(
   tier: PriceTier,
-  config?: { name?: string; enabled?: boolean }
+  config?: { name?: string; enabled?: boolean },
 ): string {
   if (config?.name) {
     return config.name;

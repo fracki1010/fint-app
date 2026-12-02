@@ -1,12 +1,16 @@
+import type { Receipt } from "@shared/types";
+
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@shared/api/axios";
-import type { Receipt } from "@shared/types";
 
 export function useReceipts(purchaseId?: string) {
   return useQuery({
     queryKey: ["receipts", purchaseId],
     queryFn: async () => {
-      const response = await api.get<Receipt[]>(`/purchases/${purchaseId}/receipts`);
+      const response = await api.get<Receipt[]>(
+        `/purchases/${purchaseId}/receipts`,
+      );
+
       return response.data;
     },
     enabled: Boolean(purchaseId),
@@ -40,12 +44,17 @@ export function useCreateReceipt() {
         `/purchases/${purchaseId}/receive`,
         data,
       );
+
       return response.data;
     },
     onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["receipts", variables.purchaseId] });
+      queryClient.invalidateQueries({
+        queryKey: ["receipts", variables.purchaseId],
+      });
       queryClient.invalidateQueries({ queryKey: ["purchases"] });
-      queryClient.invalidateQueries({ queryKey: ["purchase", variables.purchaseId] });
+      queryClient.invalidateQueries({
+        queryKey: ["purchase", variables.purchaseId],
+      });
     },
   });
 }

@@ -1,4 +1,10 @@
-export type UserRole = "admin" | "ventas" | "deposito" | "contabilidad" | "lectura" | "sucursal";
+export type UserRole =
+  | "admin"
+  | "ventas"
+  | "deposito"
+  | "contabilidad"
+  | "lectura"
+  | "sucursal";
 
 export interface TenantInfo {
   _id: string;

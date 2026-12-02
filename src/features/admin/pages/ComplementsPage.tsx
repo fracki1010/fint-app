@@ -17,12 +17,10 @@ import {
   MessageCircle,
   MapPin,
 } from "lucide-react";
-
 import { useComplementCatalog } from "@features/complements/hooks/useComplementCatalog";
 import { APP_BASE } from "@shared/config/complementConfig";
 
-const fmtArs = (n: number) =>
-  "$ " + n.toLocaleString("es-AR");
+const fmtArs = (n: number) => "$ " + n.toLocaleString("es-AR");
 
 const FEATURE_LABELS_ES: Record<string, string> = {
   client_account: "Cuenta corriente clientes",
@@ -69,15 +67,17 @@ export default function ComplementsPage() {
         {/* Header */}
         <div className="flex items-center gap-3">
           <button
-            type="button"
             className="flex h-8 w-8 items-center justify-center rounded-xl border border-default-200 text-default-500 transition hover:bg-default-100"
+            type="button"
             onClick={() => navigate(-1)}
           >
             <ArrowLeft size={16} />
           </button>
           <div>
             <p className="section-kicker">Tu plan</p>
-            <h1 className="text-xl font-bold text-foreground">Complementos disponibles</h1>
+            <h1 className="text-xl font-bold text-foreground">
+              Complementos disponibles
+            </h1>
           </div>
         </div>
 
@@ -89,11 +89,16 @@ export default function ComplementsPage() {
             </div>
             <div className="flex-1">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold text-foreground">Edición estándar</h2>
-                <span className="text-lg font-bold text-primary">{fmtArs(catalog?.appBasePrice || APP_BASE.price)}/mes</span>
+                <h2 className="text-lg font-bold text-foreground">
+                  Edición estándar
+                </h2>
+                <span className="text-lg font-bold text-primary">
+                  {fmtArs(catalog?.appBasePrice || APP_BASE.price)}/mes
+                </span>
               </div>
               <p className="mt-1 text-sm text-default-500">
-                Incluido en todos los planes. Todo lo esencial para arrancar y operar tu negocio.
+                Incluido en todos los planes. Todo lo esencial para arrancar y
+                operar tu negocio.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {APP_BASE.features.map((f) => (
@@ -116,14 +121,17 @@ export default function ComplementsPage() {
               <Sparkles size={24} />
             </div>
             <div className="flex-1">
-              <h3 className="text-base font-bold text-foreground">¿Necesitás más funcionalidades?</h3>
+              <h3 className="text-base font-bold text-foreground">
+                ¿Necesitás más funcionalidades?
+              </h3>
               <p className="mt-1 text-sm text-default-500">
-                Contactá a nuestro equipo de soporte y te ayudamos a elegir los complementos ideales para tu negocio.
+                Contactá a nuestro equipo de soporte y te ayudamos a elegir los
+                complementos ideales para tu negocio.
               </p>
             </div>
             <button
-              type="button"
               className="shrink-0 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-600"
+              type="button"
             >
               Contactar soporte
             </button>
@@ -132,11 +140,12 @@ export default function ComplementsPage() {
 
         {/* Complements Grid */}
         {loading ? (
-          <SkeletonRowList rows={4} lines={2} leading="tile" />
+          <SkeletonRowList leading="tile" lines={2} rows={4} />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {(catalog?.complements || []).map((comp) => {
               const Icon = COMPLEMENT_ICONS[comp.id] || Zap;
+
               return (
                 <div
                   key={comp.id}
@@ -148,8 +157,12 @@ export default function ComplementsPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-bold text-foreground">{comp.name}</h3>
-                        <span className="text-sm font-bold text-primary">{fmtArs(comp.price)}/mes</span>
+                        <h3 className="text-sm font-bold text-foreground">
+                          {comp.name}
+                        </h3>
+                        <span className="text-sm font-bold text-primary">
+                          {fmtArs(comp.price)}/mes
+                        </span>
                       </div>
                       <p className="mt-2 text-xs text-default-500 leading-relaxed">
                         {comp.description || comp.features.join(", ")}

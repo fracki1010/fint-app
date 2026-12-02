@@ -16,7 +16,6 @@ import { Input } from "@heroui/input";
 import { Select, SelectItem } from "@heroui/select";
 import { Autocomplete, AutocompleteItem } from "@heroui/autocomplete";
 import { useNavigate } from "react-router-dom";
-
 import { useStockMovements } from "@features/products/hooks/useStockMovements";
 import { useProducts } from "@features/products/hooks/useProducts";
 import { useSettings } from "@features/settings/hooks/useSettings";
@@ -46,7 +45,9 @@ export default function MovementsPage() {
   const [showNewMovement, setShowNewMovement] = useState(false);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const activeFilterCount =
-    (selectedProduct ? 1 : 0) + (selectedType ? 1 : 0) + (selectedSource ? 1 : 0);
+    (selectedProduct ? 1 : 0) +
+    (selectedType ? 1 : 0) +
+    (selectedSource ? 1 : 0);
   const [newProduct, setNewProduct] = useState<string>("");
   const [newType, setNewType] = useState<
     "ENTRADA" | "SALIDA" | "MERMA" | "AJUSTE"
@@ -219,59 +220,59 @@ export default function MovementsPage() {
         </button>
 
         {showMobileFilters && (
-        <div className="mt-3 grid grid-cols-1 gap-3">
-          <Autocomplete
-            isClearable
-            className="w-full"
-            placeholder="Producto"
-            selectedKey={selectedProduct || null}
-            variant="bordered"
-            onSelectionChange={(key) =>
-              setSelectedProduct(key ? String(key) : "")
-            }
-          >
-            {products.map((product) => (
-              <AutocompleteItem key={product._id}>
-                {product.name}
-              </AutocompleteItem>
-            ))}
-          </Autocomplete>
-
-          <Select
-            className="w-full"
-            placeholder="Tipo de movimiento"
-            selectedKeys={selectedType ? [selectedType] : []}
-            variant="bordered"
-            onSelectionChange={(keys) =>
-              setSelectedType(Array.from(keys)[0] as string)
-            }
-          >
-            <SelectItem key="ENTRADA">Entrada</SelectItem>
-            <SelectItem key="SALIDA">Salida</SelectItem>
-            <SelectItem key="MERMA">Merma</SelectItem>
-            <SelectItem key="AJUSTE">Ajuste</SelectItem>
-          </Select>
-
-          <div className="grid grid-cols-2 gap-3">
-            <Select
+          <div className="mt-3 grid grid-cols-1 gap-3">
+            <Autocomplete
+              isClearable
               className="w-full"
-              placeholder="Fuente"
-              selectedKeys={selectedSource ? [selectedSource] : []}
+              placeholder="Producto"
+              selectedKey={selectedProduct || null}
               variant="bordered"
-              onSelectionChange={(keys) =>
-                setSelectedSource(Array.from(keys)[0] as string)
+              onSelectionChange={(key) =>
+                setSelectedProduct(key ? String(key) : "")
               }
             >
-              <SelectItem key="WhatsApp">WhatsApp</SelectItem>
-              <SelectItem key="Dashboard">Dashboard</SelectItem>
-              <SelectItem key="Sistema">Sistema</SelectItem>
+              {products.map((product) => (
+                <AutocompleteItem key={product._id}>
+                  {product.name}
+                </AutocompleteItem>
+              ))}
+            </Autocomplete>
+
+            <Select
+              className="w-full"
+              placeholder="Tipo de movimiento"
+              selectedKeys={selectedType ? [selectedType] : []}
+              variant="bordered"
+              onSelectionChange={(keys) =>
+                setSelectedType(Array.from(keys)[0] as string)
+              }
+            >
+              <SelectItem key="ENTRADA">Entrada</SelectItem>
+              <SelectItem key="SALIDA">Salida</SelectItem>
+              <SelectItem key="MERMA">Merma</SelectItem>
+              <SelectItem key="AJUSTE">Ajuste</SelectItem>
             </Select>
 
-            <Button className="h-full" variant="flat" onClick={clearFilters}>
-              Limpiar filtros
-            </Button>
+            <div className="grid grid-cols-2 gap-3">
+              <Select
+                className="w-full"
+                placeholder="Fuente"
+                selectedKeys={selectedSource ? [selectedSource] : []}
+                variant="bordered"
+                onSelectionChange={(keys) =>
+                  setSelectedSource(Array.from(keys)[0] as string)
+                }
+              >
+                <SelectItem key="WhatsApp">WhatsApp</SelectItem>
+                <SelectItem key="Dashboard">Dashboard</SelectItem>
+                <SelectItem key="Sistema">Sistema</SelectItem>
+              </Select>
+
+              <Button className="h-full" variant="flat" onClick={clearFilters}>
+                Limpiar filtros
+              </Button>
+            </div>
           </div>
-        </div>
         )}
 
         {statusMessage && (
@@ -341,10 +342,7 @@ export default function MovementsPage() {
                 variant="bordered"
                 onSelectionChange={(keys) =>
                   setNewSource(
-                    Array.from(keys)[0] as
-                      | "WhatsApp"
-                      | "Dashboard"
-                      | "Sistema",
+                    Array.from(keys)[0] as "WhatsApp" | "Dashboard" | "Sistema",
                   )
                 }
               >
@@ -407,10 +405,10 @@ export default function MovementsPage() {
           <div className="w-56">
             <Input
               placeholder="Buscar..."
-              startContent={<Search size={15} className="text-default-400" />}
+              size="sm"
+              startContent={<Search className="text-default-400" size={15} />}
               value={searchQuery}
               variant="bordered"
-              size="sm"
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
@@ -503,7 +501,9 @@ export default function MovementsPage() {
 
         {showNewMovement && (
           <div className="mt-4 rounded-2xl border border-divider/30 bg-content2/40 p-5 space-y-3">
-            <h3 className="text-sm font-bold text-foreground">Nuevo movimiento</h3>
+            <h3 className="text-sm font-bold text-foreground">
+              Nuevo movimiento
+            </h3>
             <div className="flex gap-3 items-end">
               <div className="w-56">
                 <Select
@@ -550,10 +550,10 @@ export default function MovementsPage() {
                 <Input
                   min={1}
                   placeholder="Cant."
-                  type="number"
                   size="sm"
-                  variant="bordered"
+                  type="number"
                   value={String(newQuantity)}
+                  variant="bordered"
                   onChange={(e) => setNewQuantity(Number(e.target.value))}
                 />
               </div>
@@ -583,8 +583,8 @@ export default function MovementsPage() {
                 <Input
                   placeholder="Razon (opcional)"
                   size="sm"
-                  variant="bordered"
                   value={newReason}
+                  variant="bordered"
                   onChange={(e) => setNewReason(e.target.value)}
                 />
               </div>
@@ -636,86 +636,157 @@ export default function MovementsPage() {
               <table className="w-full border-collapse">
                 <thead>
                   <tr className="bg-content2/50">
-                    <th className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-default-500 w-[200px]">Producto / Presentación</th>
-                    <th className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-default-500 w-[100px]">Tipo</th>
-                    <th className="px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-default-500 w-[80px]">Cantidad</th>
-                    <th className="px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-default-500 w-[70px]">Stock</th>
-                    <th className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-default-500">Motivo</th>
-                    <th className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-default-500 w-[100px]">Fuente</th>
-                    <th className="px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-default-500 w-[120px]">Fecha</th>
-                    <th className="px-4 py-3 w-[40px]"></th>
+                    <th className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-default-500 w-[200px]">
+                      Producto / Presentación
+                    </th>
+                    <th className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-default-500 w-[100px]">
+                      Tipo
+                    </th>
+                    <th className="px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-default-500 w-[80px]">
+                      Cantidad
+                    </th>
+                    <th className="px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-default-500 w-[70px]">
+                      Stock
+                    </th>
+                    <th className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-default-500">
+                      Motivo
+                    </th>
+                    <th className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-default-500 w-[100px]">
+                      Fuente
+                    </th>
+                    <th className="px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-default-500 w-[120px]">
+                      Fecha
+                    </th>
+                    <th className="px-4 py-3 w-[40px]" />
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-divider/10">
                   {filteredMovements.map((movement) => {
-                    const isNegative = movement.type === "SALIDA" || movement.type === "MERMA";
+                    const isNegative =
+                      movement.type === "SALIDA" || movement.type === "MERMA";
+
                     return (
-                      <tr key={movement._id} className="transition-colors hover:bg-content2/30 cursor-pointer" onClick={() => navigate(`/movements/${movement._id}`)}>
+                      <tr
+                        key={movement._id}
+                        className="transition-colors hover:bg-content2/30 cursor-pointer"
+                        onClick={() => navigate(`/movements/${movement._id}`)}
+                      >
                         <td className="px-4 py-3">
                           <div className="flex items-start gap-2.5">
-                            <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${isNegative ? "bg-danger" : "bg-success"}`} />
+                            <span
+                              className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${isNegative ? "bg-danger" : "bg-success"}`}
+                            />
                             <div className="min-w-0">
-                              <p className="text-sm font-semibold text-foreground leading-tight">{movement.product.name}</p>
-                              <p className="text-[10px] text-default-400 leading-tight mt-0.5">{movement.product.sku}</p>
+                              <p className="text-sm font-semibold text-foreground leading-tight">
+                                {movement.product.name}
+                              </p>
+                              <p className="text-[10px] text-default-400 leading-tight mt-0.5">
+                                {movement.product.sku}
+                              </p>
                               {movement.presentationName ? (
                                 <div className="mt-1.5 rounded-lg border border-primary/20 bg-primary/5 px-2.5 py-1.5">
                                   <div className="flex items-center gap-1.5">
-                                    <Package size={11} className="text-primary shrink-0" />
-                                    <p className="text-xs font-bold text-primary">{movement.presentationName}</p>
-                                  </div>
-                                  {movement.presentationUnitCost && movement.presentationEquivalentQty && (
-                                    <p className="text-[10px] text-default-500 mt-0.5">
-                                      {formatCompactCurrency(movement.presentationUnitCost, currency)} c/u · {movement.presentationEquivalentQty} {movement.product.unitOfMeasure || "ud"} c/u
+                                    <Package
+                                      className="text-primary shrink-0"
+                                      size={11}
+                                    />
+                                    <p className="text-xs font-bold text-primary">
+                                      {movement.presentationName}
                                     </p>
-                                  )}
+                                  </div>
+                                  {movement.presentationUnitCost &&
+                                    movement.presentationEquivalentQty && (
+                                      <p className="text-[10px] text-default-500 mt-0.5">
+                                        {formatCompactCurrency(
+                                          movement.presentationUnitCost,
+                                          currency,
+                                        )}{" "}
+                                        c/u ·{" "}
+                                        {movement.presentationEquivalentQty}{" "}
+                                        {movement.product.unitOfMeasure || "ud"}{" "}
+                                        c/u
+                                      </p>
+                                    )}
                                 </div>
                               ) : (
-                                <p className="mt-1 text-[10px] italic text-default-400">Producto base</p>
+                                <p className="mt-1 text-[10px] italic text-default-400">
+                                  Producto base
+                                </p>
                               )}
                             </div>
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                            movement.type === "ENTRADA" ? "bg-success/10 text-success" :
-                            movement.type === "SALIDA" ? "bg-danger/10 text-danger" :
-                            movement.type === "MERMA" ? "bg-warning/10 text-warning" :
-                            "bg-primary/10 text-primary"
-                          }`}>
-                            {movement.type === "ENTRADA" ? <ArrowUp size={10} /> :
-                             movement.type === "SALIDA" ? <ArrowDown size={10} /> :
-                             movement.type === "MERMA" ? <Minus size={10} /> :
-                             <RotateCcw size={10} />}
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                              movement.type === "ENTRADA"
+                                ? "bg-success/10 text-success"
+                                : movement.type === "SALIDA"
+                                  ? "bg-danger/10 text-danger"
+                                  : movement.type === "MERMA"
+                                    ? "bg-warning/10 text-warning"
+                                    : "bg-primary/10 text-primary"
+                            }`}
+                          >
+                            {movement.type === "ENTRADA" ? (
+                              <ArrowUp size={10} />
+                            ) : movement.type === "SALIDA" ? (
+                              <ArrowDown size={10} />
+                            ) : movement.type === "MERMA" ? (
+                              <Minus size={10} />
+                            ) : (
+                              <RotateCcw size={10} />
+                            )}
                             {movement.type}
                           </span>
                         </td>
                         <td className="px-4 py-3 text-right">
-                          <span className={`text-sm font-bold tabular-nums ${isNegative ? "text-danger" : "text-success"}`}>
-                            {isNegative ? "−" : "+"}{movement.quantity}
+                          <span
+                            className={`text-sm font-bold tabular-nums ${isNegative ? "text-danger" : "text-success"}`}
+                          >
+                            {isNegative ? "−" : "+"}
+                            {movement.quantity}
                           </span>
                         </td>
                         <td className="px-4 py-3 text-right">
-                          <span className="text-sm font-bold tabular-nums text-foreground">{movement.stockAfter}</span>
+                          <span className="text-sm font-bold tabular-nums text-foreground">
+                            {movement.stockAfter}
+                          </span>
                         </td>
                         <td className="px-4 py-3">
                           <p className="text-sm text-default-500 truncate max-w-[200px]">
                             {movement.reason ? (
-                              <span className="text-foreground">{movement.reason}</span>
+                              <span className="text-foreground">
+                                {movement.reason}
+                              </span>
                             ) : (
                               <span className="italic text-default-400">—</span>
                             )}
                           </p>
                         </td>
                         <td className="px-4 py-3">
-                          <p className="text-sm text-default-500">{movement.source}</p>
+                          <p className="text-sm text-default-500">
+                            {movement.source}
+                          </p>
                         </td>
                         <td className="px-4 py-3 text-right">
                           <p className="text-xs text-default-500 whitespace-nowrap">
-                            {new Date(movement.createdAt).toLocaleString("es-AR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
+                            {new Date(movement.createdAt).toLocaleString(
+                              "es-AR",
+                              {
+                                day: "2-digit",
+                                month: "short",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              },
+                            )}
                           </p>
                         </td>
                         <td className="px-4 py-3">
-                          <ChevronRight size={14} className="text-default-300" />
+                          <ChevronRight
+                            className="text-default-300"
+                            size={14}
+                          />
                         </td>
                       </tr>
                     );
@@ -760,14 +831,25 @@ export default function MovementsPage() {
                         </p>
                         {movement.presentationName ? (
                           <div className="mt-1.5 inline-flex items-center gap-1 rounded-lg bg-primary/5 border border-primary/20 px-2 py-1">
-                            <Package size={10} className="text-primary" />
-                            <span className="text-[11px] font-bold text-primary">{movement.presentationName}</span>
+                            <Package className="text-primary" size={10} />
+                            <span className="text-[11px] font-bold text-primary">
+                              {movement.presentationName}
+                            </span>
                             {movement.presentationUnitCost && (
-                              <span className="text-[10px] text-default-500 ml-1">· {formatCompactCurrency(movement.presentationUnitCost, currency)} c/u</span>
+                              <span className="text-[10px] text-default-500 ml-1">
+                                ·{" "}
+                                {formatCompactCurrency(
+                                  movement.presentationUnitCost,
+                                  currency,
+                                )}{" "}
+                                c/u
+                              </span>
                             )}
                           </div>
                         ) : (
-                          <span className="text-[10px] text-default-400">Producto base</span>
+                          <span className="text-[10px] text-default-400">
+                            Producto base
+                          </span>
                         )}
                       </div>
                     </div>
@@ -776,29 +858,40 @@ export default function MovementsPage() {
                   <div className="grid grid-cols-3 gap-3 mb-3">
                     <div>
                       <p className="text-[10px] text-default-400">Cantidad</p>
-                      <p className={`text-sm font-bold tabular-nums ${movement.type === "SALIDA" || movement.type === "MERMA" ? "text-danger" : "text-success"}`}>
-                        {movement.type === "SALIDA" || movement.type === "MERMA" ? "-" : "+"}{movement.quantity}
+                      <p
+                        className={`text-sm font-bold tabular-nums ${movement.type === "SALIDA" || movement.type === "MERMA" ? "text-danger" : "text-success"}`}
+                      >
+                        {movement.type === "SALIDA" || movement.type === "MERMA"
+                          ? "-"
+                          : "+"}
+                        {movement.quantity}
                       </p>
                     </div>
                     <div>
                       <p className="text-[10px] text-default-400">Stock</p>
-                      <p className="text-sm font-semibold text-foreground tabular-nums">{movement.stockAfter}</p>
+                      <p className="text-sm font-semibold text-foreground tabular-nums">
+                        {movement.stockAfter}
+                      </p>
                     </div>
                     <div>
                       <p className="text-[10px] text-default-400">Fuente</p>
-                      <p className="text-sm text-default-500">{movement.source}</p>
+                      <p className="text-sm text-default-500">
+                        {movement.source}
+                      </p>
                     </div>
                   </div>
 
                   {movement.reason && (
-                    <p className="text-xs text-default-500 mb-2">{movement.reason}</p>
+                    <p className="text-xs text-default-500 mb-2">
+                      {movement.reason}
+                    </p>
                   )}
 
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] text-default-400">
                       {new Date(movement.createdAt).toLocaleString()}
                     </span>
-                    <ChevronRight size={14} className="text-default-300" />
+                    <ChevronRight className="text-default-300" size={14} />
                   </div>
                 </div>
               ))}

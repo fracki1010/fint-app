@@ -1,12 +1,7 @@
 import { SkeletonRowList } from "@shared/components/skeleton/primitives";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  Building2,
-  Search,
-  Plus,
-  ChevronRight,
-} from "lucide-react";
+import { Building2, Search, Plus, ChevronRight } from "lucide-react";
 import { useTenants } from "@features/superadmin/hooks/useSuperAdmin";
 import SuperAdminLayout from "@features/superadmin/components/SuperAdminLayout";
 
@@ -52,12 +47,15 @@ export default function TenantList() {
           <div>
             <h1 className="text-2xl font-bold text-foreground">Tenants</h1>
             <p className="text-sm text-default-400">
-              {pagination.total} {pagination.total === 1 ? "tenant registrado" : "tenants registrados"}
+              {pagination.total}{" "}
+              {pagination.total === 1
+                ? "tenant registrado"
+                : "tenants registrados"}
             </p>
           </div>
           <Link
-            to="/superadmin/tenants/new"
             className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground transition hover:opacity-90"
+            to="/superadmin/tenants/new"
           >
             <Plus size={18} />
             Nuevo Tenant
@@ -67,18 +65,18 @@ export default function TenantList() {
         {/* Filters */}
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex flex-1 items-center gap-2 rounded-xl border border-divider bg-content1 px-3 py-2">
-            <Search size={16} className="text-default-400" />
+            <Search className="text-default-400" size={16} />
             <input
-              type="text"
+              className="flex-1 bg-transparent text-sm text-foreground placeholder:text-default-500 focus:outline-none"
               placeholder="Buscar por nombre..."
+              type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="flex-1 bg-transparent text-sm text-foreground placeholder:text-default-500 focus:outline-none"
             />
             {search && (
               <button
-                onClick={() => setSearch("")}
                 className="text-default-400 hover:text-foreground"
+                onClick={() => setSearch("")}
               >
                 ×
               </button>
@@ -86,9 +84,9 @@ export default function TenantList() {
           </div>
 
           <select
+            className="rounded-xl border border-divider bg-content1 px-3 py-2 text-sm text-foreground focus:outline-none"
             value={planFilter}
             onChange={(e) => setPlanFilter(e.target.value)}
-            className="rounded-xl border border-divider bg-content1 px-3 py-2 text-sm text-foreground focus:outline-none"
           >
             <option value="">Todos los planes</option>
             <option value="app_base">Edición estándar</option>
@@ -98,9 +96,9 @@ export default function TenantList() {
           </select>
 
           <select
+            className="rounded-xl border border-divider bg-content1 px-3 py-2 text-sm text-foreground focus:outline-none"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-divider bg-content1 px-3 py-2 text-sm text-foreground focus:outline-none"
           >
             <option value="">Todos los estados</option>
             <option value="active">Activo</option>
@@ -112,11 +110,13 @@ export default function TenantList() {
         {/* Table */}
         <div className="rounded-2xl border border-divider bg-content1">
           {loading ? (
-            <SkeletonRowList rows={6} lines={2} leading="circle" />
+            <SkeletonRowList leading="circle" lines={2} rows={6} />
           ) : tenants.length === 0 ? (
             <div className="flex h-64 flex-col items-center justify-center gap-3">
-              <Building2 size={48} className="text-default-300" />
-              <p className="text-lg font-semibold text-default-400">No hay tenants</p>
+              <Building2 className="text-default-300" size={48} />
+              <p className="text-lg font-semibold text-default-400">
+                No hay tenants
+              </p>
               <p className="text-sm text-default-500">
                 {search || planFilter || statusFilter
                   ? "Prueba con otros filtros"
@@ -157,43 +157,63 @@ export default function TenantList() {
                       >
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-3">
-                            <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${planColors[tenant.plan] || planColors.essential}`}>
+                            <div
+                              className={`flex h-10 w-10 items-center justify-center rounded-xl border ${planColors[tenant.plan] || planColors.essential}`}
+                            >
                               <Building2 size={18} />
                             </div>
                             <div>
-                              <p className="text-sm font-semibold text-foreground">{tenant.name}</p>
+                              <p className="text-sm font-semibold text-foreground">
+                                {tenant.name}
+                              </p>
                               {tenant.billing?.email && (
-                                <p className="text-xs text-default-400">{tenant.billing.email}</p>
+                                <p className="text-xs text-default-400">
+                                  {tenant.billing.email}
+                                </p>
                               )}
                             </div>
                           </div>
                         </td>
-                          <td className="hidden sm:table-cell px-5 py-4">
-                          <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${planColors[tenant.plan]?.split(" ")[0] || "bg-default-200/50"} ${planColors[tenant.plan]?.split(" ")[1] || "text-default-500"}`}>
+                        <td className="hidden sm:table-cell px-5 py-4">
+                          <span
+                            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${planColors[tenant.plan]?.split(" ")[0] || "bg-default-200/50"} ${planColors[tenant.plan]?.split(" ")[1] || "text-default-500"}`}
+                          >
                             {planLabels[tenant.plan] || tenant.plan}
                           </span>
                         </td>
                         <td className="px-5 py-4">
-                          <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${statusColors[tenant.status] || statusColors.active}`}>
-                            {tenant.status === "active" ? "Activo" : tenant.status === "suspended" ? "Suspendido" : "Cancelado"}
+                          <span
+                            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${statusColors[tenant.status] || statusColors.active}`}
+                          >
+                            {tenant.status === "active"
+                              ? "Activo"
+                              : tenant.status === "suspended"
+                                ? "Suspendido"
+                                : "Cancelado"}
                           </span>
                         </td>
                         <td className="hidden sm:table-cell px-5 py-4">
                           <div className="text-sm text-foreground">
-                            {tenant.usage?.currentUsers || 0} / {tenant.limits?.maxUsers === Infinity || tenant.limits?.maxUsers === 0 ? "∞" : tenant.limits?.maxUsers}
+                            {tenant.usage?.currentUsers || 0} /{" "}
+                            {tenant.limits?.maxUsers === Infinity ||
+                            tenant.limits?.maxUsers === 0
+                              ? "∞"
+                              : tenant.limits?.maxUsers}
                           </div>
                         </td>
                         <td className="hidden sm:table-cell px-5 py-4">
                           <span className="text-sm text-default-400">
                             {tenant.createdAt
-                              ? new Date(tenant.createdAt).toLocaleDateString("es-AR")
+                              ? new Date(tenant.createdAt).toLocaleDateString(
+                                  "es-AR",
+                                )
                               : "-"}
                           </span>
                         </td>
                         <td className="px-5 py-4">
                           <Link
-                            to={`/superadmin/tenants/${tenant._id}`}
                             className="inline-flex items-center gap-1 rounded-lg bg-content2 px-3 py-1.5 text-xs font-semibold text-default-400 transition hover:bg-content3 hover:text-foreground"
+                            to={`/superadmin/tenants/${tenant._id}`}
                           >
                             Ver
                             <ChevronRight size={14} />
@@ -213,16 +233,18 @@ export default function TenantList() {
                   </p>
                   <div className="flex gap-2">
                     <button
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      disabled={page === 1}
                       className="rounded-lg border border-divider bg-content2 px-3 py-1.5 text-xs font-semibold text-default-400 transition hover:bg-content3 hover:text-foreground disabled:opacity-50"
+                      disabled={page === 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
                     >
                       Anterior
                     </button>
                     <button
-                      onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))}
-                      disabled={page === pagination.pages}
                       className="rounded-lg border border-divider bg-content2 px-3 py-1.5 text-xs font-semibold text-default-400 transition hover:bg-content3 hover:text-foreground disabled:opacity-50"
+                      disabled={page === pagination.pages}
+                      onClick={() =>
+                        setPage((p) => Math.min(pagination.pages, p + 1))
+                      }
                     >
                       Siguiente
                     </button>

@@ -4,12 +4,14 @@
 
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { AgingReportTable } from "./AgingReportTable";
 import { ClientAgingReport, AllClientsAgingReport } from "@shared/types";
+
+import { AgingReportTable } from "./AgingReportTable";
 
 // Mock utility functions
 vi.mock("@shared/utils/currency", () => ({
-  formatCurrency: (amount: number, currency: string) => `$${amount.toLocaleString()}`,
+  formatCurrency: (amount: number, currency: string) =>
+    `$${amount.toLocaleString()}`,
   formatCompactCurrency: (amount: number, currency: string) => `$${amount}`,
 }));
 
@@ -117,25 +119,27 @@ describe("AgingReportTable", () => {
     it("renders client name and total outstanding", () => {
       render(
         <AgingReportTable
-          data={mockSingleClientData}
           currency="ARS"
+          data={mockSingleClientData}
           viewMode="single"
-        />
+        />,
       );
 
       expect(screen.getByText("Test Client")).toBeInTheDocument();
       expect(screen.getByText(/Total adeudado/)).toBeInTheDocument();
       // Same formatting as the currency mock, so the assertion does not depend on the machine locale.
-      expect(screen.getByText(`$${(4100).toLocaleString()}`, { exact: false })).toBeInTheDocument();
+      expect(
+        screen.getByText(`$${(4100).toLocaleString()}`, { exact: false }),
+      ).toBeInTheDocument();
     });
 
     it("displays all aging buckets with correct labels", () => {
       render(
         <AgingReportTable
-          data={mockSingleClientData}
           currency="ARS"
+          data={mockSingleClientData}
           viewMode="single"
-        />
+        />,
       );
 
       expect(screen.getByText("Al día")).toBeInTheDocument();
@@ -148,24 +152,25 @@ describe("AgingReportTable", () => {
     it("displays bucket amounts correctly", () => {
       render(
         <AgingReportTable
-          data={mockSingleClientData}
           currency="ARS"
+          data={mockSingleClientData}
           viewMode="single"
-        />
+        />,
       );
 
       // Check bucket values are displayed
       const amounts = screen.getAllByText(/\$\d+/);
+
       expect(amounts.length).toBeGreaterThan(0);
     });
 
     it("shows warning icon for overdue amounts", () => {
       render(
         <AgingReportTable
-          data={mockSingleClientData}
           currency="ARS"
+          data={mockSingleClientData}
           viewMode="single"
-        />
+        />,
       );
 
       // Client has overdue amounts, should show alert icon
@@ -187,10 +192,10 @@ describe("AgingReportTable", () => {
 
       render(
         <AgingReportTable
-          data={noOverdueData}
           currency="ARS"
+          data={noOverdueData}
           viewMode="single"
-        />
+        />,
       );
 
       expect(screen.getByTestId("icon-clock")).toBeInTheDocument();
@@ -199,13 +204,14 @@ describe("AgingReportTable", () => {
     it("expands to show invoice details when clicked", () => {
       render(
         <AgingReportTable
-          data={mockSingleClientData}
           currency="ARS"
+          data={mockSingleClientData}
           viewMode="single"
-        />
+        />,
       );
 
       const expandButton = screen.getByText(/Ver detalle/);
+
       fireEvent.click(expandButton);
 
       expect(screen.getByText(/Detalle de facturas/)).toBeInTheDocument();
@@ -215,10 +221,10 @@ describe("AgingReportTable", () => {
     it("collapses details when clicked again", () => {
       render(
         <AgingReportTable
-          data={mockSingleClientData}
           currency="ARS"
+          data={mockSingleClientData}
           viewMode="single"
-        />
+        />,
       );
 
       // Expand
@@ -235,24 +241,26 @@ describe("AgingReportTable", () => {
     it("renders summary section with totals", () => {
       render(
         <AgingReportTable
-          data={mockAllClientsData}
           currency="ARS"
+          data={mockAllClientsData}
           viewMode="all"
-        />
+        />,
       );
 
       expect(screen.getByText("Resumen General")).toBeInTheDocument();
       expect(screen.getByText(/Total por cobrar/)).toBeInTheDocument();
-      expect(screen.getByText(`$${(6100).toLocaleString()}`, { exact: false })).toBeInTheDocument();
+      expect(
+        screen.getByText(`$${(6100).toLocaleString()}`, { exact: false }),
+      ).toBeInTheDocument();
     });
 
     it("displays all client rows", () => {
       render(
         <AgingReportTable
-          data={mockAllClientsData}
           currency="ARS"
+          data={mockAllClientsData}
           viewMode="all"
-        />
+        />,
       );
 
       expect(screen.getByText("Client A")).toBeInTheDocument();
@@ -262,10 +270,10 @@ describe("AgingReportTable", () => {
     it("shows client phone numbers", () => {
       render(
         <AgingReportTable
-          data={mockAllClientsData}
           currency="ARS"
+          data={mockAllClientsData}
           viewMode="all"
-        />
+        />,
       );
 
       expect(screen.getByText("5491111111111")).toBeInTheDocument();
@@ -275,10 +283,10 @@ describe("AgingReportTable", () => {
     it("displays credit limit for clients that have one", () => {
       render(
         <AgingReportTable
-          data={mockAllClientsData}
           currency="ARS"
+          data={mockAllClientsData}
           viewMode="all"
-        />
+        />,
       );
 
       expect(screen.getAllByText(/Límite:/)[0]).toBeInTheDocument();
@@ -287,14 +295,15 @@ describe("AgingReportTable", () => {
     it("shows mini progress bars for each client", () => {
       const { container } = render(
         <AgingReportTable
-          data={mockAllClientsData}
           currency="ARS"
+          data={mockAllClientsData}
           viewMode="all"
-        />
+        />,
       );
 
       // Check for progress bar elements (divs with percentage-based widths)
       const progressBars = container.querySelectorAll('[style*="width"]');
+
       expect(progressBars.length).toBeGreaterThan(0);
     });
   });
@@ -303,14 +312,15 @@ describe("AgingReportTable", () => {
     it("applies correct color classes to buckets", () => {
       const { container } = render(
         <AgingReportTable
-          data={mockSingleClientData}
           currency="ARS"
+          data={mockSingleClientData}
           viewMode="single"
-        />
+        />,
       );
 
       // Check that bucket cells have color styling
       const bucketCells = container.querySelectorAll('[class*="bg-"]');
+
       expect(bucketCells.length).toBeGreaterThan(0);
     });
   });
@@ -330,7 +340,9 @@ describe("AgingReportTable", () => {
         entries: [],
       };
 
-      render(<AgingReportTable data={zeroData} currency="ARS" viewMode="single" />);
+      render(
+        <AgingReportTable currency="ARS" data={zeroData} viewMode="single" />,
+      );
 
       expect(screen.getAllByText("$0")[0]).toBeInTheDocument();
     });
@@ -349,7 +361,9 @@ describe("AgingReportTable", () => {
         generatedAt: "2026-02-01T00:00:00Z",
       };
 
-      render(<AgingReportTable data={emptyData} currency="ARS" viewMode="all" />);
+      render(
+        <AgingReportTable currency="ARS" data={emptyData} viewMode="all" />,
+      );
 
       expect(screen.getByText("Resumen General")).toBeInTheDocument();
       expect(screen.getAllByText("$0")[0]).toBeInTheDocument();

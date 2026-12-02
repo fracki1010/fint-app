@@ -1,8 +1,10 @@
+import type { Setting } from "@features/settings/hooks/useSettings";
+
 import { Input } from "@heroui/input";
 import { Select, SelectItem } from "@heroui/select";
-import type { Setting } from "@features/settings/hooks/useSettings";
-import { PriceTierConfigSection } from "./PriceTierConfigSection";
 import { PriceTierConfig } from "@shared/types";
+
+import { PriceTierConfigSection } from "./PriceTierConfigSection";
 
 interface SalesSectionProps {
   formData: Partial<Setting>;

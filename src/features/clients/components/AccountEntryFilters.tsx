@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { X, Filter, Calendar, Search, ArrowDownUp } from "lucide-react";
-
 import { ClientEntryType } from "@shared/types";
 
 export interface AccountFilters {
@@ -27,11 +26,23 @@ export const defaultFilters: AccountFilters = {
   sortOrder: "desc",
 };
 
-const ENTRY_TYPE_OPTIONS: { value: ClientEntryType; label: string; color: string }[] = [
+const ENTRY_TYPE_OPTIONS: {
+  value: ClientEntryType;
+  label: string;
+  color: string;
+}[] = [
   { value: "CHARGE", label: "Cargo", color: "bg-danger/15 text-danger" },
   { value: "PAYMENT", label: "Cobro", color: "bg-success/15 text-success" },
-  { value: "CREDIT_NOTE", label: "Nota de Crédito", color: "bg-primary/15 text-primary" },
-  { value: "DEBIT_NOTE", label: "Nota de Débito", color: "bg-warning/15 text-warning" },
+  {
+    value: "CREDIT_NOTE",
+    label: "Nota de Crédito",
+    color: "bg-primary/15 text-primary",
+  },
+  {
+    value: "DEBIT_NOTE",
+    label: "Nota de Débito",
+    color: "bg-warning/15 text-warning",
+  },
 ];
 
 interface AccountEntryFiltersProps {
@@ -69,7 +80,10 @@ export function AccountEntryFilters({
     }));
   };
 
-  const updateFilter = <K extends keyof AccountFilters>(key: K, value: AccountFilters[K]) => {
+  const updateFilter = <K extends keyof AccountFilters>(
+    key: K,
+    value: AccountFilters[K],
+  ) => {
     setLocalFilters((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -93,8 +107,8 @@ export function AccountEntryFilters({
             className="min-w-0 flex-1 bg-transparent text-sm text-foreground placeholder:text-default-400 focus:outline-none"
             placeholder="Buscar por referencia o notas..."
             value={localFilters.search}
-            onChange={(e) => updateFilter("search", e.target.value)}
             onBlur={handleApply}
+            onChange={(e) => updateFilter("search", e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleApply()}
           />
           {localFilters.search && (
@@ -163,8 +177,8 @@ export function AccountEntryFilters({
                 className="w-full rounded-xl border border-white/10 bg-content1 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
                 type="date"
                 value={localFilters.dateFrom}
-                onChange={(e) => updateFilter("dateFrom", e.target.value)}
                 onBlur={handleApply}
+                onChange={(e) => updateFilter("dateFrom", e.target.value)}
               />
             </div>
             <div>
@@ -176,8 +190,8 @@ export function AccountEntryFilters({
                 className="w-full rounded-xl border border-white/10 bg-content1 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
                 type="date"
                 value={localFilters.dateTo}
-                onChange={(e) => updateFilter("dateTo", e.target.value)}
                 onBlur={handleApply}
+                onChange={(e) => updateFilter("dateTo", e.target.value)}
               />
             </div>
           </div>
@@ -195,8 +209,8 @@ export function AccountEntryFilters({
                 step="0.01"
                 type="number"
                 value={localFilters.minAmount}
-                onChange={(e) => updateFilter("minAmount", e.target.value)}
                 onBlur={handleApply}
+                onChange={(e) => updateFilter("minAmount", e.target.value)}
               />
             </div>
             <div>
@@ -210,8 +224,8 @@ export function AccountEntryFilters({
                 step="0.01"
                 type="number"
                 value={localFilters.maxAmount}
-                onChange={(e) => updateFilter("maxAmount", e.target.value)}
                 onBlur={handleApply}
+                onChange={(e) => updateFilter("maxAmount", e.target.value)}
               />
             </div>
           </div>
@@ -226,8 +240,8 @@ export function AccountEntryFilters({
               placeholder="Ej: Transferencia, Efectivo..."
               type="text"
               value={localFilters.paymentMethod}
-              onChange={(e) => updateFilter("paymentMethod", e.target.value)}
               onBlur={handleApply}
+              onChange={(e) => updateFilter("paymentMethod", e.target.value)}
             />
           </div>
 
@@ -241,8 +255,10 @@ export function AccountEntryFilters({
               <select
                 className="flex-1 rounded-xl border border-white/10 bg-content1 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
                 value={localFilters.sortBy}
-                onChange={(e) => updateFilter("sortBy", e.target.value as "date" | "amount")}
                 onBlur={handleApply}
+                onChange={(e) =>
+                  updateFilter("sortBy", e.target.value as "date" | "amount")
+                }
               >
                 <option value="date">Fecha</option>
                 <option value="amount">Monto</option>
@@ -250,8 +266,10 @@ export function AccountEntryFilters({
               <select
                 className="flex-1 rounded-xl border border-white/10 bg-content1 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
                 value={localFilters.sortOrder}
-                onChange={(e) => updateFilter("sortOrder", e.target.value as "desc" | "asc")}
                 onBlur={handleApply}
+                onChange={(e) =>
+                  updateFilter("sortOrder", e.target.value as "desc" | "asc")
+                }
               >
                 <option value="desc">Mayor primero</option>
                 <option value="asc">Menor primero</option>

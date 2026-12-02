@@ -4,8 +4,8 @@
 
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+
 import { PaymentAllocationModal } from "./PaymentAllocationModal";
-import { ClientAccountEntry } from "@shared/types";
 
 // Mock lucide-react icons
 vi.mock("lucide-react", () => ({
@@ -109,6 +109,7 @@ describe("PaymentAllocationModal", () => {
 
     // Enter payment amount
     const amountInput = screen.getByLabelText(/Monto a pagar/);
+
     fireEvent.change(amountInput, { target: { value: "700" } });
 
     // Should show allocation summary
@@ -123,10 +124,12 @@ describe("PaymentAllocationModal", () => {
     render(<PaymentAllocationModal {...defaultProps} />);
 
     const manualButton = screen.getByText("Manual");
+
     fireEvent.click(manualButton);
 
     // Should show checkboxes for charge selection
     const checkboxes = screen.getAllByRole("checkbox");
+
     expect(checkboxes.length).toBeGreaterThan(0);
   });
 
@@ -138,27 +141,32 @@ describe("PaymentAllocationModal", () => {
 
     // Enter payment amount
     const amountInput = screen.getByLabelText(/Monto a pagar/);
+
     fireEvent.change(amountInput, { target: { value: "1000" } });
 
     // Select first charge
     const checkboxes = screen.getAllByRole("checkbox");
+
     fireEvent.click(checkboxes[0]);
 
     // Should show allocation input for selected charge
     await waitFor(() => {
       const allocationInput = screen.getByPlaceholderText("Monto a asignar");
+
       expect(allocationInput).toBeInTheDocument();
     });
   });
 
   it("shows validation error for invalid payment amount", async () => {
     const onAllocate = vi.fn();
+
     render(
-      <PaymentAllocationModal {...defaultProps} onAllocate={onAllocate} />
+      <PaymentAllocationModal {...defaultProps} onAllocate={onAllocate} />,
     );
 
     // Enter invalid amount
     const amountInput = screen.getByLabelText(/Monto a pagar/);
+
     fireEvent.change(amountInput, { target: { value: "0" } });
 
     // The confirm button is disabled for a non-positive amount, so the click cannot submit.
@@ -169,8 +177,9 @@ describe("PaymentAllocationModal", () => {
 
   it("shows validation error when no charges selected in manual mode", async () => {
     const onAllocate = vi.fn();
+
     render(
-      <PaymentAllocationModal {...defaultProps} onAllocate={onAllocate} />
+      <PaymentAllocationModal {...defaultProps} onAllocate={onAllocate} />,
     );
 
     // Switch to manual mode
@@ -178,6 +187,7 @@ describe("PaymentAllocationModal", () => {
 
     // Enter payment amount
     const amountInput = screen.getByLabelText(/Monto a pagar/);
+
     fireEvent.change(amountInput, { target: { value: "500" } });
 
     // The confirm button is disabled until a charge is selected, so the click cannot submit.
@@ -189,20 +199,24 @@ describe("PaymentAllocationModal", () => {
 
   it("calls onAllocate with correct data on submit", async () => {
     const onAllocate = vi.fn().mockResolvedValue(undefined);
+
     render(
-      <PaymentAllocationModal {...defaultProps} onAllocate={onAllocate} />
+      <PaymentAllocationModal {...defaultProps} onAllocate={onAllocate} />,
     );
 
     // Enter payment details
     const amountInput = screen.getByLabelText(/Monto a pagar/);
+
     fireEvent.change(amountInput, { target: { value: "1000" } });
 
     // Select payment method
     const methodSelect = screen.getByDisplayValue("Efectivo");
+
     fireEvent.change(methodSelect, { target: { value: "transfer" } });
 
     // Enter reference
     const inputs = screen.getAllByRole("textbox");
+
     fireEvent.change(inputs[0], { target: { value: "REF-123" } });
 
     // Click confirm
@@ -214,9 +228,7 @@ describe("PaymentAllocationModal", () => {
         paymentMethod: "transfer",
         reference: "REF-123",
         notes: undefined,
-        allocations: [
-          { entryId: "charge-1", amount: 1000 },
-        ],
+        allocations: [{ entryId: "charge-1", amount: 1000 }],
       });
     });
   });
@@ -230,6 +242,7 @@ describe("PaymentAllocationModal", () => {
 
   it("closes modal on cancel click", () => {
     const onClose = vi.fn();
+
     render(<PaymentAllocationModal {...defaultProps} onClose={onClose} />);
 
     fireEvent.click(screen.getByText("Cancelar"));
@@ -240,6 +253,7 @@ describe("PaymentAllocationModal", () => {
     render(<PaymentAllocationModal {...defaultProps} />);
 
     const amountInput = screen.getByLabelText(/Monto a pagar/);
+
     fireEvent.change(amountInput, { target: { value: "1500" } });
 
     await waitFor(() => {
@@ -251,9 +265,7 @@ describe("PaymentAllocationModal", () => {
   });
 
   it("shows empty state when no pending charges", () => {
-    render(
-      <PaymentAllocationModal {...defaultProps} pendingCharges={[]} />
-    );
+    render(<PaymentAllocationModal {...defaultProps} pendingCharges={[]} />);
 
     expect(screen.getByText("No hay cargos pendientes")).toBeInTheDocument();
   });
@@ -266,15 +278,18 @@ describe("PaymentAllocationModal", () => {
 
     // Enter payment amount
     const amountInput = screen.getByLabelText(/Monto a pagar/);
+
     fireEvent.change(amountInput, { target: { value: "2000" } });
 
     // Select first charge
     const checkboxes = screen.getAllByRole("checkbox");
+
     fireEvent.click(checkboxes[0]);
 
     // Wait for allocation input and enter excessive amount
     await waitFor(() => {
       const allocationInput = screen.getByPlaceholderText("Monto a asignar");
+
       fireEvent.change(allocationInput, { target: { value: "1500" } });
     });
 
@@ -288,14 +303,17 @@ describe("PaymentAllocationModal", () => {
 
   it("resets state when modal reopens", () => {
     const { rerender } = render(
-      <PaymentAllocationModal {...defaultProps} isOpen={false} />
+      <PaymentAllocationModal {...defaultProps} isOpen={false} />,
     );
 
     // Reopen modal
     rerender(<PaymentAllocationModal {...defaultProps} isOpen={true} />);
 
     // Form should be reset
-    const amountInput = screen.getByLabelText(/Monto a pagar/) as HTMLInputElement;
+    const amountInput = screen.getByLabelText(
+      /Monto a pagar/,
+    ) as HTMLInputElement;
+
     expect(amountInput.value).toBe("");
   });
 });

@@ -1,5 +1,4 @@
 import * as React from "react";
-
 import { IconSvgProps } from "@shared/types";
 
 export const Logo: React.FC<IconSvgProps> = ({

@@ -1,13 +1,13 @@
+import type { Voucher } from "@shared/types";
+
 import {
   useQuery,
   useMutation,
   useQueryClient,
   useInfiniteQuery,
 } from "@tanstack/react-query";
-
 import api from "@shared/api/axios";
 import { getErrorMessage } from "@shared/utils/errors";
-import type { Voucher } from "@shared/types";
 
 export type SalesStatus = "Pendiente" | "Confirmada" | "Cancelada";
 export type PaymentStatus = "Pendiente" | "Parcial" | "Pagado";
@@ -165,7 +165,11 @@ export function useOrders(options?: { enabled?: boolean }) {
 
   const bulkCreateOrdersMutation = useMutation({
     mutationFn: async (ordersData: Partial<Order>[]) => {
-      const response = await api.post<{ imported: number; failed: number; errors: Array<{ row: number; error: string }> }>("/orders/bulk", {
+      const response = await api.post<{
+        imported: number;
+        failed: number;
+        errors: Array<{ row: number; error: string }>;
+      }>("/orders/bulk", {
         orders: ordersData,
       });
 
@@ -190,7 +194,10 @@ export function useOrders(options?: { enabled?: boolean }) {
   };
 }
 
-export function useInfiniteOrders(limit = 20, options?: { locationId?: string }) {
+export function useInfiniteOrders(
+  limit = 20,
+  options?: { locationId?: string },
+) {
   const {
     data,
     isLoading,
@@ -206,7 +213,11 @@ export function useInfiniteOrders(limit = 20, options?: { locationId?: string })
       const response = await api.get<PaginatedOrdersResponse | Order[]>(
         "/orders",
         {
-          params: { page: pageParam, limit, ...(options?.locationId ? { location: options.locationId } : {}) },
+          params: {
+            page: pageParam,
+            limit,
+            ...(options?.locationId ? { location: options.locationId } : {}),
+          },
         },
       );
 

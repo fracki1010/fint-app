@@ -5,7 +5,6 @@ import { Button } from "@heroui/button";
 import { Card, CardBody } from "@heroui/card";
 import { Input } from "@heroui/input";
 import { Select, SelectItem } from "@heroui/select";
-
 import { useStockMovements } from "@features/products/hooks/useStockMovements";
 import { Product } from "@shared/types";
 
@@ -35,7 +34,11 @@ const COUNT_DECREASE_REASONS = [
   { key: "recuento", label: "Recuento" },
 ];
 
-export default function QuickStockAdjust({ product, isOpen, onClose }: QuickStockAdjustProps) {
+export default function QuickStockAdjust({
+  product,
+  isOpen,
+  onClose,
+}: QuickStockAdjustProps) {
   const currentStock = product.stock ?? 0;
   const unit = product.unitOfMeasure || "unidades";
 
@@ -51,17 +54,27 @@ export default function QuickStockAdjust({ product, isOpen, onClose }: QuickStoc
 
   // Receive mode: the user says how much arrived.
   const receivedNumber = Number(received);
-  const isValidReceived = received.trim() !== "" && Number.isFinite(receivedNumber) && receivedNumber > 0;
-  const receiveSelected = RECEIVE_REASONS.find((r) => r.key === receiveReason) ?? RECEIVE_REASONS[0];
+  const isValidReceived =
+    received.trim() !== "" &&
+    Number.isFinite(receivedNumber) &&
+    receivedNumber > 0;
+  const receiveSelected =
+    RECEIVE_REASONS.find((r) => r.key === receiveReason) ?? RECEIVE_REASONS[0];
 
   // Count mode: the user says how much is on the shelf; the difference decides the movement.
   const countedNumber = Number(counted);
-  const isValidCount = counted.trim() !== "" && Number.isFinite(countedNumber) && countedNumber >= 0;
+  const isValidCount =
+    counted.trim() !== "" &&
+    Number.isFinite(countedNumber) &&
+    countedNumber >= 0;
   const delta = isValidCount ? countedNumber - currentStock : 0;
-  const countReasons = delta < 0 ? COUNT_DECREASE_REASONS : COUNT_INCREASE_REASONS;
-  const countSelected = countReasons.find((r) => r.key === countReason) ?? countReasons[0];
+  const countReasons =
+    delta < 0 ? COUNT_DECREASE_REASONS : COUNT_INCREASE_REASONS;
+  const countSelected =
+    countReasons.find((r) => r.key === countReason) ?? countReasons[0];
 
-  const canSubmit = mode === "receive" ? isValidReceived : isValidCount && delta !== 0;
+  const canSubmit =
+    mode === "receive" ? isValidReceived : isValidCount && delta !== 0;
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
@@ -77,11 +90,16 @@ export default function QuickStockAdjust({ product, isOpen, onClose }: QuickStoc
         });
       } else {
         const isLoss = delta < 0;
+
         await createMovement({
           product: product._id,
           type: isLoss
-            ? countSelected.key === "merma" ? "MERMA" : "SALIDA"
-            : countSelected.key === "ajuste" ? "AJUSTE" : "ENTRADA",
+            ? countSelected.key === "merma"
+              ? "MERMA"
+              : "SALIDA"
+            : countSelected.key === "ajuste"
+              ? "AJUSTE"
+              : "ENTRADA",
           quantity: Math.abs(delta),
           reason: countSelected.label,
           source: "Dashboard",
@@ -90,7 +108,9 @@ export default function QuickStockAdjust({ product, isOpen, onClose }: QuickStoc
       }
       onClose();
     } catch (err) {
-      const status = (err as { response?: { status?: number } })?.response?.status;
+      const status = (err as { response?: { status?: number } })?.response
+        ?.status;
+
       setError(
         status === 409
           ? "El stock cambió mientras contabas. Cerrá y volvé a abrirlo para ver el número actual."
@@ -101,10 +121,12 @@ export default function QuickStockAdjust({ product, isOpen, onClose }: QuickStoc
 
   const segment = (value: Mode, label: string) => (
     <button
-      type="button"
       className={`flex-1 rounded-xl px-3 py-2 text-xs font-bold transition ${
-        mode === value ? "bg-primary text-primary-foreground" : "bg-content2/60 text-default-500"
+        mode === value
+          ? "bg-primary text-primary-foreground"
+          : "bg-content2/60 text-default-500"
       }`}
+      type="button"
       onClick={() => {
         setMode(value);
         setError(null);
@@ -116,9 +138,16 @@ export default function QuickStockAdjust({ product, isOpen, onClose }: QuickStoc
 
   // Rendered on <body>: inside the page scroll container the sheet was clipped by the bottom bar.
   return createPortal(
-    <div aria-modal="true" className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog">
+    <div
+      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
+      role="dialog"
+    >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={onClose} />
+      <div
+        className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
+        onClick={onClose}
+      />
 
       {/* Modal */}
       <Card className="relative z-10 mx-4 mb-4 w-full max-w-sm rounded-[28px] animate-sheet-up sm:mb-0">
@@ -129,9 +158,14 @@ export default function QuickStockAdjust({ product, isOpen, onClose }: QuickStoc
               <Boxes size={18} />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-foreground">{product.name}</p>
+              <p className="truncate text-sm font-semibold text-foreground">
+                {product.name}
+              </p>
               <p className="text-xs text-default-500">
-                Hoy hay <span className="font-semibold text-foreground">{currentStock} {unit}</span>
+                Hoy hay{" "}
+                <span className="font-semibold text-foreground">
+                  {currentStock} {unit}
+                </span>
               </p>
             </div>
           </div>
@@ -145,12 +179,14 @@ export default function QuickStockAdjust({ product, isOpen, onClose }: QuickStoc
           {mode === "receive" ? (
             <div className="space-y-4">
               <Input
+                endContent={
+                  <span className="text-xs text-default-500">{unit}</span>
+                }
                 label="¿Cuánto llegó?"
-                type="number"
                 min={1}
+                type="number"
                 value={received}
                 variant="bordered"
-                endContent={<span className="text-xs text-default-500">{unit}</span>}
                 onChange={(e) => setReceived(e.target.value)}
               />
               <Select
@@ -159,6 +195,7 @@ export default function QuickStockAdjust({ product, isOpen, onClose }: QuickStoc
                 variant="bordered"
                 onSelectionChange={(keys) => {
                   const selected = keys instanceof Set ? [...keys][0] : keys;
+
                   if (selected) setReceiveReason(String(selected));
                 }}
               >
@@ -182,25 +219,35 @@ export default function QuickStockAdjust({ product, isOpen, onClose }: QuickStoc
           ) : (
             <div className="space-y-4">
               <Input
+                endContent={
+                  <span className="text-xs text-default-500">{unit}</span>
+                }
                 label="¿Cuánto hay ahora?"
-                type="number"
                 min={0}
+                type="number"
                 value={counted}
                 variant="bordered"
-                endContent={<span className="text-xs text-default-500">{unit}</span>}
                 onChange={(e) => setCounted(e.target.value)}
               />
               <div className="rounded-2xl bg-content2/50 px-4 py-3">
                 {!isValidCount ? (
-                  <p className="text-sm text-default-500">Ingresá una cantidad.</p>
+                  <p className="text-sm text-default-500">
+                    Ingresá una cantidad.
+                  </p>
                 ) : delta === 0 ? (
-                  <p className="text-sm text-default-500">Sin cambios: el stock ya coincide.</p>
+                  <p className="text-sm text-default-500">
+                    Sin cambios: el stock ya coincide.
+                  </p>
                 ) : (
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-default-500">
-                      {delta > 0 ? `Entran ${delta} ${unit}` : `Salen ${Math.abs(delta)} ${unit}`}
+                      {delta > 0
+                        ? `Entran ${delta} ${unit}`
+                        : `Salen ${Math.abs(delta)} ${unit}`}
                     </span>
-                    <span className={`font-bold ${delta > 0 ? "text-success" : "text-danger"}`}>
+                    <span
+                      className={`font-bold ${delta > 0 ? "text-success" : "text-danger"}`}
+                    >
                       {delta > 0 ? `+${delta}` : delta}
                     </span>
                   </div>
@@ -213,6 +260,7 @@ export default function QuickStockAdjust({ product, isOpen, onClose }: QuickStoc
                   variant="bordered"
                   onSelectionChange={(keys) => {
                     const selected = keys instanceof Set ? [...keys][0] : keys;
+
                     if (selected) setCountReason(String(selected));
                   }}
                 >
@@ -224,18 +272,26 @@ export default function QuickStockAdjust({ product, isOpen, onClose }: QuickStoc
             </div>
           )}
 
-          {error && <p className="mt-4 text-xs font-semibold text-danger">{error}</p>}
+          {error && (
+            <p className="mt-4 text-xs font-semibold text-danger">{error}</p>
+          )}
 
           {/* Actions */}
           <div className="mt-5 flex gap-3">
-            <Button className="flex-1 h-11 rounded-2xl font-semibold" variant="bordered" onClick={onClose}>
+            <Button
+              className="flex-1 h-11 rounded-2xl font-semibold"
+              variant="bordered"
+              onClick={onClose}
+            >
               Cancelar
             </Button>
             <Button
               className="flex-1 h-11 rounded-2xl font-semibold"
               color="primary"
               isDisabled={!canSubmit || isCreating}
-              startContent={isCreating ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              startContent={
+                isCreating ? <Loader2 className="h-4 w-4 animate-spin" /> : null
+              }
               onClick={handleSubmit}
             >
               {mode === "receive" ? "Guardar entrada" : "Guardar stock"}

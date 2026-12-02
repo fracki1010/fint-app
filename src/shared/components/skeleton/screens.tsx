@@ -1,4 +1,13 @@
-import { Skeleton, SkeletonCard, SkeletonChart, SkeletonKpi, SkeletonPanel, SkeletonRegion, SkeletonRow, SkeletonRowList } from "./primitives";
+import {
+  Skeleton,
+  SkeletonCard,
+  SkeletonChart,
+  SkeletonKpi,
+  SkeletonPanel,
+  SkeletonRegion,
+  SkeletonRow,
+  SkeletonRowList,
+} from "./primitives";
 
 // One composition per screen. Each mirrors the real layout of its screen: the same
 // header height, the same blocks in the same order, and the same gutters.
@@ -38,7 +47,12 @@ export function SalesListSkeleton() {
   return (
     <SkeletonRegion label="Cargando ventas">
       <div className="px-4 pt-2 lg:px-5">
-        <SkeletonRowList rows={7} lines={2} leading="tile" rowClassName="min-h-[85px] lg:min-h-0" />
+        <SkeletonRowList
+          leading="tile"
+          lines={2}
+          rowClassName="min-h-[85px] lg:min-h-0"
+          rows={7}
+        />
       </div>
     </SkeletonRegion>
   );
@@ -55,8 +69,8 @@ export function SaleDetailSkeleton() {
           <Skeleton className="h-6 w-20 rounded-full" />
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <SkeletonPanel lines={2} className="p-4" />
-          <SkeletonPanel lines={2} className="p-4" />
+          <SkeletonPanel className="p-4" lines={2} />
+          <SkeletonPanel className="p-4" lines={2} />
         </div>
         <SkeletonPanel lines={3} />
         <SkeletonPanel lines={2} />
@@ -76,7 +90,7 @@ export function NewSaleSkeleton() {
           <SkeletonPanel lines={1}>
             <Skeleton className="mt-4 h-12 w-full rounded-2xl" />
             <div className="mt-4">
-              <SkeletonRowList rows={2} lines={2} leading="tile" />
+              <SkeletonRowList leading="tile" lines={2} rows={2} />
             </div>
           </SkeletonPanel>
         </div>
@@ -92,7 +106,7 @@ export function ProductsListSkeleton() {
   return (
     <SkeletonRegion label="Cargando artículos">
       <div className="px-4 pb-28 pt-2 lg:px-5">
-        <SkeletonRowList rows={8} lines={2} leading="tile" />
+        <SkeletonRowList leading="tile" lines={2} rows={8} />
       </div>
     </SkeletonRegion>
   );
@@ -119,7 +133,7 @@ export function MovementsSkeleton() {
   return (
     <SkeletonRegion label="Cargando movimientos">
       <div className="px-4 pt-2 lg:px-5">
-        <SkeletonRowList rows={8} lines={2} leading="circle" />
+        <SkeletonRowList leading="circle" lines={2} rows={8} />
       </div>
     </SkeletonRegion>
   );
@@ -129,7 +143,7 @@ export function ClientsListSkeleton() {
   return (
     <SkeletonRegion label="Cargando clientes">
       <div className="px-4 pb-28 pt-2 lg:px-5">
-        <SkeletonRowList rows={8} lines={2} leading="circle" />
+        <SkeletonRowList leading="circle" lines={2} rows={8} />
       </div>
     </SkeletonRegion>
   );
@@ -145,7 +159,7 @@ export function ClientAccountSkeleton() {
           <SkeletonKpi />
           <SkeletonKpi />
         </div>
-        <SkeletonRowList rows={6} lines={2} leading="circle" />
+        <SkeletonRowList leading="circle" lines={2} rows={6} />
       </div>
     </SkeletonRegion>
   );
@@ -167,7 +181,7 @@ export function PurchasesListSkeleton() {
   return (
     <SkeletonRegion label="Cargando compras">
       <div className="px-4 pb-28 pt-2 lg:px-5">
-        <SkeletonRowList rows={7} lines={2} leading="tile" />
+        <SkeletonRowList leading="tile" lines={2} rows={7} />
       </div>
     </SkeletonRegion>
   );
@@ -202,7 +216,7 @@ export function CashSkeleton() {
           <SkeletonKpi />
           <SkeletonKpi />
         </div>
-        <SkeletonRowList rows={6} lines={2} leading="none" trailing />
+        <SkeletonRowList trailing leading="none" lines={2} rows={6} />
       </div>
     </SkeletonRegion>
   );
@@ -213,7 +227,13 @@ export function TeamSkeleton() {
     <SkeletonRegion label="Cargando equipo">
       <div className="space-y-2 px-4 pb-28 pt-2 lg:px-5">
         {Array.from({ length: 5 }, (_, i) => (
-          <SkeletonRow key={i} leading="circle" lines={2} trailing={false} className="bg-content1" />
+          <SkeletonRow
+            key={i}
+            className="bg-content1"
+            leading="circle"
+            lines={2}
+            trailing={false}
+          />
         ))}
       </div>
     </SkeletonRegion>
@@ -241,7 +261,10 @@ export function SettingsSkeleton() {
 // the top bar, the desktop rail, and a generic title with rows. It does not guess the screen.
 export function AppShellSkeleton() {
   return (
-    <SkeletonRegion label="Cargando Fint" className="flex min-h-dvh bg-background">
+    <SkeletonRegion
+      className="flex min-h-dvh bg-background"
+      label="Cargando Fint"
+    >
       <aside className="hidden w-60 shrink-0 space-y-4 border-r border-divider/20 p-5 lg:block">
         <Skeleton className="h-9 w-32 rounded-xl" />
         <div className="space-y-2 pt-4">
@@ -264,7 +287,7 @@ export function AppShellSkeleton() {
             <SkeletonKpi />
             <SkeletonKpi />
           </div>
-          <SkeletonRowList rows={5} lines={2} leading="tile" />
+          <SkeletonRowList leading="tile" lines={2} rows={5} />
         </div>
       </div>
     </SkeletonRegion>

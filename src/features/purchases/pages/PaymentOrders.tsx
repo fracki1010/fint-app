@@ -5,10 +5,11 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@heroui/button";
 import { Chip } from "@heroui/chip";
 import { Input } from "@heroui/input";
-import { usePaymentOrders } from "../hooks/usePaymentOrders";
 import { formatCurrency } from "@shared/utils/currency";
 import { formatDateShort } from "@shared/utils/date";
 import { useIsDesktop } from "@shared/hooks/useIsDesktop";
+
+import { usePaymentOrders } from "../hooks/usePaymentOrders";
 
 const STATUS_LABELS: Record<string, string> = {
   DRAFT: "Borrador",
@@ -30,11 +31,14 @@ export default function PaymentOrdersPage() {
   const [to, setTo] = useState("");
   const [showFilters, setShowFilters] = useState(false);
 
-  const filters = useMemo(() => ({
-    ...(statusFilter ? { status: statusFilter } : {}),
-    ...(from ? { from } : {}),
-    ...(to ? { to } : {}),
-  }), [statusFilter, from, to]);
+  const filters = useMemo(
+    () => ({
+      ...(statusFilter ? { status: statusFilter } : {}),
+      ...(from ? { from } : {}),
+      ...(to ? { to } : {}),
+    }),
+    [statusFilter, from, to],
+  );
 
   const { paymentOrders: orders, loading } = usePaymentOrders(filters);
 
@@ -43,11 +47,19 @@ export default function PaymentOrdersPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg lg:text-xl font-bold text-foreground">Órdenes de Pago</h2>
-          <p className="text-xs lg:text-sm text-default-500">Agrupa y aplica pagos a proveedores</p>
+          <h2 className="text-lg lg:text-xl font-bold text-foreground">
+            Órdenes de Pago
+          </h2>
+          <p className="text-xs lg:text-sm text-default-500">
+            Agrupa y aplica pagos a proveedores
+          </p>
         </div>
         {isDesktop && (
-          <Button color="primary" onPress={() => navigate("/supplier-payments/new")} startContent={<Plus size={16} />}>
+          <Button
+            color="primary"
+            startContent={<Plus size={16} />}
+            onPress={() => navigate("/supplier-payments/new")}
+          >
             Nueva Orden
           </Button>
         )}
@@ -57,7 +69,9 @@ export default function PaymentOrdersPage() {
       {isDesktop ? (
         <div className="flex flex-wrap gap-3 items-end">
           <div className="w-40">
-            <label className="text-[10px] font-bold uppercase text-default-500 mb-1 block">Estado</label>
+            <label className="text-[10px] font-bold uppercase text-default-500 mb-1 block">
+              Estado
+            </label>
             <select
               className="corp-input w-full rounded-xl px-3 py-2 text-sm"
               value={statusFilter}
@@ -69,8 +83,24 @@ export default function PaymentOrdersPage() {
               <option value="CANCELLED">Cancelado</option>
             </select>
           </div>
-          <Input type="date" label="Desde" labelPlacement="outside" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" size="sm" />
-          <Input type="date" label="Hasta" labelPlacement="outside" value={to} onChange={(e) => setTo(e.target.value)} className="w-40" size="sm" />
+          <Input
+            className="w-40"
+            label="Desde"
+            labelPlacement="outside"
+            size="sm"
+            type="date"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+          />
+          <Input
+            className="w-40"
+            label="Hasta"
+            labelPlacement="outside"
+            size="sm"
+            type="date"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+          />
         </div>
       ) : (
         <>
@@ -94,8 +124,22 @@ export default function PaymentOrdersPage() {
                 <option value="CANCELLED">Cancelado</option>
               </select>
               <div className="flex gap-3">
-                <Input type="date" label="Desde" labelPlacement="outside" value={from} onChange={(e) => setFrom(e.target.value)} size="sm" />
-                <Input type="date" label="Hasta" labelPlacement="outside" value={to} onChange={(e) => setTo(e.target.value)} size="sm" />
+                <Input
+                  label="Desde"
+                  labelPlacement="outside"
+                  size="sm"
+                  type="date"
+                  value={from}
+                  onChange={(e) => setFrom(e.target.value)}
+                />
+                <Input
+                  label="Hasta"
+                  labelPlacement="outside"
+                  size="sm"
+                  type="date"
+                  value={to}
+                  onChange={(e) => setTo(e.target.value)}
+                />
               </div>
             </div>
           )}
@@ -107,14 +151,16 @@ export default function PaymentOrdersPage() {
         <PurchasesListSkeleton />
       ) : orders.length === 0 ? (
         <div className="text-center py-12 text-default-500">
-          <FileText size={32} className="mx-auto mb-3 text-default-300" />
+          <FileText className="mx-auto mb-3 text-default-300" size={32} />
           <p>No hay órdenes de pago</p>
           <p className="text-xs mt-1">Creá una desde "Nueva Orden"</p>
         </div>
       ) : (
         <div className="space-y-2 lg:space-y-3">
           {orders.map((order) => {
-            const supplierName = typeof order.supplier === "object" ? order.supplier.name : "—";
+            const supplierName =
+              typeof order.supplier === "object" ? order.supplier.name : "—";
+
             return (
               <button
                 key={order._id}
@@ -123,15 +169,27 @@ export default function PaymentOrdersPage() {
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-foreground truncate">{supplierName}</span>
-                    <Chip color={STATUS_CHIP[order.status]} variant="flat" size="sm" classNames={{ base: "shrink-0" }}>{STATUS_LABELS[order.status]}</Chip>
+                    <span className="text-sm font-semibold text-foreground truncate">
+                      {supplierName}
+                    </span>
+                    <Chip
+                      classNames={{ base: "shrink-0" }}
+                      color={STATUS_CHIP[order.status]}
+                      size="sm"
+                      variant="flat"
+                    >
+                      {STATUS_LABELS[order.status]}
+                    </Chip>
                   </div>
                   <p className="mt-1 text-xs text-default-500">
-                    {formatDateShort(order.date)} · {order.items.length} compra(s)
+                    {formatDateShort(order.date)} · {order.items.length}{" "}
+                    compra(s)
                   </p>
                 </div>
                 <div className="shrink-0 text-right ml-3">
-                  <p className="text-sm font-bold font-mono text-foreground">{formatCurrency(order.total)}</p>
+                  <p className="text-sm font-bold font-mono text-foreground">
+                    {formatCurrency(order.total)}
+                  </p>
                 </div>
               </button>
             );

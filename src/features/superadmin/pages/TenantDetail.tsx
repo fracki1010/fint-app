@@ -51,7 +51,8 @@ export default function TenantDetail() {
   const queryClient = useQueryClient();
   const { showToast } = useAppToast();
 
-  const { tenant, adminUser, settings, stats, usagePercentages, loading } = useTenant(tenantId);
+  const { tenant, adminUser, settings, stats, usagePercentages, loading } =
+    useTenant(tenantId);
 
   const [editing, setEditing] = useState(false);
   const [complementModalOpen, setComplementModalOpen] = useState(false);
@@ -81,10 +82,13 @@ export default function TenantDetail() {
         complements: data.complements,
         metadata: { notes: data.notes },
       });
+
       return response.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["superadmin", "tenant", tenantId] });
+      queryClient.invalidateQueries({
+        queryKey: ["superadmin", "tenant", tenantId],
+      });
       queryClient.invalidateQueries({ queryKey: ["superadmin", "tenants"] });
       queryClient.invalidateQueries({ queryKey: ["superadmin", "analytics"] });
       setEditing(false);
@@ -101,13 +105,19 @@ export default function TenantDetail() {
   const suspendMutation = useMutation({
     mutationFn: async () => {
       const response = await api.delete(`/superadmin/tenants/${tenantId}`);
+
       return response.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["superadmin", "tenant", tenantId] });
+      queryClient.invalidateQueries({
+        queryKey: ["superadmin", "tenant", tenantId],
+      });
       queryClient.invalidateQueries({ queryKey: ["superadmin", "tenants"] });
       queryClient.invalidateQueries({ queryKey: ["superadmin", "analytics"] });
-      showToast({ variant: "success", message: "Estado del tenant actualizado" });
+      showToast({
+        variant: "success",
+        message: "Estado del tenant actualizado",
+      });
     },
     onError: (error: any) => {
       showToast({
@@ -129,11 +139,13 @@ export default function TenantDetail() {
     return (
       <SuperAdminLayout>
         <div className="flex h-96 flex-col items-center justify-center gap-3">
-          <Building2 size={48} className="text-gray-600" />
-          <p className="text-lg font-semibold text-gray-400">Tenant no encontrado</p>
+          <Building2 className="text-gray-600" size={48} />
+          <p className="text-lg font-semibold text-gray-400">
+            Tenant no encontrado
+          </p>
           <button
-            onClick={() => navigate("/superadmin/tenants")}
             className="rounded-xl bg-blue-500 px-4 py-2 text-sm font-bold text-white transition hover:bg-blue-600"
+            onClick={() => navigate("/superadmin/tenants")}
           >
             Volver a la lista
           </button>
@@ -151,20 +163,29 @@ export default function TenantDetail() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
             <button
-              onClick={() => navigate("/superadmin/tenants")}
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-divider bg-content1 text-default-400 transition hover:text-foreground"
+              onClick={() => navigate("/superadmin/tenants")}
             >
               <ArrowLeft size={18} />
             </button>
             <div className="min-w-0">
               <div className="flex items-center gap-3 flex-wrap">
-                <h1 className="text-2xl font-bold text-foreground truncate max-w-[300px] lg:max-w-[500px]">{tenant.name}</h1>
-                <span className={`inline-flex shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${statusColors[tenant.status]}`}>
-                  {tenant.status === "active" ? "Activo" : tenant.status === "suspended" ? "Suspendido" : "Cancelado"}
+                <h1 className="text-2xl font-bold text-foreground truncate max-w-[300px] lg:max-w-[500px]">
+                  {tenant.name}
+                </h1>
+                <span
+                  className={`inline-flex shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${statusColors[tenant.status]}`}
+                >
+                  {tenant.status === "active"
+                    ? "Activo"
+                    : tenant.status === "suspended"
+                      ? "Suspendido"
+                      : "Cancelado"}
                 </span>
               </div>
               <p className="text-sm text-default-400">
-                Creado el {new Date(tenant.createdAt).toLocaleDateString("es-AR")}
+                Creado el{" "}
+                {new Date(tenant.createdAt).toLocaleDateString("es-AR")}
               </p>
             </div>
           </div>
@@ -172,19 +193,19 @@ export default function TenantDetail() {
             {editing ? (
               <>
                 <button
-                  onClick={() => setEditing(false)}
                   className="flex items-center gap-2 rounded-xl border border-divider bg-content2 px-4 py-2.5 text-sm font-bold text-foreground transition hover:bg-content3"
+                  onClick={() => setEditing(false)}
                 >
                   <X size={16} />
                   Cancelar
                 </button>
                 <button
-                  onClick={() => updateMutation.mutate(editForm)}
-                  disabled={updateMutation.isPending}
                   className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
+                  disabled={updateMutation.isPending}
+                  onClick={() => updateMutation.mutate(editForm)}
                 >
                   {updateMutation.isPending ? (
-                    <Loader2 size={16} className="animate-spin" />
+                    <Loader2 className="animate-spin" size={16} />
                   ) : (
                     <Save size={16} />
                   )}
@@ -194,16 +215,16 @@ export default function TenantDetail() {
             ) : (
               <>
                 <button
-                  onClick={() => suspendMutation.mutate()}
-                  disabled={suspendMutation.isPending}
                   className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition disabled:opacity-50 ${
                     tenant.status === "active"
                       ? "border-danger/20 bg-danger/10 text-danger hover:bg-danger/20"
                       : "border-success/20 bg-success/10 text-success hover:bg-success/20"
                   }`}
+                  disabled={suspendMutation.isPending}
+                  onClick={() => suspendMutation.mutate()}
                 >
                   {suspendMutation.isPending ? (
-                    <Loader2 size={16} className="animate-spin" />
+                    <Loader2 className="animate-spin" size={16} />
                   ) : tenant.status === "active" ? (
                     <PauseCircle size={16} />
                   ) : (
@@ -212,8 +233,8 @@ export default function TenantDetail() {
                   {tenant.status === "active" ? "Suspender" : "Activar"}
                 </button>
                 <button
-                  onClick={startEditing}
                   className="flex items-center gap-2 rounded-xl border border-divider bg-content2 px-4 py-2.5 text-sm font-bold text-foreground transition hover:bg-content3"
+                  onClick={startEditing}
                 >
                   <Edit3 size={16} />
                   Editar
@@ -228,8 +249,12 @@ export default function TenantDetail() {
           <div className="rounded-2xl border border-divider bg-content1 p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-default-500">Usuarios</p>
-                <p className="mt-2 text-2xl font-bold text-foreground">{stats.totalUsers}</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-default-500">
+                  Usuarios
+                </p>
+                <p className="mt-2 text-2xl font-bold text-foreground">
+                  {stats.totalUsers}
+                </p>
               </div>
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
                 <Users size={20} />
@@ -238,13 +263,19 @@ export default function TenantDetail() {
             {planLimits.maxUsers !== Infinity && planLimits.maxUsers !== -1 && (
               <div className="mt-3">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-default-400">{usagePercentages.users}% usado</span>
-                  <span className="text-default-400">{stats.totalUsers} / {planLimits.maxUsers}</span>
+                  <span className="text-default-400">
+                    {usagePercentages.users}% usado
+                  </span>
+                  <span className="text-default-400">
+                    {stats.totalUsers} / {planLimits.maxUsers}
+                  </span>
                 </div>
                 <div className="mt-1 h-1.5 w-full rounded-full bg-content2">
                   <div
                     className={`h-1.5 rounded-full ${usagePercentages.users >= 90 ? "bg-danger" : usagePercentages.users >= 70 ? "bg-warning" : "bg-primary"}`}
-                    style={{ width: `${Math.min(100, usagePercentages.users)}%` }}
+                    style={{
+                      width: `${Math.min(100, usagePercentages.users)}%`,
+                    }}
                   />
                 </div>
               </div>
@@ -254,34 +285,49 @@ export default function TenantDetail() {
           <div className="rounded-2xl border border-divider bg-content1 p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-default-500">Productos</p>
-                <p className="mt-2 text-2xl font-bold text-foreground">{stats.totalProducts}</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-default-500">
+                  Productos
+                </p>
+                <p className="mt-2 text-2xl font-bold text-foreground">
+                  {stats.totalProducts}
+                </p>
               </div>
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/15 text-purple-400">
                 <Package size={20} />
               </div>
             </div>
-            {planLimits.maxProducts !== Infinity && planLimits.maxProducts !== -1 && (
-              <div className="mt-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-default-400">{usagePercentages.products}% usado</span>
-                  <span className="text-default-400">{stats.totalProducts} / {planLimits.maxProducts}</span>
+            {planLimits.maxProducts !== Infinity &&
+              planLimits.maxProducts !== -1 && (
+                <div className="mt-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-default-400">
+                      {usagePercentages.products}% usado
+                    </span>
+                    <span className="text-default-400">
+                      {stats.totalProducts} / {planLimits.maxProducts}
+                    </span>
+                  </div>
+                  <div className="mt-1 h-1.5 w-full rounded-full bg-content2">
+                    <div
+                      className={`h-1.5 rounded-full ${usagePercentages.products >= 90 ? "bg-danger" : usagePercentages.products >= 70 ? "bg-warning" : "bg-purple-500"}`}
+                      style={{
+                        width: `${Math.min(100, usagePercentages.products)}%`,
+                      }}
+                    />
+                  </div>
                 </div>
-                <div className="mt-1 h-1.5 w-full rounded-full bg-content2">
-                  <div
-                    className={`h-1.5 rounded-full ${usagePercentages.products >= 90 ? "bg-danger" : usagePercentages.products >= 70 ? "bg-warning" : "bg-purple-500"}`}
-                    style={{ width: `${Math.min(100, usagePercentages.products)}%` }}
-                  />
-                </div>
-              </div>
-            )}
+              )}
           </div>
 
           <div className="rounded-2xl border border-divider bg-content1 p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-default-500">Órdenes Totales</p>
-                <p className="mt-2 text-2xl font-bold text-foreground">{stats.totalOrders}</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-default-500">
+                  Órdenes Totales
+                </p>
+                <p className="mt-2 text-2xl font-bold text-foreground">
+                  {stats.totalOrders}
+                </p>
               </div>
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-success/15 text-success">
                 <ShoppingCart size={20} />
@@ -294,7 +340,9 @@ export default function TenantDetail() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Plan Info */}
           <div className="rounded-2xl border border-divider bg-content1 p-6">
-            <h2 className="text-lg font-bold text-foreground">Plan y Límites</h2>
+            <h2 className="text-lg font-bold text-foreground">
+              Plan y Límites
+            </h2>
             {editing ? (
               <div className="mt-4 space-y-4">
                 <div>
@@ -302,11 +350,15 @@ export default function TenantDetail() {
                     Plan
                   </label>
                   <select
-                    value={editForm.plan}
-                    onChange={(e) => setEditForm({ ...editForm, plan: e.target.value })}
                     className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground focus:border-primary focus:outline-none"
+                    value={editForm.plan}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm, plan: e.target.value })
+                    }
                   >
-                    <option value="app_base">Edición estándar ($200/mes)</option>
+                    <option value="app_base">
+                      Edición estándar ($200/mes)
+                    </option>
                     <option value="essential">Essential ($2/mes)</option>
                     <option value="business">Business ($3/mes)</option>
                     <option value="enterprise">Enterprise ($8/mes)</option>
@@ -317,9 +369,11 @@ export default function TenantDetail() {
                     Estado
                   </label>
                   <select
-                    value={editForm.status}
-                    onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
                     className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground focus:border-primary focus:outline-none"
+                    value={editForm.status}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm, status: e.target.value })
+                    }
                   >
                     <option value="active">Activo</option>
                     <option value="suspended">Suspendido</option>
@@ -337,9 +391,9 @@ export default function TenantDetail() {
                         : `${editForm.complements.length} activo${editForm.complements.length !== 1 ? "s" : ""} (${editForm.complements.map((c) => COMPLEMENTS[c]?.name || c).join(", ")})`}
                     </p>
                     <button
+                      className="w-full rounded-xl border border-dashed border-primary/30 px-4 py-2.5 text-xs font-semibold text-primary transition hover:bg-primary/5"
                       type="button"
                       onClick={() => setComplementModalOpen(true)}
-                      className="w-full rounded-xl border border-dashed border-primary/30 px-4 py-2.5 text-xs font-semibold text-primary transition hover:bg-primary/5"
                     >
                       {editForm.complements.length === 0
                         ? "Gestionar complementos"
@@ -352,28 +406,45 @@ export default function TenantDetail() {
               <div className="mt-4 space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-default-400">Plan actual</span>
-                  <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${planColors[tenant.plan]}`}>
+                  <span
+                    className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${planColors[tenant.plan]}`}
+                  >
                     {planLabels[tenant.plan]}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-default-400">Usuarios máximos</span>
+                  <span className="text-sm text-default-400">
+                    Usuarios máximos
+                  </span>
                   <span className="text-sm font-semibold text-foreground">
-                    {planLimits.maxUsers === Infinity || planLimits.maxUsers === -1 ? "∞ Ilimitado" : planLimits.maxUsers}
+                    {planLimits.maxUsers === Infinity ||
+                    planLimits.maxUsers === -1
+                      ? "∞ Ilimitado"
+                      : planLimits.maxUsers}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-default-400">Productos máximos</span>
+                  <span className="text-sm text-default-400">
+                    Productos máximos
+                  </span>
                   <span className="text-sm font-semibold text-foreground">
-                    {planLimits.maxProducts === Infinity || planLimits.maxProducts === -1 ? "∞ Ilimitado" : planLimits.maxProducts}
+                    {planLimits.maxProducts === Infinity ||
+                    planLimits.maxProducts === -1
+                      ? "∞ Ilimitado"
+                      : planLimits.maxProducts}
                   </span>
                 </div>
                 <div className="flex items-start justify-between gap-4">
-                  <span className="text-sm text-default-400 shrink-0">Complementos</span>
+                  <span className="text-sm text-default-400 shrink-0">
+                    Complementos
+                  </span>
                   <div className="flex flex-wrap gap-1 justify-end">
                     {tenant.complements?.length > 0 ? (
                       tenant.complements.map((c: string) => (
-                        <span key={c} className="rounded bg-primary/10 px-2 py-0.5 text-[10px] text-primary">
+                        <span
+                          key={c}
+                          className="rounded bg-primary/10 px-2 py-0.5 text-[10px] text-primary"
+                        >
                           {COMPLEMENTS[c]?.name || c.replace(/_/g, " ")}
                         </span>
                       ))
@@ -383,11 +454,16 @@ export default function TenantDetail() {
                   </div>
                 </div>
                 <div className="flex items-start justify-between gap-4">
-                  <span className="text-sm text-default-400 shrink-0">Features</span>
+                  <span className="text-sm text-default-400 shrink-0">
+                    Features
+                  </span>
                   <div className="flex flex-wrap gap-1 justify-end">
                     {tenant.enabledFeatures?.length > 0 ? (
                       tenant.enabledFeatures.map((f: string) => (
-                        <span key={f} className="rounded bg-content2 px-2 py-0.5 text-[10px] text-default-300">
+                        <span
+                          key={f}
+                          className="rounded bg-content2 px-2 py-0.5 text-[10px] text-default-300"
+                        >
                           {f.replace(/_/g, " ")}
                         </span>
                       ))
@@ -407,38 +483,52 @@ export default function TenantDetail() {
               <div className="mt-4 space-y-3">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-sm font-bold text-primary">
-                    {adminUser.fullName?.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2)}
+                    {adminUser.fullName
+                      ?.split(" ")
+                      .map((n: string) => n[0])
+                      .join("")
+                      .toUpperCase()
+                      .slice(0, 2)}
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-foreground">{adminUser.fullName}</p>
+                    <p className="text-sm font-semibold text-foreground">
+                      {adminUser.fullName}
+                    </p>
                     <p className="text-xs text-default-400">Admin</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-default-300">
-                  <Mail size={14} className="text-default-500" />
+                  <Mail className="text-default-500" size={14} />
                   {adminUser.email}
                 </div>
                 {adminUser.phone && (
                   <div className="flex items-center gap-2 text-sm text-default-300">
-                    <Phone size={14} className="text-default-500" />
+                    <Phone className="text-default-500" size={14} />
                     {adminUser.phone}
                   </div>
                 )}
               </div>
             ) : (
-              <p className="mt-4 text-sm text-default-400">No se encontró usuario administrador</p>
+              <p className="mt-4 text-sm text-default-400">
+                No se encontró usuario administrador
+              </p>
             )}
           </div>
 
           {/* Email Configuration */}
           <div className="rounded-2xl border border-divider bg-content1 p-6">
-            <h2 className="text-lg font-bold text-foreground">Configuración de Email</h2>
+            <h2 className="text-lg font-bold text-foreground">
+              Configuración de Email
+            </h2>
             <div className="mt-4 space-y-3">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-default-500">Email de Soporte</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-default-500">
+                  Email de Soporte
+                </p>
                 <div className="flex items-center gap-2 text-sm text-default-300">
-                  <Mail size={14} className="text-default-500" />
-                  {settings?.supportEmail || "No configurado (usa valor por defecto)"}
+                  <Mail className="text-default-500" size={14} />
+                  {settings?.supportEmail ||
+                    "No configurado (usa valor por defecto)"}
                 </div>
                 <p className="mt-1 text-xs text-default-400">
                   Los emails de notificación se enviarán desde esta dirección
@@ -453,11 +543,13 @@ export default function TenantDetail() {
           <h2 className="text-lg font-bold text-foreground">Notas Internas</h2>
           {editing ? (
             <textarea
-              rows={4}
-              value={editForm.notes}
-              onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
               className="mt-4 w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground placeholder:text-default-500 focus:border-primary focus:outline-none"
               placeholder="Notas para referencia interna..."
+              rows={4}
+              value={editForm.notes}
+              onChange={(e) =>
+                setEditForm({ ...editForm, notes: e.target.value })
+              }
             />
           ) : (
             <p className="mt-4 text-sm text-default-300 whitespace-pre-wrap">
@@ -469,12 +561,16 @@ export default function TenantDetail() {
         {/* Limits Alert */}
         {(usagePercentages.users >= 90 || usagePercentages.products >= 90) && (
           <div className="flex items-center gap-3 rounded-2xl border border-warning/20 bg-warning/5 p-4">
-            <AlertTriangle size={20} className="text-warning" />
+            <AlertTriangle className="text-warning" size={20} />
             <div>
-              <p className="text-sm font-semibold text-foreground">Límite cercano</p>
+              <p className="text-sm font-semibold text-foreground">
+                Límite cercano
+              </p>
               <p className="text-xs text-default-400">
-                {usagePercentages.users >= 90 && `Usuarios al ${usagePercentages.users}% del límite. `}
-                {usagePercentages.products >= 90 && `Productos al ${usagePercentages.products}% del límite. `}
+                {usagePercentages.users >= 90 &&
+                  `Usuarios al ${usagePercentages.users}% del límite. `}
+                {usagePercentages.products >= 90 &&
+                  `Productos al ${usagePercentages.products}% del límite. `}
                 Considerar upgrade de plan.
               </p>
             </div>
@@ -485,9 +581,11 @@ export default function TenantDetail() {
       {/* Complement Selector Modal */}
       <ComplementSelectorModal
         open={complementModalOpen}
-        onClose={() => setComplementModalOpen(false)}
         selected={editForm.complements}
-        onSave={(complements) => setEditForm((prev) => ({ ...prev, complements }))}
+        onClose={() => setComplementModalOpen(false)}
+        onSave={(complements) =>
+          setEditForm((prev) => ({ ...prev, complements }))
+        }
       />
     </SuperAdminLayout>
   );

@@ -1,8 +1,9 @@
+import type { Setting } from "@features/settings/hooks/useSettings";
+
 import { useState, useEffect } from "react";
 import { Input } from "@heroui/input";
 import { Switch } from "@heroui/switch";
 import { FileText, Truck, Receipt, RotateCcw, AlertCircle } from "lucide-react";
-import type { Setting } from "@features/settings/hooks/useSettings";
 
 interface VoucherConfigSectionProps {
   formData: Partial<Setting>;
@@ -61,7 +62,8 @@ export default function VoucherConfigSection({
 
     VOUCHER_TYPES.forEach(({ key, defaultPrefix }) => {
       const prefixKey = `${key}Prefix` as keyof Setting;
-      const nextNumberKey = `next${key.charAt(0).toUpperCase() + key.slice(1)}Number` as keyof Setting;
+      const nextNumberKey =
+        `next${key.charAt(0).toUpperCase() + key.slice(1)}Number` as keyof Setting;
 
       const prefix = (formData[prefixKey] as string) || defaultPrefix;
       const nextNumber = (formData[nextNumberKey] as number) || 1;
@@ -82,14 +84,16 @@ export default function VoucherConfigSection({
   const handlePrefixChange = (key: string, value: string) => {
     // Sanitize prefix: only allow letters, numbers, and hyphens
     const sanitized = value.replace(/[^a-zA-Z0-9-]/g, "").toUpperCase();
+
     handleInputChange(`${key}Prefix` as keyof Setting, sanitized);
   };
 
   const handleNumberChange = (key: string, value: string) => {
     const num = parseInt(value, 10);
+
     handleInputChange(
       `next${key.charAt(0).toUpperCase() + key.slice(1)}Number` as keyof Setting,
-      isNaN(num) || num < 1 ? 1 : num
+      isNaN(num) || num < 1 ? 1 : num,
     );
   };
 
@@ -101,7 +105,8 @@ export default function VoucherConfigSection({
           Configuración de Comprobantes
         </h3>
         <p className="mt-1 text-sm text-default-500">
-          Personaliza los prefijos, números y comportamiento automático de los comprobantes.
+          Personaliza los prefijos, números y comportamiento automático de los
+          comprobantes.
         </p>
       </div>
 
@@ -112,77 +117,93 @@ export default function VoucherConfigSection({
         </h4>
 
         <div className="grid gap-4">
-          {VOUCHER_TYPES.map(({ key, icon: Icon, label, defaultPrefix, description }) => {
-            const prefixKey = `${key}Prefix` as keyof Setting;
-            const nextNumberKey = `next${key.charAt(0).toUpperCase() + key.slice(1)}Number` as keyof Setting;
-            const autoGenerateKey = `autoGenerate${key.charAt(0).toUpperCase() + key.slice(1)}` as keyof Setting;
+          {VOUCHER_TYPES.map(
+            ({ key, icon: Icon, label, defaultPrefix, description }) => {
+              const prefixKey = `${key}Prefix` as keyof Setting;
+              const nextNumberKey =
+                `next${key.charAt(0).toUpperCase() + key.slice(1)}Number` as keyof Setting;
+              const autoGenerateKey =
+                `autoGenerate${key.charAt(0).toUpperCase() + key.slice(1)}` as keyof Setting;
 
-            return (
-              <div
-                key={key}
-                className="rounded-2xl border border-divider/40 bg-content2/20 p-4"
-              >
-                <div className="flex items-start gap-4">
-                  {/* Icon */}
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Icon size={20} />
-                  </div>
-
-                  {/* Content */}
-                  <div className="min-w-0 flex-1 space-y-4">
-                    <div>
-                      <p className="font-semibold text-foreground">{label}</p>
-                      <p className="text-xs text-default-500">{description}</p>
+              return (
+                <div
+                  key={key}
+                  className="rounded-2xl border border-divider/40 bg-content2/20 p-4"
+                >
+                  <div className="flex items-start gap-4">
+                    {/* Icon */}
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <Icon size={20} />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3">
-                      <Input
-                        label="Prefijo"
-                        value={(formData[prefixKey] as string) || defaultPrefix}
-                        onChange={(e) => handlePrefixChange(key, e.target.value)}
-                        variant="bordered"
-                        size="sm"
-                        maxLength={10}
-                        description="Ej: F-, FAC-, etc."
-                      />
-                      <Input
-                        label="Próximo número"
-                        type="number"
-                        min={1}
-                        value={String((formData[nextNumberKey] as number) || 1)}
-                        onChange={(e) => handleNumberChange(key, e.target.value)}
-                        variant="bordered"
-                        size="sm"
-                        description="Desde 1"
-                      />
-                    </div>
+                    {/* Content */}
+                    <div className="min-w-0 flex-1 space-y-4">
+                      <div>
+                        <p className="font-semibold text-foreground">{label}</p>
+                        <p className="text-xs text-default-500">
+                          {description}
+                        </p>
+                      </div>
 
-                    {/* Preview */}
-                    <div className="flex items-center gap-2 rounded-xl bg-content1/50 px-3 py-2">
-                      <span className="text-xs text-default-500">Vista previa:</span>
-                      <span className="text-sm font-mono font-semibold text-primary">
-                        {previewNumbers[key]}
-                      </span>
-                    </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <Input
+                          description="Ej: F-, FAC-, etc."
+                          label="Prefijo"
+                          maxLength={10}
+                          size="sm"
+                          value={
+                            (formData[prefixKey] as string) || defaultPrefix
+                          }
+                          variant="bordered"
+                          onChange={(e) =>
+                            handlePrefixChange(key, e.target.value)
+                          }
+                        />
+                        <Input
+                          description="Desde 1"
+                          label="Próximo número"
+                          min={1}
+                          size="sm"
+                          type="number"
+                          value={String(
+                            (formData[nextNumberKey] as number) || 1,
+                          )}
+                          variant="bordered"
+                          onChange={(e) =>
+                            handleNumberChange(key, e.target.value)
+                          }
+                        />
+                      </div>
 
-                    {/* Auto-generate toggle */}
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-default-600">
-                        Auto-generar {label.toLowerCase()}
-                      </span>
-                      <Switch
-                        isSelected={Boolean(formData[autoGenerateKey])}
-                        onValueChange={(checked) =>
-                          handleInputChange(autoGenerateKey, checked)
-                        }
-                        size="sm"
-                      />
+                      {/* Preview */}
+                      <div className="flex items-center gap-2 rounded-xl bg-content1/50 px-3 py-2">
+                        <span className="text-xs text-default-500">
+                          Vista previa:
+                        </span>
+                        <span className="text-sm font-mono font-semibold text-primary">
+                          {previewNumbers[key]}
+                        </span>
+                      </div>
+
+                      {/* Auto-generate toggle */}
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-default-600">
+                          Auto-generar {label.toLowerCase()}
+                        </span>
+                        <Switch
+                          isSelected={Boolean(formData[autoGenerateKey])}
+                          size="sm"
+                          onValueChange={(checked) =>
+                            handleInputChange(autoGenerateKey, checked)
+                          }
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            },
+          )}
         </div>
       </div>
 
@@ -202,17 +223,17 @@ export default function VoucherConfigSection({
               </div>
               <Switch
                 isSelected={formData.annualResetEnabled !== false}
+                size="sm"
                 onValueChange={(checked) =>
                   handleInputChange("annualResetEnabled", checked)
                 }
-                size="sm"
               />
             </div>
             <div className="mt-3 flex items-start gap-2 rounded-xl bg-warning/10 px-3 py-2">
-              <AlertCircle size={14} className="mt-0.5 shrink-0 text-warning" />
+              <AlertCircle className="mt-0.5 shrink-0 text-warning" size={14} />
               <p className="text-xs text-default-600">
-                Al activar esta opción, los contadores se reiniciarán automáticamente
-                a 1 cada vez que comience un nuevo año fiscal.
+                Al activar esta opción, los contadores se reiniciarán
+                automáticamente a 1 cada vez que comience un nuevo año fiscal.
               </p>
             </div>
           </div>
@@ -222,9 +243,10 @@ export default function VoucherConfigSection({
       {/* Info Note */}
       <div className="rounded-2xl border border-divider/30 bg-content2/10 p-4">
         <p className="text-xs text-default-500">
-          <strong className="text-default-600">Nota:</strong> Los cambios en los prefijos
-          solo afectarán a los nuevos comprobantes. Los comprobantes existentes conservarán
-          sus números originales por razones de auditoría.
+          <strong className="text-default-600">Nota:</strong> Los cambios en los
+          prefijos solo afectarán a los nuevos comprobantes. Los comprobantes
+          existentes conservarán sus números originales por razones de
+          auditoría.
         </p>
       </div>
     </div>

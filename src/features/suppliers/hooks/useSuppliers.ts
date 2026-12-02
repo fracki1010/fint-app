@@ -1,5 +1,4 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-
 import api from "@shared/api/axios";
 import { Supplier } from "@shared/types";
 
@@ -27,6 +26,7 @@ export function useSuppliers(options?: { enabled?: boolean }) {
     enabled: options?.enabled ?? true,
     queryFn: async () => {
       const response = await api.get<Supplier[]>("/suppliers");
+
       return response.data;
     },
   });
@@ -34,6 +34,7 @@ export function useSuppliers(options?: { enabled?: boolean }) {
   const createMutation = useMutation({
     mutationFn: async (payload: CreateSupplierPayload) => {
       const response = await api.post<Supplier>("/suppliers", payload);
+
       return response.data;
     },
     onSuccess: () => {
@@ -42,8 +43,15 @@ export function useSuppliers(options?: { enabled?: boolean }) {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: UpdateSupplierPayload }) => {
+    mutationFn: async ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: UpdateSupplierPayload;
+    }) => {
       const response = await api.patch<Supplier>(`/suppliers/${id}`, data);
+
       return response.data;
     },
     onSuccess: () => {
@@ -83,6 +91,7 @@ export function useSupplierDetail(id?: string) {
     enabled: Boolean(id),
     queryFn: async () => {
       const response = await api.get<Supplier>(`/suppliers/${id}`);
+
       return response.data;
     },
   });

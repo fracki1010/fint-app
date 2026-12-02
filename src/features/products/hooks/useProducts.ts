@@ -4,7 +4,6 @@ import {
   useQueryClient,
   useInfiniteQuery,
 } from "@tanstack/react-query";
-
 import api from "@shared/api/axios";
 import { Product, PriceTiers } from "@shared/types";
 
@@ -193,6 +192,7 @@ export function usePaginatedProducts({
     staleTime: 30_000,
     queryFn: async () => {
       const params: Record<string, string | number> = { page, limit };
+
       if (search.trim()) params.search = search.trim();
       if (type) params.type = type;
 

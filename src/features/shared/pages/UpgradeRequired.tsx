@@ -48,14 +48,16 @@ export default function UpgradeRequired({ feature }: UpgradeRequiredProps) {
   const { plan: currentPlan } = usePlanFeatures();
 
   const complementId = FEATURE_TO_COMPLEMENT[feature];
-  const complementName = complementId ? COMPLEMENTS[complementId]?.name : undefined;
+  const complementName = complementId
+    ? COMPLEMENTS[complementId]?.name
+    : undefined;
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-12">
       <div className="mx-auto w-full max-w-md text-center">
         {/* Icon */}
         <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-default-100">
-          <Lock size={36} className="text-default-400" />
+          <Lock className="text-default-400" size={36} />
         </div>
 
         {/* Title */}
@@ -63,7 +65,8 @@ export default function UpgradeRequired({ feature }: UpgradeRequiredProps) {
           Función no disponible
         </h1>
         <p className="mt-2 text-sm text-default-500">
-          {FEATURE_LABELS[feature] || feature} no está incluida en tu plan actual.
+          {FEATURE_LABELS[feature] || feature} no está incluida en tu plan
+          actual.
         </p>
 
         {/* Current plan */}
@@ -84,11 +87,9 @@ export default function UpgradeRequired({ feature }: UpgradeRequiredProps) {
             </p>
             <div className="mt-2 flex items-center justify-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/15">
-                <Zap size={16} className="text-primary" />
+                <Zap className="text-primary" size={16} />
               </div>
-              <p className="text-lg font-bold text-primary">
-                {complementName}
-              </p>
+              <p className="text-lg font-bold text-primary">{complementName}</p>
             </div>
           </div>
         ) : (
@@ -98,11 +99,9 @@ export default function UpgradeRequired({ feature }: UpgradeRequiredProps) {
             </p>
             <div className="mt-2 flex items-center justify-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/15">
-                <Zap size={16} className="text-primary" />
+                <Zap className="text-primary" size={16} />
               </div>
-              <p className="text-lg font-bold text-primary">
-                Edición estándar
-              </p>
+              <p className="text-lg font-bold text-primary">Edición estándar</p>
             </div>
           </div>
         )}
@@ -118,8 +117,11 @@ export default function UpgradeRequired({ feature }: UpgradeRequiredProps) {
               "Soporte prioritario",
               "Actualizaciones automáticas",
             ].map((item, i) => (
-              <div key={i} className="flex items-center gap-2 rounded-xl bg-default-50/50 px-3 py-2">
-                <Check size={14} className="shrink-0 text-success" />
+              <div
+                key={i}
+                className="flex items-center gap-2 rounded-xl bg-default-50/50 px-3 py-2"
+              >
+                <Check className="shrink-0 text-success" size={14} />
                 <span className="text-sm text-default-600">{item}</span>
               </div>
             ))}
@@ -129,15 +131,15 @@ export default function UpgradeRequired({ feature }: UpgradeRequiredProps) {
         {/* Actions */}
         <div className="mt-8 flex flex-col gap-3">
           <button
-            onClick={() => navigate("/admin/company")}
             className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary font-bold text-white transition hover:bg-primary/90"
+            onClick={() => navigate("/admin/company")}
           >
             <Zap size={18} />
             {complementName ? `Activar ${complementName}` : "Ver complementos"}
           </button>
           <button
-            onClick={() => navigate(-1)}
             className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-default-200 font-semibold text-default-500 transition hover:bg-default-50"
+            onClick={() => navigate(-1)}
           >
             <ArrowLeft size={16} />
             Volver

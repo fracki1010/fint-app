@@ -9,7 +9,6 @@ import {
   Package,
   AlertCircle,
 } from "lucide-react";
-
 import { ImportProgress as ImportProgressType } from "@features/sales/stores/bulkImportStore";
 import { ValidatedRow } from "@shared/types/bulkImport";
 
@@ -21,6 +20,7 @@ interface ImportProgressProps {
 export function ImportProgress({ progress, rows }: ImportProgressProps) {
   const percentage = useMemo(() => {
     if (progress.total === 0) return 0;
+
     return Math.round((progress.processed / progress.total) * 100);
   }, [progress.processed, progress.total]);
 
@@ -39,6 +39,7 @@ export function ImportProgress({ progress, rows }: ImportProgressProps) {
     if (seconds < 60) return `${seconds}s`;
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
+
     return `${minutes}m ${remainingSeconds}s`;
   }, [progress.processed, progress.total]);
 
@@ -56,17 +57,19 @@ export function ImportProgress({ progress, rows }: ImportProgressProps) {
             </p>
           </div>
           <div className="text-right">
-            <span className="text-2xl font-bold text-primary">{percentage}%</span>
+            <span className="text-2xl font-bold text-primary">
+              {percentage}%
+            </span>
           </div>
         </div>
 
         <Progress
-          value={percentage}
           className="h-3"
           classNames={{
             track: "bg-content3",
             indicator: "bg-primary",
           }}
+          value={percentage}
         />
 
         {estimatedTimeRemaining && progress.processed < progress.total && (
@@ -79,22 +82,22 @@ export function ImportProgress({ progress, rows }: ImportProgressProps) {
       {/* Stats Cards */}
       <div className="grid grid-cols-3 gap-3">
         <StatCard
+          color="primary"
           icon={Package}
           label="Total"
           value={progress.total}
-          color="primary"
         />
         <StatCard
+          color="success"
           icon={CheckCircle2}
           label="Exitosas"
           value={progress.succeeded}
-          color="success"
         />
         <StatCard
+          color="danger"
           icon={XCircle}
           label="Fallidas"
           value={progress.failed}
-          color="danger"
         />
       </div>
 
@@ -105,8 +108,8 @@ export function ImportProgress({ progress, rows }: ImportProgressProps) {
             Estado por fila
           </h5>
           <span className="text-xs text-default-400">
-            {Math.min(progress.processed, validRows.length)} / {validRows.length}{" "}
-            procesadas
+            {Math.min(progress.processed, validRows.length)} /{" "}
+            {validRows.length} procesadas
           </span>
         </div>
 
@@ -118,6 +121,7 @@ export function ImportProgress({ progress, rows }: ImportProgressProps) {
             // Determine status based on progress counts
             let status: "pending" | "processing" | "success" | "failed" =
               "pending";
+
             if (isCurrent && progress.processed < progress.total) {
               status = "processing";
             } else if (isProcessed) {
@@ -127,6 +131,7 @@ export function ImportProgress({ progress, rows }: ImportProgressProps) {
                   ? progress.succeeded / progress.processed
                   : 1;
               const expectedSuccesses = Math.round((index + 1) * successRate);
+
               status = index < expectedSuccesses ? "success" : "failed";
             }
 
@@ -134,8 +139,8 @@ export function ImportProgress({ progress, rows }: ImportProgressProps) {
               <RowStatusItem
                 key={row.row.rowNumber}
                 row={row}
-                status={status}
                 rowNumber={row.row.rowNumber}
+                status={status}
               />
             );
           })}
@@ -243,7 +248,9 @@ function RowStatusItem({ row, status, rowNumber }: RowStatusItemProps) {
   const Icon = config.icon;
 
   const totalAmount =
-    (row.row.precioUnitario || row.productName ? row.row.cantidad * (row.row.precioUnitario || 0) : 0);
+    row.row.precioUnitario || row.productName
+      ? row.row.cantidad * (row.row.precioUnitario || 0)
+      : 0;
 
   return (
     <div
@@ -258,7 +265,7 @@ function RowStatusItem({ row, status, rowNumber }: RowStatusItemProps) {
       }`}
     >
       <div className="flex items-center gap-3">
-        <Icon size={16} className={config.iconClass} />
+        <Icon className={config.iconClass} size={16} />
         <div className="flex flex-col">
           <span className="text-sm font-medium">
             Fila {rowNumber} - {row.row.clienteName}
@@ -273,7 +280,12 @@ function RowStatusItem({ row, status, rowNumber }: RowStatusItemProps) {
           </span>
         </div>
       </div>
-      <Chip size="sm" variant="flat" color={config.chipColor} className="text-xs">
+      <Chip
+        className="text-xs"
+        color={config.chipColor}
+        size="sm"
+        variant="flat"
+      >
         {config.label}
       </Chip>
     </div>

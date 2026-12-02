@@ -12,7 +12,10 @@ import {
 } from "lucide-react";
 import { useBarcodeScanner } from "@shared/hooks/useBarcodeScanner";
 import { usePlanFeatures } from "@shared/hooks/usePlanFeatures";
-import { useProductSearch, useProductLookupManual } from "@features/products/hooks/useProductLookup";
+import {
+  useProductSearch,
+  useProductLookupManual,
+} from "@features/products/hooks/useProductLookup";
 import { useGenericClient } from "@features/clients/hooks/useGenericClient";
 import { useQuickSale } from "@features/sales/hooks/useQuickSale";
 import { useIsDesktop } from "@shared/hooks/useIsDesktop";
@@ -30,7 +33,6 @@ import { CreditLimitAlert } from "@features/clients/components/CreditLimitAlert"
 import { VoucherSelector } from "@features/vouchers/components/VoucherSelector";
 import { VoucherType } from "@shared/types";
 import { getDefaultVoucherTypes } from "@features/vouchers/utils/voucherUtils";
-
 import BarcodeScanner from "@shared/components/scanner/BarcodeScanner";
 import { Client, Product, Presentation, PriceTier } from "@shared/types";
 import SaleSuccessScreen from "@features/sales/components/SaleSuccessScreen";
@@ -38,15 +40,25 @@ import CartItem from "@features/sales/components/CartItem";
 import PaymentSummary from "@features/sales/components/PaymentSummary";
 
 /** Calculate item price respecting per-item tier override for presentations */
-function calcItemPrice(item: { product: Product; presentation?: Presentation; priceTier?: PriceTier }, globalTier: PriceTier): number {
+function calcItemPrice(
+  item: {
+    product: Product;
+    presentation?: Presentation;
+    priceTier?: PriceTier;
+  },
+  globalTier: PriceTier,
+): number {
   const effectiveTier = item.priceTier || globalTier;
+
   // If item has presentation price, scale it by the tier ratio
   if (item.presentation?.price) {
     const baseRetail = resolveProductPrice(item.product, "retail");
     const tierPrice = resolveProductPrice(item.product, effectiveTier);
     const ratio = baseRetail > 0 ? tierPrice / baseRetail : 1;
+
     return item.presentation.price * ratio;
   }
+
   return resolveProductPrice(item.product, effectiveTier);
 }
 
@@ -74,12 +86,15 @@ export default function QuickSalePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
-  const [selectedVoucherTypes, setSelectedVoucherTypes] = useState<VoucherType[]>([]);
+  const [selectedVoucherTypes, setSelectedVoucherTypes] = useState<
+    VoucherType[]
+  >([]);
 
   // Initialize default voucher types from settings
   useEffect(() => {
     if (settings) {
       const defaults = getDefaultVoucherTypes(settings, "Pagado");
+
       setSelectedVoucherTypes(defaults);
     }
   }, [settings]);
@@ -95,7 +110,8 @@ export default function QuickSalePage() {
   const [showTierMenu, setShowTierMenu] = useState(false);
   const clientPriceTier = selectedClient?.priceList || "retail";
   const effectivePriceTier = overrideTier || clientPriceTier;
-  const tierOverridden = overrideTier !== null && overrideTier !== clientPriceTier;
+  const tierOverridden =
+    overrideTier !== null && overrideTier !== clientPriceTier;
 
   const {
     items,
@@ -119,7 +135,11 @@ export default function QuickSalePage() {
     isCreating,
     canFinalize,
     orderResult,
-  } = useQuickSale({ clientId, priceTier: effectivePriceTier, freePrice: isSucursal });
+  } = useQuickSale({
+    clientId,
+    priceTier: effectivePriceTier,
+    freePrice: isSucursal,
+  });
 
   const { searchProducts } = useProductLookupManual();
   const { products: searchResults, loading: searching } = useProductSearch(
@@ -129,30 +149,47 @@ export default function QuickSalePage() {
   const handleScan = useCallback(
     async (code: string) => {
       const findResults = await searchProducts(code);
-      const product = findResults.find(
-        (p) =>
-          p.barcode?.toUpperCase() === code.toUpperCase() ||
-          p.sku?.toUpperCase() === code.toUpperCase(),
-      ) || (findResults.length === 1 ? findResults[0] : null);
+      const product =
+        findResults.find(
+          (p) =>
+            p.barcode?.toUpperCase() === code.toUpperCase() ||
+            p.sku?.toUpperCase() === code.toUpperCase(),
+        ) || (findResults.length === 1 ? findResults[0] : null);
+
       if (product) {
         const presentation = product.matchedPresentation;
         const available = presentation
           ? getAvailableStock(product, presentation)
           : getAvailableStock(product);
+
         if (available <= 0) {
-          showToast({ variant: "error", message: `${product.name}${presentation ? ` (${presentation.name})` : ""} sin stock` });
+          showToast({
+            variant: "error",
+            message: `${product.name}${presentation ? ` (${presentation.name})` : ""} sin stock`,
+          });
           setShowScanner(false);
+
           return;
         }
         const added = addItem(product, presentation);
+
         if (added) {
-          showToast({ variant: "success", message: `${product.name}${presentation ? ` (${presentation.name})` : ""} agregado` });
+          showToast({
+            variant: "success",
+            message: `${product.name}${presentation ? ` (${presentation.name})` : ""} agregado`,
+          });
           setShowScanner(false);
         } else {
-          showToast({ variant: "warning", message: `Stock insuficiente para ${product.name}${presentation ? ` (${presentation.name})` : ""}` });
+          showToast({
+            variant: "warning",
+            message: `Stock insuficiente para ${product.name}${presentation ? ` (${presentation.name})` : ""}`,
+          });
         }
       } else {
-        showToast({ variant: "warning", message: `Producto no encontrado: "${code}"` });
+        showToast({
+          variant: "warning",
+          message: `Producto no encontrado: "${code}"`,
+        });
       }
     },
     [searchProducts, addItem, showToast],
@@ -178,9 +215,14 @@ export default function QuickSalePage() {
     if (orderResult) {
       setShowSuccess(true);
       const autoPrint = settings?.autoPrintTicket !== false;
+
       if (autoPrint) {
         try {
-          const name = settings?.storeName || settings?.admin?.company?.name || "MI NEGOCIO";
+          const name =
+            settings?.storeName ||
+            settings?.admin?.company?.name ||
+            "MI NEGOCIO";
+
           printTicket({
             order: orderResult,
             settings: {
@@ -206,6 +248,7 @@ export default function QuickSalePage() {
       const orderData = {
         vouchersToGenerate: selectedVoucherTypes,
       };
+
       await createOrder(orderData);
     } catch (error) {
       showToast({
@@ -223,26 +266,43 @@ export default function QuickSalePage() {
 
   useEffect(() => {
     if (!isDesktop && showScanner) startCameraScanner();
-    return () => { stopCameraScanner(); };
+
+    return () => {
+      stopCameraScanner();
+    };
   }, [isDesktop, showScanner, startCameraScanner, stopCameraScanner]);
 
   const addProductToCart = (product: Product, presentation?: Presentation) => {
     const available = presentation
       ? getAvailableStock(product, presentation)
       : getAvailableStock(product);
+
     if (available <= 0) {
-      showToast({ variant: "error", message: `${product.name}${presentation ? ` (${presentation.name})` : ""} sin stock` });
+      showToast({
+        variant: "error",
+        message: `${product.name}${presentation ? ` (${presentation.name})` : ""} sin stock`,
+      });
+
       return;
     }
     const added = addItem(product, presentation);
+
     if (added) {
       setSearchQuery("");
       setSearchFocused(false);
-      showToast({ variant: "success", message: `${product.name}${presentation ? ` (${presentation.name})` : ""} agregado` });
+      showToast({
+        variant: "success",
+        message: `${product.name}${presentation ? ` (${presentation.name})` : ""} agregado`,
+      });
     } else {
       const currentQty = items
-        .filter((i) => i.product._id === product._id && i.presentation?._id === presentation?._id)
+        .filter(
+          (i) =>
+            i.product._id === product._id &&
+            i.presentation?._id === presentation?._id,
+        )
         .reduce((s, i) => s + i.quantity, 0);
+
       showToast({
         variant: "warning",
         message: `Stock insuficiente para ${product.name}${presentation ? ` (${presentation.name})` : ""}. Disponible: ${available}, en carrito: ${currentQty}`,
@@ -261,23 +321,36 @@ export default function QuickSalePage() {
   if (showSuccess) {
     return (
       <SaleSuccessScreen
-        orderResult={orderResult}
-        itemCount={itemCount}
-        total={total}
         currency={currency}
-        onNewSale={newSale}
+        itemCount={itemCount}
+        orderResult={orderResult}
+        total={total}
         onGoHome={() => navigate("/")}
+        onNewSale={newSale}
       />
     );
   }
 
-
-  const tierOptions: PriceTier[] = ["retail", "wholesale", "distributor", "premium", "especial"];
+  const tierOptions: PriceTier[] = [
+    "retail",
+    "wholesale",
+    "distributor",
+    "premium",
+    "especial",
+  ];
   const tierLabel = (tier: PriceTier) =>
-    tier === "retail" ? "Minorista" : tier === "wholesale" ? "Mayorista" : tier === "distributor" ? "Distribuidor" : tier;
+    tier === "retail"
+      ? "Minorista"
+      : tier === "wholesale"
+        ? "Mayorista"
+        : tier === "distributor"
+          ? "Distribuidor"
+          : tier;
 
   // Sucursal sells only to Consumidor Final, so no other client is offered as a shortcut.
-  const recentClients = isSucursal ? [] : clients.filter((c) => c._id !== genericClient?._id).slice(0, 5);
+  const recentClients = isSucursal
+    ? []
+    : clients.filter((c) => c._id !== genericClient?._id).slice(0, 5);
   const isGenericClient = selectedClient?._id === genericClient?._id;
 
   return (
@@ -285,8 +358,12 @@ export default function QuickSalePage() {
       {isCreating && (
         <div className="fixed inset-0 z-[300] flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm">
           <Loader2 className="mb-4 animate-spin text-primary" size={48} />
-          <p className="text-sm font-semibold text-foreground">Procesando venta...</p>
-          <p className="mt-1 text-xs text-default-500">Generando comprobantes y actualizando stock</p>
+          <p className="text-sm font-semibold text-foreground">
+            Procesando venta...
+          </p>
+          <p className="mt-1 text-xs text-default-500">
+            Generando comprobantes y actualizando stock
+          </p>
         </div>
       )}
 
@@ -297,23 +374,27 @@ export default function QuickSalePage() {
             <button
               aria-label="Volver"
               className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl text-default-500 hover:text-foreground lg:flex"
-              onClick={() => navigate("/")}
               type="button"
+              onClick={() => navigate("/")}
             >
               <ArrowLeft size={18} />
             </button>
             <div className="min-w-0">
-              <h1 className="text-base font-bold text-foreground">Venta rápida</h1>
+              <h1 className="text-base font-bold text-foreground">
+                Venta rápida
+              </h1>
               <p className="text-xs text-default-500">
-                {itemCount > 0 ? `${itemCount} producto(s) en el carrito` : "Escaneá o buscá productos"}
+                {itemCount > 0
+                  ? `${itemCount} producto(s) en el carrito`
+                  : "Escaneá o buscá productos"}
               </p>
             </div>
           </div>
           <button
             aria-label="Escanear código"
             className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-primary/10 px-3 text-xs font-bold text-primary transition hover:bg-primary/20"
-            onClick={() => setShowScanner(true)}
             type="button"
+            onClick={() => setShowScanner(true)}
           >
             <ScanBarcode size={15} />
             <span className="hidden lg:inline">Escanear</span>
@@ -323,7 +404,10 @@ export default function QuickSalePage() {
         {/* Search with dropdown */}
         <div className="relative border-b border-divider/60 px-4 py-3 lg:px-6 lg:py-4">
           <div className="relative">
-            <SearchIcon size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-default-400" />
+            <SearchIcon
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-default-400"
+              size={16}
+            />
             <input
               ref={searchRef}
               autoComplete="off"
@@ -340,13 +424,22 @@ export default function QuickSalePage() {
             <div className="absolute left-4 right-4 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-2xl border border-divider/70 bg-content1 shadow-xl lg:left-6 lg:right-6">
               {searching ? (
                 <div className="p-2">
-                  <SkeletonRowList rows={3} lines={2} leading="tile" trailing={false} />
+                  <SkeletonRowList
+                    leading="tile"
+                    lines={2}
+                    rows={3}
+                    trailing={false}
+                  />
                 </div>
               ) : searchResults.length === 0 ? (
-                <div className="px-4 py-6 text-center text-sm text-default-500">No se encontraron productos</div>
+                <div className="px-4 py-6 text-center text-sm text-default-500">
+                  No se encontraron productos
+                </div>
               ) : (
                 searchResults.map((p) => {
-                  const activePresentations = (p.presentations || []).filter((pr) => pr.isActive !== false);
+                  const activePresentations = (p.presentations || []).filter(
+                    (pr) => pr.isActive !== false,
+                  );
                   const hasPresentations = activePresentations.length > 0;
                   const baseAvailable = getAvailableStock(p);
                   const baseInCart = items
@@ -355,7 +448,10 @@ export default function QuickSalePage() {
                   const baseOutOfStock = baseAvailable <= 0;
 
                   return (
-                    <div key={p._id} className="border-b border-divider/60 last:border-0">
+                    <div
+                      key={p._id}
+                      className="border-b border-divider/60 last:border-0"
+                    >
                       <div
                         className={`flex w-full items-center justify-between px-4 py-3 ${
                           hasPresentations
@@ -365,19 +461,31 @@ export default function QuickSalePage() {
                               : "cursor-pointer hover:bg-content2/60"
                         }`}
                         onMouseDown={() => {
-                          if (!hasPresentations && !baseOutOfStock) addProductToCart(p);
+                          if (!hasPresentations && !baseOutOfStock)
+                            addProductToCart(p);
                         }}
                       >
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-foreground">{p.name}</p>
-                          <p className="text-xs text-default-500">{p.barcode || p.sku || "Sin código"}</p>
-                          {!isSucursal && <p className="mt-0.5 text-xs font-semibold text-primary">{tierLabel(priceTier)}</p>}
+                          <p className="truncate text-sm font-semibold text-foreground">
+                            {p.name}
+                          </p>
+                          <p className="text-xs text-default-500">
+                            {p.barcode || p.sku || "Sin código"}
+                          </p>
+                          {!isSucursal && (
+                            <p className="mt-0.5 text-xs font-semibold text-primary">
+                              {tierLabel(priceTier)}
+                            </p>
+                          )}
                         </div>
                         {!hasPresentations && (
                           <div className="ml-3 shrink-0 text-right">
                             {!isSucursal && (
                               <p className="text-sm font-bold tabular-nums text-primary">
-                                {formatCurrency(resolveProductPrice(p, priceTier), currency)}
+                                {formatCurrency(
+                                  resolveProductPrice(p, priceTier),
+                                  currency,
+                                )}
                               </p>
                             )}
                             <p
@@ -389,7 +497,9 @@ export default function QuickSalePage() {
                                     : "text-success"
                               }`}
                             >
-                              {baseOutOfStock ? "Sin stock" : `${baseAvailable} en stock`}
+                              {baseOutOfStock
+                                ? "Sin stock"
+                                : `${baseAvailable} en stock`}
                               {baseInCart > 0 && ` · ${baseInCart} en carrito`}
                             </p>
                           </div>
@@ -401,37 +511,58 @@ export default function QuickSalePage() {
                           {activePresentations.map((pr) => {
                             const prAvailable = getAvailableStock(p, pr);
                             const prInCart = items
-                              .filter((i) => i.product._id === p._id && i.presentation?._id === pr._id)
+                              .filter(
+                                (i) =>
+                                  i.product._id === p._id &&
+                                  i.presentation?._id === pr._id,
+                              )
                               .reduce((s, i) => s + i.quantity, 0);
-                            const prCantAdd = prInCart >= prAvailable || prAvailable <= 0;
-                            const prLowStock = prAvailable > 0 && prAvailable <= (p.minStock || 5);
+                            const prCantAdd =
+                              prInCart >= prAvailable || prAvailable <= 0;
+                            const prLowStock =
+                              prAvailable > 0 &&
+                              prAvailable <= (p.minStock || 5);
 
                             return (
                               <button
                                 key={pr._id}
                                 className={`flex min-h-10 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-xs transition ${
-                                  prCantAdd ? "cursor-not-allowed opacity-50" : "bg-content2/30 hover:bg-content2/60"
+                                  prCantAdd
+                                    ? "cursor-not-allowed opacity-50"
+                                    : "bg-content2/30 hover:bg-content2/60"
                                 }`}
                                 disabled={prCantAdd}
+                                type="button"
                                 onMouseDown={() => {
                                   if (!prCantAdd) addProductToCart(p, pr);
                                 }}
-                                type="button"
                               >
                                 <div className="min-w-0 flex-1">
-                                  <span className="font-semibold text-foreground">{pr.name}</span>
+                                  <span className="font-semibold text-foreground">
+                                    {pr.name}
+                                  </span>
                                   <span className="ml-2 text-default-500">
-                                    {pr.equivalentQty} {pr.unitOfMeasure || p.unitOfMeasure || "u."}
+                                    {pr.equivalentQty}{" "}
+                                    {pr.unitOfMeasure ||
+                                      p.unitOfMeasure ||
+                                      "u."}
                                   </span>
                                 </div>
                                 <div className="flex shrink-0 items-center gap-2">
                                   <span
                                     className={`text-[11px] font-semibold ${
-                                      prAvailable <= 0 ? "text-danger" : prLowStock ? "text-warning" : "text-success"
+                                      prAvailable <= 0
+                                        ? "text-danger"
+                                        : prLowStock
+                                          ? "text-warning"
+                                          : "text-success"
                                     }`}
                                   >
-                                    {prAvailable <= 0 ? "Sin stock" : `${prAvailable} disp.`}
-                                    {prInCart > 0 && ` · ${prInCart} en carrito`}
+                                    {prAvailable <= 0
+                                      ? "Sin stock"
+                                      : `${prAvailable} disp.`}
+                                    {prInCart > 0 &&
+                                      ` · ${prInCart} en carrito`}
                                   </span>
                                   {!isSucursal && (
                                     <span className="text-sm font-bold tabular-nums text-primary">
@@ -455,45 +586,59 @@ export default function QuickSalePage() {
         {/* Client */}
         <div className="border-b border-divider/60 px-4 py-3 lg:px-6">
           <div className="flex w-full items-center gap-2">
-            <User size={15} className="shrink-0 text-default-400" />
+            <User className="shrink-0 text-default-400" size={15} />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <p className="text-xs text-default-500">Cliente</p>
-                {!isSucursal && <TierBadge tier={priceTier} size="sm" tierConfig={settings?.priceTierConfig} />}
+                {!isSucursal && (
+                  <TierBadge
+                    size="sm"
+                    tier={priceTier}
+                    tierConfig={settings?.priceTierConfig}
+                  />
+                )}
                 <div className={isSucursal ? "hidden" : "relative"}>
                   <button
                     aria-label="Cambiar lista de precios"
                     className={`flex min-h-11 min-w-11 items-center justify-center text-[11px] font-bold transition-colors ${
-                      tierOverridden ? "text-warning" : "text-default-400 hover:text-primary"
+                      tierOverridden
+                        ? "text-warning"
+                        : "text-default-400 hover:text-primary"
                     }`}
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       setShowTierMenu(!showTierMenu);
                     }}
-                    type="button"
                   >
                     ▼
                   </button>
                   {showTierMenu && (
                     <div className="absolute right-0 top-full z-50 mt-1 w-44 rounded-xl border border-divider/20 bg-content1 py-1 shadow-xl">
                       {tierOptions.map((tier) => {
-                        const active = (overrideTier || clientPriceTier) === tier;
+                        const active =
+                          (overrideTier || clientPriceTier) === tier;
+
                         return (
                           <button
                             key={tier}
                             className={`flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-semibold transition-colors ${
-                              active ? "bg-primary/10 text-primary" : "text-default-500 hover:bg-content2/60"
+                              active
+                                ? "bg-primary/10 text-primary"
+                                : "text-default-500 hover:bg-content2/60"
                             }`}
+                            type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               setOverrideTier(tier);
                               setShowTierMenu(false);
                             }}
-                            type="button"
                           >
                             <Tags size={12} />
                             <span>{tierLabel(tier)}</span>
-                            {active && <span className="ml-auto text-primary">✓</span>}
+                            {active && (
+                              <span className="ml-auto text-primary">✓</span>
+                            )}
                           </button>
                         );
                       })}
@@ -501,47 +646,60 @@ export default function QuickSalePage() {
                   )}
                 </div>
               </div>
-              <button className="block w-full truncate text-left text-sm font-semibold text-foreground" onClick={() => setShowClientSearch(!showClientSearch)} type="button">
+              <button
+                className="block w-full truncate text-left text-sm font-semibold text-foreground"
+                type="button"
+                onClick={() => setShowClientSearch(!showClientSearch)}
+              >
                 {selectedClient?.name || "Consumidor Final"}
                 {tierOverridden && (
-                  <span className="ml-2 text-[11px] font-medium text-warning">({tierLabel(priceTier)})</span>
+                  <span className="ml-2 text-[11px] font-medium text-warning">
+                    ({tierLabel(priceTier)})
+                  </span>
                 )}
               </button>
             </div>
-            <button className="shrink-0 text-xs font-semibold text-primary" onClick={() => setShowClientSearch(!showClientSearch)} type="button">
+            <button
+              className="shrink-0 text-xs font-semibold text-primary"
+              type="button"
+              onClick={() => setShowClientSearch(!showClientSearch)}
+            >
               Cambiar
             </button>
           </div>
 
           {!showClientSearch && recentClients.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {isGenericClient
-                ? recentClients.map((c) => (
-                    <button
-                      key={c._id}
-                      className="rounded-full border border-divider/30 bg-content2/40 px-2.5 py-1 text-[11px] font-semibold text-default-600 transition hover:border-primary/30 hover:text-primary"
-                      onClick={() => chooseClient(c)}
-                      type="button"
-                    >
-                      {c.name}
-                    </button>
-                  ))
-                : (
-                    <button
-                      className="rounded-full border border-divider/30 bg-content2/40 px-2.5 py-1 text-[11px] font-semibold text-default-500 transition hover:border-primary/30 hover:text-primary"
-                      onClick={() => setSelectedClient(genericClient)}
-                      type="button"
-                    >
-                      Consumidor Final
-                    </button>
-                  )}
+              {isGenericClient ? (
+                recentClients.map((c) => (
+                  <button
+                    key={c._id}
+                    className="rounded-full border border-divider/30 bg-content2/40 px-2.5 py-1 text-[11px] font-semibold text-default-600 transition hover:border-primary/30 hover:text-primary"
+                    type="button"
+                    onClick={() => chooseClient(c)}
+                  >
+                    {c.name}
+                  </button>
+                ))
+              ) : (
+                <button
+                  className="rounded-full border border-divider/30 bg-content2/40 px-2.5 py-1 text-[11px] font-semibold text-default-500 transition hover:border-primary/30 hover:text-primary"
+                  type="button"
+                  onClick={() => setSelectedClient(genericClient)}
+                >
+                  Consumidor Final
+                </button>
+              )}
             </div>
           )}
 
           {showClientSearch && (
             <div className="mt-3">
               <div className="relative">
-                <SearchIcon size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-default-400" />
+                <SearchIcon
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-default-400"
+                  size={15}
+                />
                 <input
                   autoFocus
                   className="corp-input w-full rounded-xl py-2.5 pl-9 pr-3 text-sm"
@@ -553,31 +711,39 @@ export default function QuickSalePage() {
               {clientSearch && (
                 <div className="mt-2 max-h-48 overflow-y-auto rounded-xl border border-divider/70 bg-content1 shadow-lg">
                   {filteredClients
-                    .filter((c) => c.name !== "Consumidor Final" || c.phone !== "0000000000")
+                    .filter(
+                      (c) =>
+                        c.name !== "Consumidor Final" ||
+                        c.phone !== "0000000000",
+                    )
                     .slice(0, 10)
                     .map((c) => (
                       <button
                         key={c._id}
                         className="w-full border-b border-divider/60 px-4 py-2.5 text-left text-sm last:border-0 hover:bg-content2/60"
+                        type="button"
                         onClick={() => {
                           chooseClient(c);
                           setShowClientSearch(false);
                           setClientSearch("");
                         }}
-                        type="button"
                       >
-                        <span className="font-semibold text-foreground">{c.name}</span>
-                        <span className="ml-2 text-xs text-default-500">{c.phone}</span>
+                        <span className="font-semibold text-foreground">
+                          {c.name}
+                        </span>
+                        <span className="ml-2 text-xs text-default-500">
+                          {c.phone}
+                        </span>
                       </button>
                     ))}
                   <button
                     className="w-full px-4 py-2.5 text-left text-sm font-semibold text-primary hover:bg-content2/60"
+                    type="button"
                     onClick={() => {
                       setSelectedClient(genericClient);
                       setShowClientSearch(false);
                       setClientSearch("");
                     }}
-                    type="button"
                   >
                     Usar Consumidor Final
                   </button>
@@ -591,47 +757,66 @@ export default function QuickSalePage() {
         <div className="flex-1 px-4 py-3 lg:min-h-0 lg:overflow-y-auto lg:px-6 lg:py-4">
           {items.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center text-default-500">
-              <ShoppingCart size={40} className="mb-3" />
-              <p className="text-sm font-semibold text-foreground">Carrito vacío</p>
-              <p className="mt-1 text-xs">Buscá productos arriba para comenzar</p>
+              <ShoppingCart className="mb-3" size={40} />
+              <p className="text-sm font-semibold text-foreground">
+                Carrito vacío
+              </p>
+              <p className="mt-1 text-xs">
+                Buscá productos arriba para comenzar
+              </p>
             </div>
           ) : (
             <>
               {stockErrors.length > 0 && (
                 <div className="mb-3 rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3">
-                  <p className="text-xs font-bold text-danger">Stock insuficiente en {stockErrors.length} producto(s)</p>
+                  <p className="text-xs font-bold text-danger">
+                    Stock insuficiente en {stockErrors.length} producto(s)
+                  </p>
                   {stockErrors.map((e) => (
-                    <p key={e.productId} className="mt-1 text-xs text-danger/80">
-                      {e.productName}: pediste {e.requested}, disponible {e.available}
+                    <p
+                      key={e.productId}
+                      className="mt-1 text-xs text-danger/80"
+                    >
+                      {e.productName}: pediste {e.requested}, disponible{" "}
+                      {e.available}
                     </p>
                   ))}
                 </div>
               )}
               <div className="space-y-2">
                 {items.map((item) => {
-                  const available = getAvailableStock(item.product, item.presentation);
+                  const available = getAvailableStock(
+                    item.product,
+                    item.presentation,
+                  );
                   const error = stockErrors.find(
                     (e) =>
                       e.productId === item.product._id &&
-                      (item.presentation ? e.productName.includes(item.presentation.name) : true),
+                      (item.presentation
+                        ? e.productName.includes(item.presentation.name)
+                        : true),
                   );
                   const isWarning =
                     !!error ||
-                    (available > 0 && available <= (item.product.minStock || 5) && item.quantity >= available * 0.8);
-                  const itemPrice = item.unitPrice ?? calcItemPrice(item, priceTier);
+                    (available > 0 &&
+                      available <= (item.product.minStock || 5) &&
+                      item.quantity >= available * 0.8);
+                  const itemPrice =
+                    item.unitPrice ?? calcItemPrice(item, priceTier);
+
                   return (
                     <CartItem
                       key={`${item.product._id}-${item.presentation?._id || "base"}`}
-                      item={item}
-                      currency={currency}
                       available={available}
+                      currency={currency}
                       error={error}
                       isWarning={isWarning}
+                      item={item}
                       itemPrice={itemPrice}
-                      onUpdateQuantity={updateQuantity}
+                      onPriceChange={isSucursal ? updateItemPrice : undefined}
                       onRemove={removeItem}
                       onTierChange={isSucursal ? undefined : updateItemTier}
-                      onPriceChange={isSucursal ? updateItemPrice : undefined}
+                      onUpdateQuantity={updateQuantity}
                     />
                   );
                 })}
@@ -644,13 +829,19 @@ export default function QuickSalePage() {
       {/* Right column (mobile: after the cart; desktop: summary column) */}
       <aside className="flex flex-col border-t border-divider/60 bg-content2/20 lg:min-h-0 lg:border-l lg:border-t-0">
         <div className="hidden flex-1 overflow-y-auto px-6 py-6 lg:block">
-          <h2 className="mb-4 text-sm font-bold text-foreground">Resumen del pedido</h2>
+          <h2 className="mb-4 text-sm font-bold text-foreground">
+            Resumen del pedido
+          </h2>
           {items.length === 0 ? (
-            <p className="py-8 text-center text-sm text-default-500">Agregá productos al carrito</p>
+            <p className="py-8 text-center text-sm text-default-500">
+              Agregá productos al carrito
+            </p>
           ) : (
             <div className="space-y-3">
               {items.map((item) => {
-                const itemPrice = item.unitPrice ?? calcItemPrice(item, priceTier);
+                const itemPrice =
+                  item.unitPrice ?? calcItemPrice(item, priceTier);
+
                 return (
                   <div
                     key={`sum-${item.product._id}-${item.presentation?._id || "base"}`}
@@ -660,7 +851,10 @@ export default function QuickSalePage() {
                       <p className="truncate font-semibold text-foreground">
                         {item.product.name}
                         {item.presentation && (
-                          <span className="text-xs font-normal text-default-500"> ({item.presentation.name})</span>
+                          <span className="text-xs font-normal text-default-500">
+                            {" "}
+                            ({item.presentation.name})
+                          </span>
                         )}
                       </p>
                       <p className="text-xs text-default-500">
@@ -691,9 +885,9 @@ export default function QuickSalePage() {
         {items.length > 0 && hasFeature("accounting") && !isSucursal && (
           <div className="border-t border-divider/60 px-4 py-3 lg:px-6 lg:py-4">
             <VoucherSelector
+              paymentStatus="Pagado"
               selectedTypes={selectedVoucherTypes}
               onChange={setSelectedVoucherTypes}
-              paymentStatus="Pagado"
             />
           </div>
         )}
@@ -703,11 +897,15 @@ export default function QuickSalePage() {
             <>
               <div className="flex items-center justify-between text-base font-bold text-foreground">
                 <span>TOTAL</span>
-                <span className="text-primary">{formatCurrency(total, currency)}</span>
+                <span className="text-primary">
+                  {formatCurrency(total, currency)}
+                </span>
               </div>
               {!canFinalize && !isCreating && (
                 <p className="text-center text-xs font-semibold text-default-500">
-                  {items.length === 0 ? "Agregá productos para vender." : "Ingresá el precio de cada producto."}
+                  {items.length === 0
+                    ? "Agregá productos para vender."
+                    : "Ingresá el precio de cada producto."}
                 </p>
               )}
               <button
@@ -720,35 +918,35 @@ export default function QuickSalePage() {
             </>
           ) : (
             <PaymentSummary
+              canFinalize={canFinalize}
+              currency={currency}
+              isCreating={isCreating}
+              settings={settings}
               splits={splits}
-              onSplitsChange={setSplits}
               subtotal={subtotal}
               tax={tax}
               total={total}
-              currency={currency}
-              settings={settings}
               onCheckout={handleFinalize}
-              isCreating={isCreating}
-              canFinalize={canFinalize}
+              onSplitsChange={setSplits}
             />
           )}
         </div>
       </aside>
 
       <BarcodeScanner
+        error={scannerError}
         isOpen={showScanner}
+        setVideoContainer={setVideoContainer}
+        state={scannerState}
+        zoomRange={zoomRange}
+        zoomSupported={zoomSupported}
+        zoomValue={zoomValue}
         onClose={() => {
           setShowScanner(false);
           stopCameraScanner();
         }}
         onScan={() => {}}
-        setVideoContainer={setVideoContainer}
-        state={scannerState}
-        error={scannerError}
         onToggle={toggleCameraScanner}
-        zoomSupported={zoomSupported}
-        zoomRange={zoomRange}
-        zoomValue={zoomValue}
         onZoomChange={applyZoom}
       />
     </div>

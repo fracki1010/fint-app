@@ -4,9 +4,16 @@ import { PaymentMethod } from "@shared/types";
 import { formatCurrency } from "@shared/utils/currency";
 import { getPaymentLabel, getPaymentIcon } from "@features/sales/utils/payment";
 
-function PaymentIcon({ method, size = 11 }: { method: PaymentMethod; size?: number }) {
+function PaymentIcon({
+  method,
+  size = 11,
+}: {
+  method: PaymentMethod;
+  size?: number;
+}) {
   const Icon = getPaymentIcon(method);
-  return <Icon width={size} height={size} />;
+
+  return <Icon height={size} width={size} />;
 }
 
 export interface PaymentSplit {
@@ -29,7 +36,11 @@ interface PaymentSummaryProps {
 
 type PaymentCategory = "cash" | "card" | "transfer" | "other";
 
-const CATEGORIES: { key: PaymentCategory; label: string; method: PaymentMethod }[] = [
+const CATEGORIES: {
+  key: PaymentCategory;
+  label: string;
+  method: PaymentMethod;
+}[] = [
   { key: "cash", label: "Efectivo", method: "cash" },
   { key: "card", label: "Tarjeta", method: "card" },
   { key: "transfer", label: "Transf.", method: "transfer" },
@@ -38,16 +49,48 @@ const CATEGORIES: { key: PaymentCategory; label: string; method: PaymentMethod }
 
 const CARD_OPTIONS: PaymentMethod[] = ["card"];
 const TRANSFER_OPTIONS: PaymentMethod[] = [
-  "mercadopago", "naranja_x", "uala", "brubank", "santander",
-  "supervielle", "frances", "bna", "prex", "cocos", "galicia",
-  "lemon", "astropay", "modo", "transfer",
+  "mercadopago",
+  "naranja_x",
+  "uala",
+  "brubank",
+  "santander",
+  "supervielle",
+  "frances",
+  "bna",
+  "prex",
+  "cocos",
+  "galicia",
+  "lemon",
+  "astropay",
+  "modo",
+  "transfer",
 ];
 const OTHER_OPTIONS: PaymentMethod[] = ["check", "other"];
 
 function getCategory(method: PaymentMethod): PaymentCategory {
   if (method === "cash") return "cash";
   if (method === "card") return "card";
-  if (["mercadopago", "naranja_x", "uala", "brubank", "santander", "supervielle", "frances", "bna", "prex", "cocos", "galicia", "lemon", "astropay", "modo", "transfer"].includes(method)) return "transfer";
+  if (
+    [
+      "mercadopago",
+      "naranja_x",
+      "uala",
+      "brubank",
+      "santander",
+      "supervielle",
+      "frances",
+      "bna",
+      "prex",
+      "cocos",
+      "galicia",
+      "lemon",
+      "astropay",
+      "modo",
+      "transfer",
+    ].includes(method)
+  )
+    return "transfer";
+
   return "other";
 }
 
@@ -81,7 +124,10 @@ export default function PaymentSummary({
   const remaining = total - totalSplitAmount;
 
   // ── Simple mode: single payment method ──
-  const primarySplit = splits[0] || { method: "cash" as PaymentMethod, amount: 0 };
+  const primarySplit = splits[0] || {
+    method: "cash" as PaymentMethod,
+    amount: 0,
+  };
   const category = getCategory(primarySplit.method);
   const subOptions = SUBCATEGORIES[category];
 
@@ -90,7 +136,12 @@ export default function PaymentSummary({
       // Simple mode: replace split
       onSplitsChange([{ method, amount: 0 }]);
       const opts = SUBCATEGORIES[cat];
-      if (opts.length > 0 && opts.includes(primarySplit.method) && category === cat) {
+
+      if (
+        opts.length > 0 &&
+        opts.includes(primarySplit.method) &&
+        category === cat
+      ) {
         setExpanded(!expanded);
       } else if (opts.length > 0) {
         onSplitsChange([{ method: opts[0], amount: 0 }]);
@@ -105,6 +156,7 @@ export default function PaymentSummary({
     const updated = splits.map((s, i) =>
       i === index ? { ...s, amount: Math.max(0, value) } : s,
     );
+
     onSplitsChange(updated);
   };
 
@@ -115,8 +167,10 @@ export default function PaymentSummary({
 
   const getCashChange = (splitIndex: number): number => {
     const split = splits[splitIndex];
+
     if (!split || split.method !== "cash" || split.amount <= 0) return 0;
     const otherSplitsTotal = totalSplitAmount - split.amount;
+
     return Math.max(0, split.amount - total + otherSplitsTotal);
   };
 
@@ -124,8 +178,18 @@ export default function PaymentSummary({
 
   const handleDobleCategoryClick = (index: number, cat: PaymentCategory) => {
     const opts = SUBCATEGORIES[cat];
-    const method = opts.length > 0 ? opts[0] : (cat === "cash" ? "cash" : cat === "card" ? "card" : cat) as PaymentMethod;
-    onSplitsChange(splits.map((s, i) => (i === index ? { ...s, method, amount: 0 } : s)));
+    const method =
+      opts.length > 0
+        ? opts[0]
+        : ((cat === "cash"
+            ? "cash"
+            : cat === "card"
+              ? "card"
+              : cat) as PaymentMethod);
+
+    onSplitsChange(
+      splits.map((s, i) => (i === index ? { ...s, method, amount: 0 } : s)),
+    );
     setExpandedRow((prev) => ({ ...prev, [index]: opts.length > 0 }));
   };
 
@@ -137,11 +201,14 @@ export default function PaymentSummary({
   const toggleMode = () => {
     if (mode === "simple") {
       const first = splits[0] || { method: "cash" as PaymentMethod, amount: 0 };
+
       onSplitsChange([first, { method: "cash" as PaymentMethod, amount: 0 }]);
       setMode("doble");
       setExpandedRow({});
     } else {
-      onSplitsChange([splits[0] || { method: "cash" as PaymentMethod, amount: 0 }]);
+      onSplitsChange([
+        splits[0] || { method: "cash" as PaymentMethod, amount: 0 },
+      ]);
       setMode("simple");
       setExpanded(false);
     }
@@ -149,6 +216,7 @@ export default function PaymentSummary({
 
   const renderPaymentRow = (index: number) => {
     const split = splits[index];
+
     if (!split) return null;
 
     const rowCategory = getCategory(split.method);
@@ -157,7 +225,10 @@ export default function PaymentSummary({
     const cashChange = getCashChange(index);
 
     return (
-      <div key={index} className="space-y-1.5 rounded-xl border border-divider/30 bg-content2/10 p-2.5">
+      <div
+        key={index}
+        className="space-y-1.5 rounded-xl border border-divider/30 bg-content2/10 p-2.5"
+      >
         {/* Header */}
         <div className="flex items-center gap-1.5 mb-0.5">
           <span className="text-[9px] font-bold uppercase tracking-wider text-default-400">
@@ -166,12 +237,12 @@ export default function PaymentSummary({
           {index > 0 && (
             <button
               className="ml-auto flex h-4 w-4 items-center justify-center rounded text-default-400 hover:text-danger transition"
+              title="Volver a pago simple"
               onClick={() => {
                 setMode("simple");
                 onSplitsChange([splits[0]]);
                 setExpandedRow({});
               }}
-              title="Volver a pago simple"
             >
               <X size={9} />
             </button>
@@ -182,6 +253,7 @@ export default function PaymentSummary({
         <div className="flex gap-1">
           {CATEGORIES.map(({ key, label, method }) => {
             const active = rowCategory === key;
+
             return (
               <button
                 key={key}
@@ -204,13 +276,19 @@ export default function PaymentSummary({
           <div>
             <button
               className="flex w-full items-center justify-between rounded-lg bg-content2/50 px-2.5 py-1 text-xs font-semibold text-default-500"
-              onClick={() => setExpandedRow((prev) => ({ ...prev, [index]: !isRowExpanded }))}
+              onClick={() =>
+                setExpandedRow((prev) => ({ ...prev, [index]: !isRowExpanded }))
+              }
             >
               <span className="flex items-center gap-1">
                 <PaymentIcon method={split.method} size={8} />
                 {getPaymentLabel(split.method)}
               </span>
-              {isRowExpanded ? <ChevronUp size={10} /> : <ChevronDown size={10} />}
+              {isRowExpanded ? (
+                <ChevronUp size={10} />
+              ) : (
+                <ChevronDown size={10} />
+              )}
             </button>
             {isRowExpanded && (
               <div className="mt-1 grid grid-cols-3 gap-1">
@@ -238,31 +316,39 @@ export default function PaymentSummary({
           <div className="flex items-center gap-2">
             <input
               className="corp-input flex-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold"
-              placeholder="Efectivo recibido..."
-              type="number"
               min="0"
+              placeholder="Efectivo recibido..."
               step="0.01"
+              type="number"
               value={split.amount || ""}
-              onChange={(e) => handleAmountChange(index, Number(e.target.value))}
+              onChange={(e) =>
+                handleAmountChange(index, Number(e.target.value))
+              }
             />
             {cashChange > 0 && (
               <div className="shrink-0 text-right">
                 <p className="text-[9px] text-default-400">Cambio</p>
-                <p className="text-[11px] font-bold text-success">{formatCurrency(cashChange, currency)}</p>
+                <p className="text-[11px] font-bold text-success">
+                  {formatCurrency(cashChange, currency)}
+                </p>
               </div>
             )}
           </div>
         ) : (
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-default-500 shrink-0">Monto</span>
+            <span className="text-xs font-semibold text-default-500 shrink-0">
+              Monto
+            </span>
             <input
               className="corp-input flex-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold"
-              placeholder="0"
-              type="number"
               min="0"
+              placeholder="0"
               step="0.01"
+              type="number"
               value={split.amount || ""}
-              onChange={(e) => handleAmountChange(index, Number(e.target.value))}
+              onChange={(e) =>
+                handleAmountChange(index, Number(e.target.value))
+              }
             />
           </div>
         )}
@@ -279,6 +365,7 @@ export default function PaymentSummary({
           <div className="flex gap-1.5">
             {CATEGORIES.map(({ key, label, method }) => {
               const active = category === key;
+
               return (
                 <button
                   key={key}
@@ -335,17 +422,23 @@ export default function PaymentSummary({
             <div className="flex items-center gap-2">
               <input
                 className="corp-input flex-1 rounded-xl px-3 py-2 text-xs font-semibold"
-                placeholder="Efectivo recibido..."
-                type="number"
                 min="0"
+                placeholder="Efectivo recibido..."
                 step="0.01"
+                type="number"
                 value={primarySplit.amount || ""}
-                onChange={(e) => onSplitsChange([{ method: "cash", amount: Number(e.target.value) }])}
+                onChange={(e) =>
+                  onSplitsChange([
+                    { method: "cash", amount: Number(e.target.value) },
+                  ])
+                }
               />
               {primarySplit.amount > total && (
                 <div className="shrink-0 text-right">
                   <p className="text-xs text-default-400">Cambio</p>
-                  <p className="text-xs font-bold text-success">{formatCurrency(primarySplit.amount - total, currency)}</p>
+                  <p className="text-xs font-bold text-success">
+                    {formatCurrency(primarySplit.amount - total, currency)}
+                  </p>
                 </div>
               )}
             </div>
@@ -358,11 +451,17 @@ export default function PaymentSummary({
           {renderPaymentRow(1)}
 
           {/* Remaining */}
-          <div className={`flex items-center justify-between rounded-xl px-3 py-1.5 text-xs font-semibold ${
-            remaining <= 0 ? "bg-success/10 text-success" : "bg-danger/10 text-danger"
-          }`}>
+          <div
+            className={`flex items-center justify-between rounded-xl px-3 py-1.5 text-xs font-semibold ${
+              remaining <= 0
+                ? "bg-success/10 text-success"
+                : "bg-danger/10 text-danger"
+            }`}
+          >
             <span>{remaining <= 0 ? "Cubierto" : "Falta:"}</span>
-            <span>{remaining <= 0 ? "✅" : formatCurrency(remaining, currency)}</span>
+            <span>
+              {remaining <= 0 ? "✅" : formatCurrency(remaining, currency)}
+            </span>
           </div>
         </>
       )}
@@ -382,21 +481,25 @@ export default function PaymentSummary({
           <span>{formatCurrency(subtotal, currency)}</span>
         </div>
         {(settings?.taxRate || 0) > 0 && (
-        <div className="flex items-center justify-between text-default-500">
-          <span>IVA {settings?.taxRate || 0}%</span>
-          <span>{formatCurrency(tax, currency)}</span>
-        </div>
+          <div className="flex items-center justify-between text-default-500">
+            <span>IVA {settings?.taxRate || 0}%</span>
+            <span>{formatCurrency(tax, currency)}</span>
+          </div>
         )}
         <div className="flex items-center justify-between border-t border-divider/60 pt-2 text-base font-bold text-foreground">
           <span>TOTAL</span>
-          <span className="text-primary">{formatCurrency(total, currency)}</span>
+          <span className="text-primary">
+            {formatCurrency(total, currency)}
+          </span>
         </div>
       </div>
 
       {/* Say why the sale cannot be charged yet, instead of a silently disabled button */}
       {!canFinalize && !isCreating && (
         <p className="text-center text-xs font-semibold text-default-500">
-          {total > 0 ? "Ingresá el efectivo recibido para cobrar." : "Agregá productos para cobrar."}
+          {total > 0
+            ? "Ingresá el efectivo recibido para cobrar."
+            : "Agregá productos para cobrar."}
         </p>
       )}
       <button

@@ -107,6 +107,7 @@ export function downloadCSV(content: string, filename: string): void {
 
   // Create download link
   const url = URL.createObjectURL(blob);
+
   link.href = url;
   link.download = filename;
 
@@ -133,6 +134,7 @@ export function exportFailedRows(
   }
 
   const defaultFilename = `ventas_fallidas_${formatDateForFilename(new Date())}.csv`;
+
   downloadCSV(csv, filename || defaultFilename);
 }
 
@@ -142,6 +144,7 @@ export function exportFailedRows(
 export function downloadImportTemplate(): void {
   const template = generateImportTemplate();
   const filename = `plantilla_importacion_ventas.csv`;
+
   downloadCSV(template, filename);
 }
 
@@ -263,9 +266,12 @@ export async function retryFailedRows<T>(
   for (const row of rows) {
     try {
       const result = await withRetry(() => importFn(row), config);
+
       results.succeeded.push({ row, result });
     } catch (error) {
-      const errorObj = error instanceof Error ? error : new Error(String(error));
+      const errorObj =
+        error instanceof Error ? error : new Error(String(error));
+
       results.failed.push({ row, error: errorObj });
     }
   }
@@ -342,9 +348,10 @@ function parseCSVLine(line: string): string[] {
 /**
  * Validates that a file is a valid CSV/TSV.
  */
-export function validateImportFile(
-  file: File,
-): { valid: boolean; error?: string } {
+export function validateImportFile(file: File): {
+  valid: boolean;
+  error?: string;
+} {
   const validExtensions = [".csv", ".tsv", ".txt"];
   const maxSizeMB = 5;
 
@@ -362,6 +369,7 @@ export function validateImportFile(
 
   // Check size
   const sizeMB = file.size / (1024 * 1024);
+
   if (sizeMB > maxSizeMB) {
     return {
       valid: false,

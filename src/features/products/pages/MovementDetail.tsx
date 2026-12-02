@@ -3,7 +3,6 @@ import { ArrowLeft, Package } from "lucide-react";
 import { Button } from "@heroui/button";
 import { Card, CardBody } from "@heroui/card";
 import { useNavigate, useParams } from "react-router-dom";
-
 import { useSettings } from "@features/settings/hooks/useSettings";
 import { useStockMovementDetail } from "@features/products/hooks/useStockMovements";
 import { formatCompactCurrency } from "@shared/utils/currency";
@@ -64,12 +63,15 @@ export default function MovementDetailPage() {
 
   // Stock before/after in presentation units
   const presStockAfter = presStockActual;
-  const presStockBefore = isNegative ? presStockAfter + presUnits : presStockAfter - presUnits;
+  const presStockBefore = isNegative
+    ? presStockAfter + presUnits
+    : presStockAfter - presUnits;
 
   // Cost per presentation unit = base costPrice * equivalentQty
-  const presCost = movement.product?.costPrice != null
-    ? Number(movement.product.costPrice) * equivalentQty
-    : null;
+  const presCost =
+    movement.product?.costPrice != null
+      ? Number(movement.product.costPrice) * equivalentQty
+      : null;
 
   return (
     <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden bg-background pb-28 font-sans lg:max-w-none lg:px-6 lg:pb-8">
@@ -110,57 +112,92 @@ export default function MovementDetailPage() {
             {presentationName ? (
               <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 space-y-3">
                 <div className="flex items-center gap-2">
-                  <Package size={16} className="text-primary" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-primary">Presentación</span>
-                  <span className="text-sm font-bold text-foreground ml-1">{presentationName}</span>
+                  <Package className="text-primary" size={16} />
+                  <span className="text-xs font-bold uppercase tracking-wider text-primary">
+                    Presentación
+                  </span>
+                  <span className="text-sm font-bold text-foreground ml-1">
+                    {presentationName}
+                  </span>
                 </div>
 
                 {/* KPI grid for presentation */}
                 <div className="grid grid-cols-2 gap-3">
                   <div className="bg-content2/40 rounded-xl px-3 py-2.5">
-                    <p className="text-[10px] text-default-400">Costo x presentación</p>
+                    <p className="text-[10px] text-default-400">
+                      Costo x presentación
+                    </p>
                     <p className="text-sm font-bold text-foreground">
-                      {presCost != null ? formatCompactCurrency(presCost, currency) : "—"}
+                      {presCost != null
+                        ? formatCompactCurrency(presCost, currency)
+                        : "—"}
                     </p>
                   </div>
                   <div className="bg-content2/40 rounded-xl px-3 py-2.5">
-                    <p className="text-[10px] text-default-400">Precio de venta</p>
+                    <p className="text-[10px] text-default-400">
+                      Precio de venta
+                    </p>
                     <p className="text-sm font-bold text-foreground">
-                      {presentationPrice ? formatCompactCurrency(presentationPrice, currency) : "—"}
+                      {presentationPrice
+                        ? formatCompactCurrency(presentationPrice, currency)
+                        : "—"}
                     </p>
                   </div>
                   <div className="bg-content2/40 rounded-xl px-3 py-2.5">
                     <p className="text-[10px] text-default-400">Stock antes</p>
-                    <p className="text-sm font-bold text-foreground">{presStockBefore}</p>
+                    <p className="text-sm font-bold text-foreground">
+                      {presStockBefore}
+                    </p>
                   </div>
                   <div className="bg-content2/40 rounded-xl px-3 py-2.5">
-                    <p className="text-[10px] text-default-400">Stock después</p>
-                    <p className={`text-sm font-bold ${isNegative ? "text-danger" : "text-success"}`}>{presStockAfter}</p>
+                    <p className="text-[10px] text-default-400">
+                      Stock después
+                    </p>
+                    <p
+                      className={`text-sm font-bold ${isNegative ? "text-danger" : "text-success"}`}
+                    >
+                      {presStockAfter}
+                    </p>
                   </div>
                 </div>
 
                 {/* Equivalent qty info */}
                 {equivalentQty && (
                   <div className="flex items-center gap-1.5 text-xs text-default-400">
-                    <span className="font-medium text-foreground">{presUnits} {presentation?.unitOfMeasure || "unidad(es)"}</span>
-                    <span>· {equivalentQty} {movement.product?.unitOfMeasure || "ud"} c/u</span>
-                    <span>· Total: {movement.quantity} {movement.product?.unitOfMeasure || "ud"}</span>
+                    <span className="font-medium text-foreground">
+                      {presUnits} {presentation?.unitOfMeasure || "unidad(es)"}
+                    </span>
+                    <span>
+                      · {equivalentQty}{" "}
+                      {movement.product?.unitOfMeasure || "ud"} c/u
+                    </span>
+                    <span>
+                      · Total: {movement.quantity}{" "}
+                      {movement.product?.unitOfMeasure || "ud"}
+                    </span>
                   </div>
                 )}
               </div>
             ) : (
-              <p className="text-xs italic text-default-400">Producto base (sin presentación)</p>
+              <p className="text-xs italic text-default-400">
+                Producto base (sin presentación)
+              </p>
             )}
 
             {/* Base product KPIs (collapsible/always shown) */}
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-default-400 mb-2">Producto base</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-default-400 mb-2">
+                Producto base
+              </p>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
                   <p className="text-xs text-default-500">Costo</p>
                   <p>
                     {movement.product?.costPrice != null
-                      ? formatCompactCurrency(Number(movement.product.costPrice), currency)
+                      ? formatCompactCurrency(
+                          Number(movement.product.costPrice),
+                          currency,
+                        )
                       : "N/D"}
                   </p>
                 </div>
@@ -168,7 +205,10 @@ export default function MovementDetailPage() {
                   <p className="text-xs text-default-500">Precio</p>
                   <p>
                     {movement.product?.price != null
-                      ? formatCompactCurrency(Number(movement.product.price), currency)
+                      ? formatCompactCurrency(
+                          Number(movement.product.price),
+                          currency,
+                        )
                       : "N/D"}
                   </p>
                 </div>

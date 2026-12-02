@@ -10,11 +10,13 @@ export async function loginUser(email: string, password: string) {
     "/auth/login",
     { email, password },
   );
+
   return response.data;
 }
 
 export async function fetchCurrentUser() {
   const response = await api.get<{ user: AuthUser }>("/auth/me");
+
   return response.data;
 }
 
@@ -35,11 +37,13 @@ export function getStoredToken(): string | null {
 
 export function getStoredUser(): AuthUser | null {
   const raw = localStorage.getItem(AUTH_USER_STORAGE_KEY);
+
   if (!raw) return null;
   try {
     return JSON.parse(raw) as AuthUser;
   } catch {
     clearAuth();
+
     return null;
   }
 }

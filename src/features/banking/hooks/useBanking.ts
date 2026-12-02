@@ -1,5 +1,3 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import api from '@shared/api/axios';
 import type {
   BankAccount,
   BankTransaction,
@@ -16,9 +14,12 @@ import type {
   ApiResponse,
   ApiListResponse,
   ApiMessageResponse,
-} from '../types/banking';
+} from "../types/banking";
 
-const BANKING_KEY = 'banking';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import api from "@shared/api/axios";
+
+const BANKING_KEY = "banking";
 
 // ── Bank Account Hooks ──
 
@@ -27,9 +28,11 @@ const BANKING_KEY = 'banking';
  */
 export function useBankAccounts() {
   return useQuery({
-    queryKey: [BANKING_KEY, 'accounts'],
+    queryKey: [BANKING_KEY, "accounts"],
     queryFn: async () => {
-      const response = await api.get<ApiListResponse<BankAccount>>('/banking/accounts');
+      const response =
+        await api.get<ApiListResponse<BankAccount>>("/banking/accounts");
+
       return response.data.data;
     },
   });
@@ -40,10 +43,13 @@ export function useBankAccounts() {
  */
 export function useBankAccount(accountId: string | undefined) {
   return useQuery({
-    queryKey: [BANKING_KEY, 'accounts', accountId],
+    queryKey: [BANKING_KEY, "accounts", accountId],
     enabled: !!accountId,
     queryFn: async () => {
-      const response = await api.get<ApiResponse<BankAccount>>(`/banking/accounts/${accountId}`);
+      const response = await api.get<ApiResponse<BankAccount>>(
+        `/banking/accounts/${accountId}`,
+      );
+
       return response.data.data;
     },
   });
@@ -57,11 +63,15 @@ export function useCreateBankAccount() {
 
   return useMutation({
     mutationFn: async (data: CreateBankAccountRequest) => {
-      const response = await api.post<ApiResponse<BankAccount>>('/banking/accounts', data);
+      const response = await api.post<ApiResponse<BankAccount>>(
+        "/banking/accounts",
+        data,
+      );
+
       return response.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, 'accounts'] });
+      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, "accounts"] });
     },
   });
 }
@@ -73,12 +83,22 @@ export function useUpdateBankAccount() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ accountId, data }: { accountId: string; data: UpdateBankAccountRequest }) => {
-      const response = await api.put<ApiResponse<BankAccount>>(`/banking/accounts/${accountId}`, data);
+    mutationFn: async ({
+      accountId,
+      data,
+    }: {
+      accountId: string;
+      data: UpdateBankAccountRequest;
+    }) => {
+      const response = await api.put<ApiResponse<BankAccount>>(
+        `/banking/accounts/${accountId}`,
+        data,
+      );
+
       return response.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, 'accounts'] });
+      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, "accounts"] });
     },
   });
 }
@@ -91,13 +111,14 @@ export function useToggleBankAccount() {
 
   return useMutation({
     mutationFn: async (accountId: string) => {
-      const response = await api.patch<ApiMessageResponse & { data: BankAccount }>(
-        `/banking/accounts/${accountId}/toggle`,
-      );
+      const response = await api.patch<
+        ApiMessageResponse & { data: BankAccount }
+      >(`/banking/accounts/${accountId}/toggle`);
+
       return response.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, 'accounts'] });
+      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, "accounts"] });
     },
   });
 }
@@ -112,21 +133,23 @@ export function useBankTransactions(
   filters?: BankTransactionFilters,
 ) {
   const queryParams = new URLSearchParams();
-  if (accountId) queryParams.set('bankAccount', accountId);
-  if (filters?.dateFrom) queryParams.set('dateFrom', filters.dateFrom);
-  if (filters?.dateTo) queryParams.set('dateTo', filters.dateTo);
-  if (filters?.status) queryParams.set('status', filters.status);
-  if (filters?.type) queryParams.set('type', filters.type);
+
+  if (accountId) queryParams.set("bankAccount", accountId);
+  if (filters?.dateFrom) queryParams.set("dateFrom", filters.dateFrom);
+  if (filters?.dateTo) queryParams.set("dateTo", filters.dateTo);
+  if (filters?.status) queryParams.set("status", filters.status);
+  if (filters?.type) queryParams.set("type", filters.type);
 
   const queryString = queryParams.toString();
 
   return useQuery({
-    queryKey: [BANKING_KEY, 'transactions', queryString],
+    queryKey: [BANKING_KEY, "transactions", queryString],
     enabled: !!accountId,
     queryFn: async () => {
       const response = await api.get<ApiListResponse<BankTransaction>>(
         `/banking/transactions?${queryString}`,
       );
+
       return response.data.data;
     },
   });
@@ -141,13 +164,16 @@ export function useCreateBankTransaction() {
   return useMutation({
     mutationFn: async (data: CreateBankTransactionRequest) => {
       const response = await api.post<ApiResponse<BankTransaction>>(
-        '/banking/transactions',
+        "/banking/transactions",
         data,
       );
+
       return response.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, 'transactions'] });
+      queryClient.invalidateQueries({
+        queryKey: [BANKING_KEY, "transactions"],
+      });
     },
   });
 }
@@ -170,10 +196,13 @@ export function useUpdateBankTransaction() {
         `/banking/transactions/${transactionId}`,
         data,
       );
+
       return response.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, 'transactions'] });
+      queryClient.invalidateQueries({
+        queryKey: [BANKING_KEY, "transactions"],
+      });
     },
   });
 }
@@ -187,15 +216,17 @@ export function usePreviewCsv(accountId: string) {
   return useMutation({
     mutationFn: async (file: File) => {
       const formData = new FormData();
-      formData.append('file', file);
+
+      formData.append("file", file);
 
       const response = await api.post<ApiResponse<CsvPreviewData>>(
         `/banking/accounts/${accountId}/import-preview`,
         formData,
         {
-          headers: { 'Content-Type': 'multipart/form-data' },
+          headers: { "Content-Type": "multipart/form-data" },
         },
       );
+
       return response.data.data;
     },
     onSuccess: () => {
@@ -213,20 +244,24 @@ export function useImportCsv(accountId: string) {
   return useMutation({
     mutationFn: async (file: File) => {
       const formData = new FormData();
-      formData.append('file', file);
+
+      formData.append("file", file);
 
       const response = await api.post<ApiResponse<CsvImportData>>(
         `/banking/accounts/${accountId}/import`,
         formData,
         {
-          headers: { 'Content-Type': 'multipart/form-data' },
+          headers: { "Content-Type": "multipart/form-data" },
         },
       );
+
       return response.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, 'transactions'] });
-      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, 'accounts'] });
+      queryClient.invalidateQueries({
+        queryKey: [BANKING_KEY, "transactions"],
+      });
+      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, "accounts"] });
     },
   });
 }
@@ -242,18 +277,20 @@ export function useReconciliationData(
   dateTo: string,
 ) {
   const queryParams = new URLSearchParams();
-  if (dateFrom) queryParams.set('dateFrom', dateFrom);
-  if (dateTo) queryParams.set('dateTo', dateTo);
+
+  if (dateFrom) queryParams.set("dateFrom", dateFrom);
+  if (dateTo) queryParams.set("dateTo", dateTo);
 
   const queryString = queryParams.toString();
 
   return useQuery({
-    queryKey: [BANKING_KEY, 'reconciliation', accountId, dateFrom, dateTo],
+    queryKey: [BANKING_KEY, "reconciliation", accountId, dateFrom, dateTo],
     enabled: !!accountId && !!dateFrom && !!dateTo,
     queryFn: async () => {
       const response = await api.get<ApiResponse<ReconciliationData>>(
         `/banking/accounts/${accountId}/reconciliation?${queryString}`,
       );
+
       return response.data.data;
     },
   });
@@ -277,12 +314,17 @@ export function useMatchTransaction() {
         `/banking/transactions/${transactionId}/match`,
         data,
       );
+
       return response.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, 'reconciliation'] });
-      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, 'transactions'] });
-      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, 'accounts'] });
+      queryClient.invalidateQueries({
+        queryKey: [BANKING_KEY, "reconciliation"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [BANKING_KEY, "transactions"],
+      });
+      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, "accounts"] });
     },
   });
 }
@@ -299,12 +341,17 @@ export function useUnmatchTransaction() {
         `/banking/transactions/${transactionId}/unmatch`,
         {},
       );
+
       return response.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, 'reconciliation'] });
-      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, 'transactions'] });
-      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, 'accounts'] });
+      queryClient.invalidateQueries({
+        queryKey: [BANKING_KEY, "reconciliation"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [BANKING_KEY, "transactions"],
+      });
+      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, "accounts"] });
     },
   });
 }
@@ -321,12 +368,17 @@ export function useConfirmReconciliation(accountId: string | undefined) {
         `/banking/accounts/${accountId}/confirm-reconciliation`,
         { endDate },
       );
+
       return response.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, 'accounts'] });
-      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, 'reconciliation'] });
-      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, 'transactions'] });
+      queryClient.invalidateQueries({ queryKey: [BANKING_KEY, "accounts"] });
+      queryClient.invalidateQueries({
+        queryKey: [BANKING_KEY, "reconciliation"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [BANKING_KEY, "transactions"],
+      });
     },
   });
 }

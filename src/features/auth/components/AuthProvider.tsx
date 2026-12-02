@@ -5,15 +5,8 @@ import {
   useMemo,
   useState,
 } from "react";
-
-import {
-  AUTH_CLEARED_EVENT,
-  AUTH_TOKEN_STORAGE_KEY,
-} from "@shared/api/axios";
-import {
-  AuthUser,
-  AuthContextValue,
-} from "@features/auth/types";
+import { AUTH_CLEARED_EVENT, AUTH_TOKEN_STORAGE_KEY } from "@shared/api/axios";
+import { AuthUser, AuthContextValue } from "@features/auth/types";
 import {
   loginUser,
   fetchCurrentUser,
@@ -23,7 +16,9 @@ import {
   getStoredUser,
 } from "@features/auth/services/authService";
 
-export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+export const AuthContext = createContext<AuthContextValue | undefined>(
+  undefined,
+);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
@@ -36,6 +31,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (!storedToken) {
         setLoading(false);
+
         return;
       }
 
@@ -43,12 +39,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       try {
         const data = await fetchCurrentUser();
+
         if (data?.user) {
           persistAuthToken(data.user);
         }
       } catch {
         // Fallback to stored user if fetch fails
         const storedUser = getStoredUser();
+
         if (storedUser) {
           setUser(storedUser);
         } else {
@@ -84,6 +82,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const persistAuthToken = useCallback((nextUser: AuthUser) => {
     const nextToken = getStoredToken();
+
     if (nextToken) {
       persistAuth(nextToken, nextUser);
       setUser(nextUser);
@@ -92,6 +91,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     const data = await loginUser(email, password);
+
     persistAuth(data.token, data.user);
     setToken(data.token);
     setUser(data.user);

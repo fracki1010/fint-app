@@ -1,9 +1,16 @@
+import type { ReconciliationData } from "../types/banking";
+
 import { SkeletonPanel } from "@shared/components/skeleton/primitives";
-import { Loader2, CheckCircle2, AlertCircle, Banknote, ArrowUpDown } from 'lucide-react';
-import { Button } from '@heroui/button';
-import { Card, CardBody } from '@heroui/card';
-import { formatCurrency } from '@shared/utils/currency';
-import type { ReconciliationData } from '../types/banking';
+import {
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+  Banknote,
+  ArrowUpDown,
+} from "lucide-react";
+import { Button } from "@heroui/button";
+import { Card, CardBody } from "@heroui/card";
+import { formatCurrency } from "@shared/utils/currency";
 
 interface ReconciliationSummaryProps {
   data: ReconciliationData | undefined;
@@ -17,24 +24,30 @@ interface SummaryCardProps {
   value: string;
   subtitle?: string;
   icon: React.ReactNode;
-  color?: 'default' | 'primary' | 'success' | 'warning' | 'danger';
+  color?: "default" | "primary" | "success" | "warning" | "danger";
 }
 
-function SummaryCard({ title, value, subtitle, icon, color = 'default' }: SummaryCardProps) {
+function SummaryCard({
+  title,
+  value,
+  subtitle,
+  icon,
+  color = "default",
+}: SummaryCardProps) {
   const colorClasses: Record<string, string> = {
-    default: 'bg-default-50 border-default-200',
-    primary: 'bg-primary-50 border-primary-200',
-    success: 'bg-success-50 border-success-200',
-    warning: 'bg-warning-50 border-warning-200',
-    danger: 'bg-danger-50 border-danger-200',
+    default: "bg-default-50 border-default-200",
+    primary: "bg-primary-50 border-primary-200",
+    success: "bg-success-50 border-success-200",
+    warning: "bg-warning-50 border-warning-200",
+    danger: "bg-danger-50 border-danger-200",
   };
 
   const iconClasses: Record<string, string> = {
-    default: 'text-default-500',
-    primary: 'text-primary',
-    success: 'text-success',
-    warning: 'text-warning',
-    danger: 'text-danger',
+    default: "text-default-500",
+    primary: "text-primary",
+    success: "text-success",
+    warning: "text-warning",
+    danger: "text-danger",
   };
 
   return (
@@ -42,7 +55,9 @@ function SummaryCard({ title, value, subtitle, icon, color = 'default' }: Summar
       <CardBody className="p-4">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs text-default-500 font-medium uppercase tracking-wide">{title}</p>
+            <p className="text-xs text-default-500 font-medium uppercase tracking-wide">
+              {title}
+            </p>
             <p className="text-xl font-bold text-foreground mt-1">{value}</p>
             {subtitle && (
               <p className="text-xs text-default-400 mt-0.5">{subtitle}</p>
@@ -64,16 +79,16 @@ export default function ReconciliationSummary({
   isConfirming,
 }: ReconciliationSummaryProps) {
   if (isLoading) {
-    return (
-      <SkeletonPanel lines={3} />
-    );
+    return <SkeletonPanel lines={3} />;
   }
 
   if (!data) {
     return (
       <div className="flex flex-col items-center justify-center py-8 text-center">
         <AlertCircle className="w-8 h-8 text-default-300 mb-2" />
-        <p className="text-sm text-default-500">Seleccioná un rango de fechas para ver el resumen</p>
+        <p className="text-sm text-default-500">
+          Seleccioná un rango de fechas para ver el resumen
+        </p>
       </div>
     );
   }
@@ -81,15 +96,17 @@ export default function ReconciliationSummary({
   const { bankTransactions, unmatchedTransactions, balance, candidates } = data;
 
   const totalTransactions = bankTransactions.length;
-  const matchedCount = bankTransactions.filter((tx) => tx.status === 'reconciled').length;
+  const matchedCount = bankTransactions.filter(
+    (tx) => tx.status === "reconciled",
+  ).length;
   const unmatchedCount = unmatchedTransactions.length;
   const totalCandidates = candidates.length;
 
   const totalDebits = bankTransactions
-    .filter((tx) => tx.type === 'debit')
+    .filter((tx) => tx.type === "debit")
     .reduce((sum, tx) => sum + tx.amount, 0);
   const totalCredits = bankTransactions
-    .filter((tx) => tx.type === 'credit')
+    .filter((tx) => tx.type === "credit")
     .reduce((sum, tx) => sum + tx.amount, 0);
 
   const balanceDiff = balance.current - (totalCredits - totalDebits);
@@ -98,32 +115,38 @@ export default function ReconciliationSummary({
     <div className="space-y-4">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <SummaryCard
+          color="primary"
+          icon={<Banknote className="w-5 h-5" />}
+          subtitle={`${matchedCount} reconciliadas`}
           title="Transacciones"
           value={totalTransactions.toString()}
-          subtitle={`${matchedCount} reconciliadas`}
-          icon={<Banknote className="w-5 h-5" />}
-          color="primary"
         />
         <SummaryCard
+          color="success"
+          icon={<CheckCircle2 className="w-5 h-5" />}
+          subtitle={`${unmatchedCount} sin match`}
           title="Match"
           value={matchedCount.toString()}
-          subtitle={`${unmatchedCount} sin match`}
-          icon={<CheckCircle2 className="w-5 h-5" />}
-          color="success"
         />
         <SummaryCard
+          color="warning"
+          icon={<ArrowUpDown className="w-5 h-5" />}
+          subtitle="Registros internos"
           title="Candidatos"
           value={totalCandidates.toString()}
-          subtitle="Registros internos"
-          icon={<ArrowUpDown className="w-5 h-5" />}
-          color="warning"
         />
         <SummaryCard
+          color={
+            balanceDiff === 0
+              ? "success"
+              : Math.abs(balanceDiff) > 0
+                ? "warning"
+                : "default"
+          }
+          icon={<AlertCircle className="w-5 h-5" />}
+          subtitle={balanceDiff >= 0 ? "Saldo a favor" : "Saldo en contra"}
           title="Diferencia"
           value={formatCurrency(Math.abs(balanceDiff))}
-          subtitle={balanceDiff >= 0 ? 'Saldo a favor' : 'Saldo en contra'}
-          icon={<AlertCircle className="w-5 h-5" />}
-          color={balanceDiff === 0 ? 'success' : Math.abs(balanceDiff) > 0 ? 'warning' : 'default'}
         />
       </div>
 
@@ -132,23 +155,29 @@ export default function ReconciliationSummary({
         <div className="flex items-center gap-6 text-sm">
           <div>
             <span className="text-default-500">Débitos: </span>
-            <span className="font-semibold text-danger">{formatCurrency(totalDebits)}</span>
+            <span className="font-semibold text-danger">
+              {formatCurrency(totalDebits)}
+            </span>
           </div>
           <div>
             <span className="text-default-500">Créditos: </span>
-            <span className="font-semibold text-success">{formatCurrency(totalCredits)}</span>
+            <span className="font-semibold text-success">
+              {formatCurrency(totalCredits)}
+            </span>
           </div>
           <div>
             <span className="text-default-500">Balance banco: </span>
-            <span className="font-semibold text-foreground">{formatCurrency(balance.current)}</span>
+            <span className="font-semibold text-foreground">
+              {formatCurrency(balance.current)}
+            </span>
           </div>
         </div>
 
         <Button
           color="primary"
-          onPress={onConfirm}
           isDisabled={matchedCount === 0 || isConfirming}
           size="sm"
+          onPress={onConfirm}
         >
           {isConfirming ? (
             <>
@@ -156,7 +185,7 @@ export default function ReconciliationSummary({
               Confirmando...
             </>
           ) : matchedCount === 0 ? (
-            'Sin matches para confirmar'
+            "Sin matches para confirmar"
           ) : (
             `Confirmar Conciliación (${matchedCount})`
           )}

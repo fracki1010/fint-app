@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
+import api from "@shared/api/axios";
 
 import {
   useVouchers,
@@ -10,7 +11,6 @@ import {
   useDownloadVoucher,
   useNextVoucherNumber,
 } from "./useVouchers";
-import api from "@shared/api/axios";
 
 // Mock the API
 vi.mock("@shared/api/axios", () => ({
@@ -23,6 +23,7 @@ vi.mock("@shared/api/axios", () => ({
 // Mock URL and link creation for download
 const mockCreateObjectURL = vi.fn();
 const mockRevokeObjectURL = vi.fn();
+
 Object.defineProperty(window, "URL", {
   value: {
     createObjectURL: mockCreateObjectURL,
@@ -39,6 +40,7 @@ const createWrapper = () => {
       },
     },
   });
+
   return ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
@@ -132,7 +134,9 @@ describe("useVouchers", () => {
     });
 
     it("returns error state on generation failure", async () => {
-      (api.post as any).mockRejectedValueOnce(new Error("Invalid voucher type"));
+      (api.post as any).mockRejectedValueOnce(
+        new Error("Invalid voucher type"),
+      );
 
       const { result } = renderHook(() => useGenerateVouchers(), {
         wrapper: createWrapper(),
@@ -155,7 +159,11 @@ describe("useVouchers", () => {
     it("voids voucher with reason", async () => {
       (api.post as any).mockResolvedValueOnce({
         data: {
-          voucher: { ...mockVoucher, status: "voided", voidReason: "Test reason" },
+          voucher: {
+            ...mockVoucher,
+            status: "voided",
+            voidReason: "Test reason",
+          },
           message: "Voucher voided successfully",
         },
       });
@@ -199,6 +207,7 @@ describe("useVouchers", () => {
   describe("useDownloadVoucher hook", () => {
     it("downloads voucher PDF", async () => {
       const mockBlob = new Blob(["PDF content"], { type: "application/pdf" });
+
       (api.get as any).mockResolvedValueOnce({ data: mockBlob });
       mockCreateObjectURL.mockReturnValueOnce("blob:mock-url");
 
@@ -214,6 +223,7 @@ describe("useVouchers", () => {
 
     it("uses default filename when not provided", async () => {
       const mockBlob = new Blob(["PDF content"], { type: "application/pdf" });
+
       (api.get as any).mockResolvedValueOnce({ data: mockBlob });
       mockCreateObjectURL.mockReturnValueOnce("blob:mock-url");
 
@@ -233,7 +243,7 @@ describe("useVouchers", () => {
       const { result } = renderHook(() => useDownloadVoucher());
 
       await expect(
-        result.current.downloadVoucher("voucher-1", "test.pdf")
+        result.current.downloadVoucher("voucher-1", "test.pdf"),
       ).rejects.toThrow("Network error");
     });
   });

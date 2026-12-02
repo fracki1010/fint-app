@@ -1,7 +1,7 @@
 import { ChefHat, AlertCircle, ArrowRight } from "lucide-react";
-
 import { BillOfMaterial } from "@shared/types";
 import { formatCompactCurrency } from "@shared/utils/currency";
+
 import { getProductObj, getSupplyObj, calcBomCost } from "./bomHelpers";
 
 interface BomListItemProps {
@@ -14,8 +14,10 @@ export function BomListItem({ bom, currency, onClick }: BomListItemProps) {
   const prod = getProductObj(bom.product);
   const anyShortage = bom.ingredients.some((ing) => {
     const p = getProductObj(ing.product);
+
     if (p) return p.stock < ing.quantity;
     const s = getSupplyObj(ing.supply);
+
     return s && s.currentStock < ing.quantity;
   });
   const { batchCost, unitCost } = calcBomCost(bom);
@@ -28,7 +30,7 @@ export function BomListItem({ bom, currency, onClick }: BomListItemProps) {
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15">
-          <ChefHat size={16} className="text-primary" />
+          <ChefHat className="text-primary" size={16} />
         </div>
         {anyShortage && (
           <span className="flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-[10px] font-bold text-warning">

@@ -1,3 +1,5 @@
+import type { QuoteStatus } from "@shared/types";
+
 import { DetailSkeleton } from "@shared/components/skeleton/screens";
 import { useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
@@ -16,7 +18,6 @@ import {
   MessageSquare,
   ExternalLink,
 } from "lucide-react";
-
 import {
   useQuote,
   useSendQuote,
@@ -25,7 +26,6 @@ import {
   useConvertToOrder,
   useDeleteQuote,
 } from "@features/quotes/hooks/useQuotes";
-import type { QuoteStatus } from "@shared/types";
 import { Button } from "@heroui/button";
 import { Chip } from "@heroui/chip";
 import { useAppToast } from "@features/notifications/components/AppToast";
@@ -43,7 +43,10 @@ const STATUS_LABELS: Record<QuoteStatus, string> = {
   REJECTED: "Rechazado",
 };
 
-const STATUS_CHIP_COLOR: Record<QuoteStatus, "default" | "primary" | "success" | "secondary" | "danger"> = {
+const STATUS_CHIP_COLOR: Record<
+  QuoteStatus,
+  "default" | "primary" | "success" | "secondary" | "danger"
+> = {
   DRAFT: "default",
   SENT: "primary",
   ACCEPTED: "success",
@@ -53,24 +56,33 @@ const STATUS_CHIP_COLOR: Record<QuoteStatus, "default" | "primary" | "success" |
 
 // ── Helpers ──────────────────────────────────────────────────────────
 
-function getClientName(client: { _id: string; name?: string; phone?: string } | string): string {
+function getClientName(
+  client: { _id: string; name?: string; phone?: string } | string,
+): string {
   if (typeof client === "object" && client) {
     return client.name || "Cliente sin nombre";
   }
+
   return "Cliente sin nombre";
 }
 
-function getClientPhone(client: { _id: string; name?: string; phone?: string } | string): string {
+function getClientPhone(
+  client: { _id: string; name?: string; phone?: string } | string,
+): string {
   if (typeof client === "object" && client) {
     return client.phone || "";
   }
+
   return "";
 }
 
-function getCreatedByName(createdBy: { _id: string; fullName: string } | undefined): string {
+function getCreatedByName(
+  createdBy: { _id: string; fullName: string } | undefined,
+): string {
   if (createdBy && typeof createdBy === "object") {
     return createdBy.fullName || "—";
   }
+
   return "—";
 }
 
@@ -103,10 +115,20 @@ function ConfirmActionModal({
         <h3 className="text-lg font-bold text-foreground">{title}</h3>
         <p className="mt-2 text-sm text-default-500">{message}</p>
         <div className="mt-6 flex gap-3">
-          <Button variant="flat" className="flex-1" isDisabled={isLoading} onPress={onCancel}>
+          <Button
+            className="flex-1"
+            isDisabled={isLoading}
+            variant="flat"
+            onPress={onCancel}
+          >
             Cancelar
           </Button>
-          <Button color={confirmColor === "bg-red-500" ? "danger" : "primary"} className="flex-1" isDisabled={isLoading} onPress={onConfirm}>
+          <Button
+            className="flex-1"
+            color={confirmColor === "bg-red-500" ? "danger" : "primary"}
+            isDisabled={isLoading}
+            onPress={onConfirm}
+          >
             {isLoading ? (
               <span className="flex items-center justify-center gap-2">
                 <Loader2 className="animate-spin" size={16} />
@@ -146,9 +168,15 @@ export default function QuoteDetailPage() {
     if (!id) return;
     try {
       await sendQuote.mutateAsync(id);
-      showToast({ variant: "success", message: "Presupuesto enviado correctamente." });
+      showToast({
+        variant: "success",
+        message: "Presupuesto enviado correctamente.",
+      });
     } catch (err) {
-      showToast({ variant: "error", message: getErrorMessage(err, "Error al enviar el presupuesto.") });
+      showToast({
+        variant: "error",
+        message: getErrorMessage(err, "Error al enviar el presupuesto."),
+      });
     } finally {
       setConfirmAction(null);
     }
@@ -158,9 +186,15 @@ export default function QuoteDetailPage() {
     if (!id) return;
     try {
       await acceptQuote.mutateAsync(id);
-      showToast({ variant: "success", message: "Presupuesto aceptado correctamente." });
+      showToast({
+        variant: "success",
+        message: "Presupuesto aceptado correctamente.",
+      });
     } catch (err) {
-      showToast({ variant: "error", message: getErrorMessage(err, "Error al aceptar el presupuesto.") });
+      showToast({
+        variant: "error",
+        message: getErrorMessage(err, "Error al aceptar el presupuesto."),
+      });
     } finally {
       setConfirmAction(null);
     }
@@ -172,7 +206,10 @@ export default function QuoteDetailPage() {
       await rejectQuote.mutateAsync(id);
       showToast({ variant: "success", message: "Presupuesto rechazado." });
     } catch (err) {
-      showToast({ variant: "error", message: getErrorMessage(err, "Error al rechazar el presupuesto.") });
+      showToast({
+        variant: "error",
+        message: getErrorMessage(err, "Error al rechazar el presupuesto."),
+      });
     } finally {
       setConfirmAction(null);
     }
@@ -182,9 +219,15 @@ export default function QuoteDetailPage() {
     if (!id) return;
     try {
       await convertToOrder.mutateAsync(id);
-      showToast({ variant: "success", message: "Venta creada desde el presupuesto." });
+      showToast({
+        variant: "success",
+        message: "Venta creada desde el presupuesto.",
+      });
     } catch (err) {
-      showToast({ variant: "error", message: getErrorMessage(err, "Error al convertir el presupuesto.") });
+      showToast({
+        variant: "error",
+        message: getErrorMessage(err, "Error al convertir el presupuesto."),
+      });
     } finally {
       setConfirmAction(null);
     }
@@ -197,7 +240,10 @@ export default function QuoteDetailPage() {
       showToast({ variant: "success", message: "Presupuesto eliminado." });
       navigate("/quotes");
     } catch (err) {
-      showToast({ variant: "error", message: getErrorMessage(err, "Error al eliminar el presupuesto.") });
+      showToast({
+        variant: "error",
+        message: getErrorMessage(err, "Error al eliminar el presupuesto."),
+      });
     } finally {
       setConfirmAction(null);
     }
@@ -226,8 +272,12 @@ export default function QuoteDetailPage() {
         <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-red-500/10">
           <XCircle className="text-red-500" size={28} />
         </div>
-        <p className="text-sm font-semibold text-foreground">Error al cargar el presupuesto</p>
-        <p className="text-xs text-default-500">{error || "Presupuesto no encontrado"}</p>
+        <p className="text-sm font-semibold text-foreground">
+          Error al cargar el presupuesto
+        </p>
+        <p className="text-xs text-default-500">
+          {error || "Presupuesto no encontrado"}
+        </p>
         <button
           className="rounded-xl border border-divider/20 px-4 py-2 text-sm font-semibold text-default-600 hover:bg-content2/60 transition-colors"
           onClick={() => navigate("/quotes")}
@@ -249,8 +299,8 @@ export default function QuoteDetailPage() {
         <div className="flex items-center gap-4">
           <Button
             isIconOnly
-            variant="flat"
             className="border border-divider/20"
+            variant="flat"
             onPress={() => navigate("/quotes")}
           >
             <ArrowLeft size={16} />
@@ -259,7 +309,11 @@ export default function QuoteDetailPage() {
             <p className="section-kicker">Presupuestos</p>
             <div className="flex items-center gap-3 mt-0.5">
               <h1 className="page-title">{quote.quoteNumber}</h1>
-              <Chip color={STATUS_CHIP_COLOR[quote.status]} variant="flat" size="sm">
+              <Chip
+                color={STATUS_CHIP_COLOR[quote.status]}
+                size="sm"
+                variant="flat"
+              >
                 {STATUS_LABELS[quote.status]}
               </Chip>
             </div>
@@ -270,13 +324,28 @@ export default function QuoteDetailPage() {
         <div className="flex items-center gap-2">
           {quote.status === "DRAFT" && (
             <>
-              <Button color="primary" onPress={() => setConfirmAction({ type: "send" })} isDisabled={isPending} startContent={<Send size={15} />}>
+              <Button
+                color="primary"
+                isDisabled={isPending}
+                startContent={<Send size={15} />}
+                onPress={() => setConfirmAction({ type: "send" })}
+              >
                 Enviar
               </Button>
-              <Button variant="flat" onPress={() => navigate(`/quotes/${quote._id}/edit`)} startContent={<FileEdit size={15} />}>
+              <Button
+                startContent={<FileEdit size={15} />}
+                variant="flat"
+                onPress={() => navigate(`/quotes/${quote._id}/edit`)}
+              >
                 Editar
               </Button>
-              <Button color="danger" variant="flat" onPress={() => setConfirmAction({ type: "delete" })} isDisabled={isPending} startContent={<Trash2 size={15} />}>
+              <Button
+                color="danger"
+                isDisabled={isPending}
+                startContent={<Trash2 size={15} />}
+                variant="flat"
+                onPress={() => setConfirmAction({ type: "delete" })}
+              >
                 Eliminar
               </Button>
             </>
@@ -284,25 +353,41 @@ export default function QuoteDetailPage() {
 
           {quote.status === "SENT" && (
             <>
-              <Button color="success" onPress={() => setConfirmAction({ type: "accept" })} isDisabled={isPending} startContent={<CheckCircle size={15} />}>
+              <Button
+                color="success"
+                isDisabled={isPending}
+                startContent={<CheckCircle size={15} />}
+                onPress={() => setConfirmAction({ type: "accept" })}
+              >
                 Aceptar
               </Button>
-              <Button color="danger" variant="flat" onPress={() => setConfirmAction({ type: "reject" })} isDisabled={isPending} startContent={<XCircle size={15} />}>
+              <Button
+                color="danger"
+                isDisabled={isPending}
+                startContent={<XCircle size={15} />}
+                variant="flat"
+                onPress={() => setConfirmAction({ type: "reject" })}
+              >
                 Rechazar
               </Button>
             </>
           )}
 
           {quote.status === "ACCEPTED" && (
-            <Button color="secondary" onPress={() => setConfirmAction({ type: "convert" })} isDisabled={isPending} startContent={<ShoppingCart size={15} />}>
+            <Button
+              color="secondary"
+              isDisabled={isPending}
+              startContent={<ShoppingCart size={15} />}
+              onPress={() => setConfirmAction({ type: "convert" })}
+            >
               Convertir en Venta
             </Button>
           )}
 
           {quote.status === "CONVERTED" && quote.convertedToOrder && (
             <Button
-              color="secondary"
               as={Link}
+              color="secondary"
               href={`/sales/${quote.convertedToOrder}`}
               startContent={<ExternalLink size={15} />}
             >
@@ -317,10 +402,14 @@ export default function QuoteDetailPage() {
           {/* Client info */}
           <div className="financial-card">
             <div className="flex items-center gap-2 mb-4">
-              <User size={14} className="text-default-400" />
-              <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-default-500">Cliente</h3>
+              <User className="text-default-400" size={14} />
+              <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-default-500">
+                Cliente
+              </h3>
             </div>
-            <p className="text-sm font-semibold text-foreground">{clientName}</p>
+            <p className="text-sm font-semibold text-foreground">
+              {clientName}
+            </p>
             {clientPhone && (
               <p className="mt-1 text-xs text-default-500">{clientPhone}</p>
             )}
@@ -329,18 +418,24 @@ export default function QuoteDetailPage() {
           {/* Dates */}
           <div className="financial-card">
             <div className="flex items-center gap-2 mb-4">
-              <Calendar size={14} className="text-default-400" />
-              <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-default-500">Fechas</h3>
+              <Calendar className="text-default-400" size={14} />
+              <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-default-500">
+                Fechas
+              </h3>
             </div>
             <div className="space-y-1 text-sm">
               <div className="flex justify-between">
                 <span className="text-default-500">Emisión:</span>
-                <span className="font-semibold text-foreground">{formatDateShort(quote.date)}</span>
+                <span className="font-semibold text-foreground">
+                  {formatDateShort(quote.date)}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-default-500">Vencimiento:</span>
                 <span className="font-semibold text-foreground">
-                  {quote.expirationDate ? formatDateShort(quote.expirationDate) : "—"}
+                  {quote.expirationDate
+                    ? formatDateShort(quote.expirationDate)
+                    : "—"}
                 </span>
               </div>
             </div>
@@ -349,11 +444,17 @@ export default function QuoteDetailPage() {
           {/* Created by */}
           <div className="financial-card">
             <div className="flex items-center gap-2 mb-4">
-              <Clock size={14} className="text-default-400" />
-              <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-default-500">Creado por</h3>
+              <Clock className="text-default-400" size={14} />
+              <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-default-500">
+                Creado por
+              </h3>
             </div>
-            <p className="text-sm font-semibold text-foreground">{getCreatedByName(quote.createdBy)}</p>
-            <p className="mt-1 text-xs text-default-500">{formatDateTime(quote.createdAt)}</p>
+            <p className="text-sm font-semibold text-foreground">
+              {getCreatedByName(quote.createdBy)}
+            </p>
+            <p className="mt-1 text-xs text-default-500">
+              {formatDateTime(quote.createdAt)}
+            </p>
           </div>
         </div>
 
@@ -378,16 +479,24 @@ export default function QuoteDetailPage() {
                 {quote.items.map((item, idx) => (
                   <tr key={idx} className="border-t border-divider/10">
                     <td className="px-5 py-4">
-                      <span className="text-sm font-semibold text-foreground">{item.product}</span>
+                      <span className="text-sm font-semibold text-foreground">
+                        {item.product}
+                      </span>
                     </td>
                     <td className="px-4 py-4 text-right">
-                      <span className="text-sm font-mono text-default-500">{item.quantity}</span>
+                      <span className="text-sm font-mono text-default-500">
+                        {item.quantity}
+                      </span>
                     </td>
                     <td className="px-4 py-4 text-right">
-                      <span className="text-sm font-mono text-default-500">{formatCurrency(item.price)}</span>
+                      <span className="text-sm font-mono text-default-500">
+                        {formatCurrency(item.price)}
+                      </span>
                     </td>
                     <td className="px-5 py-4 text-right">
-                      <span className="text-sm font-bold font-mono text-foreground">{formatCurrency(item.lineTotal)}</span>
+                      <span className="text-sm font-bold font-mono text-foreground">
+                        {formatCurrency(item.lineTotal)}
+                      </span>
                     </td>
                   </tr>
                 ))}
@@ -399,11 +508,15 @@ export default function QuoteDetailPage() {
           <div className="border-t border-divider/10 px-5 py-4 space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-default-500">Subtotal</span>
-              <span className="font-mono font-semibold text-foreground">{formatCurrency(quote.subtotal)}</span>
+              <span className="font-mono font-semibold text-foreground">
+                {formatCurrency(quote.subtotal)}
+              </span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-default-500">Impuesto</span>
-              <span className="font-mono font-semibold text-foreground">{formatCurrency(quote.tax)}</span>
+              <span className="font-mono font-semibold text-foreground">
+                {formatCurrency(quote.tax)}
+              </span>
             </div>
             <div className="flex justify-between border-t border-divider/10 pt-2 text-base font-bold text-foreground">
               <span>Total</span>
@@ -416,64 +529,68 @@ export default function QuoteDetailPage() {
         {quote.notes && (
           <div className="financial-card">
             <div className="flex items-center gap-2 mb-3">
-              <MessageSquare size={14} className="text-default-400" />
-              <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-default-500">Notas</h3>
+              <MessageSquare className="text-default-400" size={14} />
+              <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-default-500">
+                Notas
+              </h3>
             </div>
-            <p className="text-sm text-default-600 whitespace-pre-wrap">{quote.notes}</p>
+            <p className="text-sm text-default-600 whitespace-pre-wrap">
+              {quote.notes}
+            </p>
           </div>
         )}
       </div>
 
       {/* Confirm modals */}
       <ConfirmActionModal
-        isOpen={confirmAction?.type === "send"}
-        title="Enviar presupuesto"
-        message="El presupuesto pasará a estado Enviado. ¿Continuar?"
-        confirmLabel="Enviar"
         confirmColor="bg-gradient-to-br from-blue-500 to-blue-600"
+        confirmLabel="Enviar"
         isLoading={sendQuote.isPending}
+        isOpen={confirmAction?.type === "send"}
+        message="El presupuesto pasará a estado Enviado. ¿Continuar?"
+        title="Enviar presupuesto"
+        onCancel={() => setConfirmAction(null)}
         onConfirm={handleSend}
-        onCancel={() => setConfirmAction(null)}
       />
       <ConfirmActionModal
-        isOpen={confirmAction?.type === "accept"}
-        title="Aceptar presupuesto"
-        message="El presupuesto pasará a estado Aceptado. ¿Continuar?"
-        confirmLabel="Aceptar"
         confirmColor="bg-gradient-to-br from-emerald-500 to-emerald-600"
+        confirmLabel="Aceptar"
         isLoading={acceptQuote.isPending}
+        isOpen={confirmAction?.type === "accept"}
+        message="El presupuesto pasará a estado Aceptado. ¿Continuar?"
+        title="Aceptar presupuesto"
+        onCancel={() => setConfirmAction(null)}
         onConfirm={handleAccept}
-        onCancel={() => setConfirmAction(null)}
       />
       <ConfirmActionModal
-        isOpen={confirmAction?.type === "reject"}
-        title="Rechazar presupuesto"
-        message="El presupuesto pasará a estado Rechazado. Esta acción no se puede deshacer."
+        confirmColor="bg-gradient-to-br from-red-500 to-red-600"
         confirmLabel="Rechazar"
-        confirmColor="bg-gradient-to-br from-red-500 to-red-600"
         isLoading={rejectQuote.isPending}
+        isOpen={confirmAction?.type === "reject"}
+        message="El presupuesto pasará a estado Rechazado. Esta acción no se puede deshacer."
+        title="Rechazar presupuesto"
+        onCancel={() => setConfirmAction(null)}
         onConfirm={handleReject}
-        onCancel={() => setConfirmAction(null)}
       />
       <ConfirmActionModal
-        isOpen={confirmAction?.type === "convert"}
-        title="Convertir en Venta"
-        message="Se creará una nueva venta con los items de este presupuesto. El presupuesto pasará a estado Convertido."
-        confirmLabel="Convertir"
         confirmColor="bg-gradient-to-br from-violet-500 to-violet-600"
+        confirmLabel="Convertir"
         isLoading={convertToOrder.isPending}
-        onConfirm={handleConvert}
+        isOpen={confirmAction?.type === "convert"}
+        message="Se creará una nueva venta con los items de este presupuesto. El presupuesto pasará a estado Convertido."
+        title="Convertir en Venta"
         onCancel={() => setConfirmAction(null)}
+        onConfirm={handleConvert}
       />
       <ConfirmActionModal
-        isOpen={confirmAction?.type === "delete"}
-        title="Eliminar presupuesto"
-        message="¿Estás seguro de eliminar este presupuesto? Esta acción no se puede deshacer."
-        confirmLabel="Eliminar"
         confirmColor="bg-gradient-to-br from-red-500 to-red-600"
+        confirmLabel="Eliminar"
         isLoading={deleteQuote.isPending}
-        onConfirm={handleDelete}
+        isOpen={confirmAction?.type === "delete"}
+        message="¿Estás seguro de eliminar este presupuesto? Esta acción no se puede deshacer."
+        title="Eliminar presupuesto"
         onCancel={() => setConfirmAction(null)}
+        onConfirm={handleDelete}
       />
     </div>
   );

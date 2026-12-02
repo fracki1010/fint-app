@@ -2,35 +2,60 @@ import { AppShellSkeleton } from "@shared/components/skeleton/screens";
 import { lazy, Suspense } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import PlanGuard from "@shared/components/PlanGuard";
-
 import { useAuth } from "@features/auth/hooks/useAuth";
 
 const MobileLayout = lazy(() => import("@shared/layouts/MobileLayout"));
-const FinancialLayout = lazy(() => import("@features/financial/components/FinancialLayout"));
+const FinancialLayout = lazy(
+  () => import("@features/financial/components/FinancialLayout"),
+);
 const DashboardPage = lazy(() => import("@features/dashboard/pages/Dashboard"));
 const ProductsPage = lazy(() => import("@features/products/pages/Products"));
 const ClientsPage = lazy(() => import("@features/clients/pages/Clients"));
 const SalesPage = lazy(() => import("@features/sales/pages/Sales"));
-const CashClosingPage = lazy(() => import("@features/cash-closing/pages/CashClosing"));
+const CashClosingPage = lazy(
+  () => import("@features/cash-closing/pages/CashClosing"),
+);
 const MovementsPage = lazy(() => import("@features/products/pages/Movements"));
-const MovementDetailPage = lazy(() => import("@features/products/pages/MovementDetail"));
+const MovementDetailPage = lazy(
+  () => import("@features/products/pages/MovementDetail"),
+);
 const SettingsPage = lazy(() => import("@features/settings/pages/Settings"));
-const NewOperationPage = lazy(() => import("@features/sales/pages/NewOperation"));
+const NewOperationPage = lazy(
+  () => import("@features/sales/pages/NewOperation"),
+);
 const LoginPage = lazy(() => import("@features/auth/pages/Login"));
 const ActivatePage = lazy(() => import("@features/auth/pages/Activate"));
 const PurchasesPage = lazy(() => import("@features/purchases/pages/Purchases"));
-const SupplierAccountPage = lazy(() => import("@features/purchases/pages/SupplierAccount"));
-const BillOfMaterialsPage = lazy(() => import("@features/bill-of-materials/pages/BillOfMaterials"));
+const SupplierAccountPage = lazy(
+  () => import("@features/purchases/pages/SupplierAccount"),
+);
+const BillOfMaterialsPage = lazy(
+  () => import("@features/bill-of-materials/pages/BillOfMaterials"),
+);
 const SuppliersPage = lazy(() => import("@features/suppliers/pages/Suppliers"));
 const TeamPage = lazy(() => import("@features/team/pages/Team"));
-const AdminDashboard = lazy(() => import("@features/admin/pages/AdminDashboard"));
+const AdminDashboard = lazy(
+  () => import("@features/admin/pages/AdminDashboard"),
+);
 const CompanyPage = lazy(() => import("@features/admin/pages/CompanyPage"));
-const ComplementsPage = lazy(() => import("@features/admin/pages/ComplementsPage"));
-const LocationsPage = lazy(() => import("@features/locations/pages/LocationsPage"));
-const LocationDetailPage = lazy(() => import("@features/locations/pages/LocationDetailPage"));
-const ClientAccountPage = lazy(() => import("@features/clients/pages/ClientAccount"));
-const ClientAccountDetailPage = lazy(() => import("@features/clients/pages/ClientAccountDetail"));
-const SupplierAccountDetailPage = lazy(() => import("@features/purchases/pages/SupplierAccountDetail"));
+const ComplementsPage = lazy(
+  () => import("@features/admin/pages/ComplementsPage"),
+);
+const LocationsPage = lazy(
+  () => import("@features/locations/pages/LocationsPage"),
+);
+const LocationDetailPage = lazy(
+  () => import("@features/locations/pages/LocationDetailPage"),
+);
+const ClientAccountPage = lazy(
+  () => import("@features/clients/pages/ClientAccount"),
+);
+const ClientAccountDetailPage = lazy(
+  () => import("@features/clients/pages/ClientAccountDetail"),
+);
+const SupplierAccountDetailPage = lazy(
+  () => import("@features/purchases/pages/SupplierAccountDetail"),
+);
 const QuickSalePage = lazy(() => import("@features/sales/pages/QuickSale"));
 const NotFoundPage = lazy(() => import("@features/shared/pages/NotFound"));
 const FinancialDashboardPage = lazy(
@@ -66,17 +91,37 @@ const CostCentersPage = lazy(
 const CashMovementsPage = lazy(
   () => import("@features/financial/pages/CashMovements"),
 );
-const SuperAdminDashboardPage = lazy(() => import("@features/superadmin/pages/SuperAdminDashboard"));
-const TenantListPage = lazy(() => import("@features/superadmin/pages/TenantList"));
-const TenantCreatePage = lazy(() => import("@features/superadmin/pages/TenantCreate"));
-const TenantDetailPage = lazy(() => import("@features/superadmin/pages/TenantDetail"));
-const AuditLogPage = lazy(() => import("@features/superadmin/pages/AuditLogPage"));
-const PricingPage = lazy(() => import("@features/superadmin/pages/PricingPage"));
-const BankAccountsPage = lazy(() => import("@features/banking/pages/BankAccounts"));
-const BankTransactionsPage = lazy(() => import("@features/banking/pages/BankTransactions"));
-const ReconciliationPage = lazy(() => import("@features/banking/pages/Reconciliation"));
+const SuperAdminDashboardPage = lazy(
+  () => import("@features/superadmin/pages/SuperAdminDashboard"),
+);
+const TenantListPage = lazy(
+  () => import("@features/superadmin/pages/TenantList"),
+);
+const TenantCreatePage = lazy(
+  () => import("@features/superadmin/pages/TenantCreate"),
+);
+const TenantDetailPage = lazy(
+  () => import("@features/superadmin/pages/TenantDetail"),
+);
+const AuditLogPage = lazy(
+  () => import("@features/superadmin/pages/AuditLogPage"),
+);
+const PricingPage = lazy(
+  () => import("@features/superadmin/pages/PricingPage"),
+);
+const BankAccountsPage = lazy(
+  () => import("@features/banking/pages/BankAccounts"),
+);
+const BankTransactionsPage = lazy(
+  () => import("@features/banking/pages/BankTransactions"),
+);
+const ReconciliationPage = lazy(
+  () => import("@features/banking/pages/Reconciliation"),
+);
 const QuotesPage = lazy(() => import("@features/quotes/pages/Quotes"));
-const QuoteDetailPage = lazy(() => import("@features/quotes/pages/QuoteDetail"));
+const QuoteDetailPage = lazy(
+  () => import("@features/quotes/pages/QuoteDetail"),
+);
 const QuoteFormPage = lazy(() => import("@features/quotes/pages/QuoteForm"));
 
 function FullScreenLoader() {
@@ -99,18 +144,26 @@ function ProtectedLayout({ children }: { children: React.ReactNode }) {
 
 function SuperAdminRouteGuard() {
   const { user } = useAuth();
+
   if (!user?.isSuperAdmin) {
     return <Navigate replace to="/" />;
   }
+
   return <Outlet />;
 }
 
 // A sucursal user only gets sales and its own place's stock. Everything else goes to Ventas.
-const SUCURSAL_ALLOWED_PATHS = ["/sales", "/new-operation", "/quick-sale", "/locations"];
+const SUCURSAL_ALLOWED_PATHS = [
+  "/sales",
+  "/new-operation",
+  "/quick-sale",
+  "/locations",
+];
 
 function RegularRouteGuard({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const { pathname } = useLocation();
+
   if (user?.isSuperAdmin) {
     return <Navigate replace to="/superadmin" />;
   }
@@ -121,9 +174,11 @@ function RegularRouteGuard({ children }: { children: React.ReactNode }) {
   const allowed = SUCURSAL_ALLOWED_PATHS.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   );
+
   if (user?.role === "sucursal" && !allowed) {
     return <Navigate replace to="/sales" />;
   }
+
   return <>{children}</>;
 }
 
@@ -135,11 +190,15 @@ function App() {
       <Routes>
         <Route
           element={
-            isAuthenticated
-              ? user?.isSuperAdmin
-                ? <Navigate replace to="/superadmin" />
-                : <Navigate replace to="/" />
-              : <LoginPage />
+            isAuthenticated ? (
+              user?.isSuperAdmin ? (
+                <Navigate replace to="/superadmin" />
+              ) : (
+                <Navigate replace to="/" />
+              )
+            ) : (
+              <LoginPage />
+            )
           }
           path="/login"
         />
@@ -156,8 +215,14 @@ function App() {
         >
           <Route element={<SuperAdminDashboardPage />} path="/superadmin" />
           <Route element={<TenantListPage />} path="/superadmin/tenants" />
-          <Route element={<TenantCreatePage />} path="/superadmin/tenants/new" />
-          <Route element={<TenantDetailPage />} path="/superadmin/tenants/:tenantId" />
+          <Route
+            element={<TenantCreatePage />}
+            path="/superadmin/tenants/new"
+          />
+          <Route
+            element={<TenantDetailPage />}
+            path="/superadmin/tenants/:tenantId"
+          />
           <Route element={<AuditLogPage />} path="/superadmin/audit" />
           <Route element={<PricingPage />} path="/superadmin/pricing" />
         </Route>
@@ -179,8 +244,22 @@ function App() {
           <Route element={<ClientsPage />} path="/clients/:clientId" />
           <Route element={<SalesPage />} path="/sales" />
           <Route element={<SalesPage />} path="/sales/:orderId" />
-          <Route element={<PlanGuard feature="cash_management"><CashClosingPage /></PlanGuard>} path="/cash-closing" />
-          <Route element={<PlanGuard feature="cash_management"><CashMovementsPage /></PlanGuard>} path="/financial/cash-movements" />
+          <Route
+            element={
+              <PlanGuard feature="cash_management">
+                <CashClosingPage />
+              </PlanGuard>
+            }
+            path="/cash-closing"
+          />
+          <Route
+            element={
+              <PlanGuard feature="cash_management">
+                <CashMovementsPage />
+              </PlanGuard>
+            }
+            path="/financial/cash-movements"
+          />
           <Route element={<MovementsPage />} path="/movements" />
           <Route
             element={<MovementDetailPage />}
@@ -188,17 +267,58 @@ function App() {
           />
           <Route element={<QuickSalePage />} path="/quick-sale" />
           <Route element={<NewOperationPage />} path="/new-operation" />
-          <Route element={<Navigate replace to="/products?deprecated=supplies" />} path="/supplies" />
-          <Route element={<Navigate replace to="/products?deprecated=supplies" />} path="/supplies/:supplyId" />
+          <Route
+            element={<Navigate replace to="/products?deprecated=supplies" />}
+            path="/supplies"
+          />
+          <Route
+            element={<Navigate replace to="/products?deprecated=supplies" />}
+            path="/supplies/:supplyId"
+          />
           <Route element={<PurchasesPage />} path="/purchases" />
           <Route element={<PurchasesPage />} path="/purchases/:purchaseId" />
-<Route element={<PlanGuard feature="supplier_account"><SupplierAccountPage /></PlanGuard>} path="/supplier-account" />
-<Route element={<PlanGuard feature="supplier_account"><SupplierAccountDetailPage /></PlanGuard>} path="/supplier-account/:supplierId" />
-<Route element={<PlanGuard feature="bill_of_materials"><BillOfMaterialsPage /></PlanGuard>} path="/recipes" />
-<Route element={<PlanGuard feature="bill_of_materials"><BillOfMaterialsPage /></PlanGuard>} path="/bill-of-materials" />
+          <Route
+            element={
+              <PlanGuard feature="supplier_account">
+                <SupplierAccountPage />
+              </PlanGuard>
+            }
+            path="/supplier-account"
+          />
+          <Route
+            element={
+              <PlanGuard feature="supplier_account">
+                <SupplierAccountDetailPage />
+              </PlanGuard>
+            }
+            path="/supplier-account/:supplierId"
+          />
+          <Route
+            element={
+              <PlanGuard feature="bill_of_materials">
+                <BillOfMaterialsPage />
+              </PlanGuard>
+            }
+            path="/recipes"
+          />
+          <Route
+            element={
+              <PlanGuard feature="bill_of_materials">
+                <BillOfMaterialsPage />
+              </PlanGuard>
+            }
+            path="/bill-of-materials"
+          />
           <Route element={<SuppliersPage />} path="/suppliers" />
           <Route element={<AdminDashboard />} path="/admin" />
-          <Route element={<PlanGuard feature="team_management"><TeamPage /></PlanGuard>} path="/admin/team" />
+          <Route
+            element={
+              <PlanGuard feature="team_management">
+                <TeamPage />
+              </PlanGuard>
+            }
+            path="/admin/team"
+          />
           <Route element={<CompanyPage />} path="/admin/company" />
           <Route element={<ComplementsPage />} path="/complements" />
           <Route
@@ -217,11 +337,38 @@ function App() {
             }
             path="/locations/:locationId"
           />
-          <Route element={<PlanGuard feature="team_management"><TeamPage /></PlanGuard>} path="/team" />
-          <Route element={<PlanGuard feature="client_account"><ClientAccountPage /></PlanGuard>} path="/client-account" />
-          <Route element={<PlanGuard feature="client_account"><ClientAccountDetailPage /></PlanGuard>} path="/client-account/:clientId" />
+          <Route
+            element={
+              <PlanGuard feature="team_management">
+                <TeamPage />
+              </PlanGuard>
+            }
+            path="/team"
+          />
+          <Route
+            element={
+              <PlanGuard feature="client_account">
+                <ClientAccountPage />
+              </PlanGuard>
+            }
+            path="/client-account"
+          />
+          <Route
+            element={
+              <PlanGuard feature="client_account">
+                <ClientAccountDetailPage />
+              </PlanGuard>
+            }
+            path="/client-account/:clientId"
+          />
           <Route element={<SettingsPage />} path="/settings" />
-          <Route element={<PlanGuard feature="financial_center"><FinancialLayout /></PlanGuard>}>
+          <Route
+            element={
+              <PlanGuard feature="financial_center">
+                <FinancialLayout />
+              </PlanGuard>
+            }
+          >
             <Route
               element={<Navigate replace to="/financial/dashboard" />}
               path="/financial"
@@ -254,20 +401,80 @@ function App() {
               element={<CostCentersPage />}
               path="/financial/cost-centers"
             />
-            <Route
-              element={<IvaReportsPage />}
-              path="/financial/iva-reports"
-            />
+            <Route element={<IvaReportsPage />} path="/financial/iva-reports" />
           </Route>
-          <Route element={<PlanGuard feature="banking"><BankAccountsPage /></PlanGuard>} path="/banking" />
-          <Route element={<PlanGuard feature="banking"><BankTransactionsPage /></PlanGuard>} path="/banking/:id/transactions" />
-          <Route element={<PlanGuard feature="banking"><ReconciliationPage /></PlanGuard>} path="/banking/:id/reconciliation" />
-          <Route element={<PlanGuard feature="supplier_account"><PaymentOrdersPage /></PlanGuard>} path="/supplier-payments" />
-          <Route element={<PlanGuard feature="supplier_account"><PaymentOrderFormPage /></PlanGuard>} path="/supplier-payments/new" />
-          <Route element={<PlanGuard feature="quotes"><QuotesPage /></PlanGuard>} path="/quotes" />
-          <Route element={<PlanGuard feature="quotes"><QuoteFormPage /></PlanGuard>} path="/quotes/new" />
-          <Route element={<PlanGuard feature="quotes"><QuoteDetailPage /></PlanGuard>} path="/quotes/:id" />
-          <Route element={<PlanGuard feature="quotes"><QuoteFormPage /></PlanGuard>} path="/quotes/:id/edit" />
+          <Route
+            element={
+              <PlanGuard feature="banking">
+                <BankAccountsPage />
+              </PlanGuard>
+            }
+            path="/banking"
+          />
+          <Route
+            element={
+              <PlanGuard feature="banking">
+                <BankTransactionsPage />
+              </PlanGuard>
+            }
+            path="/banking/:id/transactions"
+          />
+          <Route
+            element={
+              <PlanGuard feature="banking">
+                <ReconciliationPage />
+              </PlanGuard>
+            }
+            path="/banking/:id/reconciliation"
+          />
+          <Route
+            element={
+              <PlanGuard feature="supplier_account">
+                <PaymentOrdersPage />
+              </PlanGuard>
+            }
+            path="/supplier-payments"
+          />
+          <Route
+            element={
+              <PlanGuard feature="supplier_account">
+                <PaymentOrderFormPage />
+              </PlanGuard>
+            }
+            path="/supplier-payments/new"
+          />
+          <Route
+            element={
+              <PlanGuard feature="quotes">
+                <QuotesPage />
+              </PlanGuard>
+            }
+            path="/quotes"
+          />
+          <Route
+            element={
+              <PlanGuard feature="quotes">
+                <QuoteFormPage />
+              </PlanGuard>
+            }
+            path="/quotes/new"
+          />
+          <Route
+            element={
+              <PlanGuard feature="quotes">
+                <QuoteDetailPage />
+              </PlanGuard>
+            }
+            path="/quotes/:id"
+          />
+          <Route
+            element={
+              <PlanGuard feature="quotes">
+                <QuoteFormPage />
+              </PlanGuard>
+            }
+            path="/quotes/:id/edit"
+          />
           <Route element={<NotFoundPage />} path="*" />
         </Route>
       </Routes>

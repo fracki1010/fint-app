@@ -1,5 +1,6 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import api from '@shared/api/axios';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import api from "@shared/api/axios";
+
 import {
   CashClosing,
   ZReport,
@@ -10,9 +11,9 @@ import {
   ReopenClosingResponse,
   ListClosingsResponse,
   GetZReportResponse,
-} from '../types/cashClosing';
+} from "../types/cashClosing";
 
-const CASH_CLOSING_KEY = 'cash-closing';
+const CASH_CLOSING_KEY = "cash-closing";
 
 // Hook to get the currently open cash closing
 export function useCurrentClosing() {
@@ -22,16 +23,18 @@ export function useCurrentClosing() {
     error,
     refetch,
   } = useQuery({
-    queryKey: [CASH_CLOSING_KEY, 'current'],
+    queryKey: [CASH_CLOSING_KEY, "current"],
     queryFn: async () => {
-      const response = await api.get<{ success: boolean; data: CashClosing | null }>(
-        '/cash-closing/current'
-      );
+      const response = await api.get<{
+        success: boolean;
+        data: CashClosing | null;
+      }>("/cash-closing/current");
+
       return response.data.data;
     },
   });
 
-  const hasOpenClosing = !!closing && closing.status === 'open';
+  const hasOpenClosing = !!closing && closing.status === "open";
 
   return {
     closing,
@@ -54,8 +57,9 @@ export function useClosing(closingId: string) {
     enabled: !!closingId,
     queryFn: async () => {
       const response = await api.get<{ success: boolean; data: CashClosing }>(
-        `/cash-closing/${closingId}`
+        `/cash-closing/${closingId}`,
       );
+
       return response.data.data;
     },
   });
@@ -69,7 +73,9 @@ export function useClosing(closingId: string) {
 }
 
 // Hook to list cash closings with pagination
-export function useClosings(options: { page?: number; limit?: number; status?: string } = {}) {
+export function useClosings(
+  options: { page?: number; limit?: number; status?: string } = {},
+) {
   const { page = 1, limit = 20, status } = options;
 
   const {
@@ -78,14 +84,18 @@ export function useClosings(options: { page?: number; limit?: number; status?: s
     error,
     refetch,
   } = useQuery({
-    queryKey: [CASH_CLOSING_KEY, 'list', { page, limit, status }],
+    queryKey: [CASH_CLOSING_KEY, "list", { page, limit, status }],
     queryFn: async () => {
       const params = new URLSearchParams();
-      params.append('page', String(page));
-      params.append('limit', String(limit));
-      if (status) params.append('status', status);
 
-      const response = await api.get<ListClosingsResponse>(`/cash-closing?${params}`);
+      params.append("page", String(page));
+      params.append("limit", String(limit));
+      if (status) params.append("status", status);
+
+      const response = await api.get<ListClosingsResponse>(
+        `/cash-closing?${params}`,
+      );
+
       return response.data;
     },
   });
@@ -107,10 +117,13 @@ export function useZReport(closingId: string) {
     error,
     refetch,
   } = useQuery({
-    queryKey: [CASH_CLOSING_KEY, 'report', closingId],
+    queryKey: [CASH_CLOSING_KEY, "report", closingId],
     enabled: !!closingId,
     queryFn: async () => {
-      const response = await api.get<GetZReportResponse>(`/cash-closing/${closingId}/report`);
+      const response = await api.get<GetZReportResponse>(
+        `/cash-closing/${closingId}/report`,
+      );
+
       return response.data.data;
     },
   });
@@ -131,12 +144,14 @@ export function useOpenClosingPreview(enabled: boolean = true) {
     error,
     refetch,
   } = useQuery({
-    queryKey: [CASH_CLOSING_KEY, 'preview'],
+    queryKey: [CASH_CLOSING_KEY, "preview"],
     enabled,
     queryFn: async () => {
-      const response = await api.get<{ success: boolean; data: ZReport | null }>(
-        '/cash-closing/preview'
-      );
+      const response = await api.get<{
+        success: boolean;
+        data: ZReport | null;
+      }>("/cash-closing/preview");
+
       return response.data.data;
     },
     refetchInterval: 30000, // Refetch every 30 seconds
@@ -156,14 +171,20 @@ export function useOpenClosing() {
 
   const mutation = useMutation({
     mutationFn: async (data: OpenClosingRequest) => {
-      const response = await api.post<OpenClosingResponse>('/cash-closing/open', data);
+      const response = await api.post<OpenClosingResponse>(
+        "/cash-closing/open",
+        data,
+      );
+
       return response.data.data;
     },
     onSuccess: () => {
       // Invalidate current closing query
-      queryClient.invalidateQueries({ queryKey: [CASH_CLOSING_KEY, 'current'] });
+      queryClient.invalidateQueries({
+        queryKey: [CASH_CLOSING_KEY, "current"],
+      });
       // Invalidate list query
-      queryClient.invalidateQueries({ queryKey: [CASH_CLOSING_KEY, 'list'] });
+      queryClient.invalidateQueries({ queryKey: [CASH_CLOSING_KEY, "list"] });
     },
   });
 
@@ -179,19 +200,35 @@ export function useCloseClosing() {
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
-    mutationFn: async ({ closingId, data }: { closingId: string; data: CloseClosingRequest }) => {
-      const response = await api.post<CloseClosingResponse>(`/cash-closing/${closingId}/close`, data);
+    mutationFn: async ({
+      closingId,
+      data,
+    }: {
+      closingId: string;
+      data: CloseClosingRequest;
+    }) => {
+      const response = await api.post<CloseClosingResponse>(
+        `/cash-closing/${closingId}/close`,
+        data,
+      );
+
       return response.data.data;
     },
     onSuccess: (_, variables) => {
       // Invalidate current closing
-      queryClient.invalidateQueries({ queryKey: [CASH_CLOSING_KEY, 'current'] });
+      queryClient.invalidateQueries({
+        queryKey: [CASH_CLOSING_KEY, "current"],
+      });
       // Invalidate specific closing
-      queryClient.invalidateQueries({ queryKey: [CASH_CLOSING_KEY, variables.closingId] });
+      queryClient.invalidateQueries({
+        queryKey: [CASH_CLOSING_KEY, variables.closingId],
+      });
       // Invalidate list
-      queryClient.invalidateQueries({ queryKey: [CASH_CLOSING_KEY, 'list'] });
+      queryClient.invalidateQueries({ queryKey: [CASH_CLOSING_KEY, "list"] });
       // Invalidate Z-Report
-      queryClient.invalidateQueries({ queryKey: [CASH_CLOSING_KEY, 'report', variables.closingId] });
+      queryClient.invalidateQueries({
+        queryKey: [CASH_CLOSING_KEY, "report", variables.closingId],
+      });
     },
   });
 
@@ -207,19 +244,33 @@ export function useReopenClosing() {
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
-    mutationFn: async ({ closingId, reason }: { closingId: string; reason: string }) => {
-      const response = await api.post<ReopenClosingResponse>(`/cash-closing/${closingId}/reopen`, {
-        reason,
-      });
+    mutationFn: async ({
+      closingId,
+      reason,
+    }: {
+      closingId: string;
+      reason: string;
+    }) => {
+      const response = await api.post<ReopenClosingResponse>(
+        `/cash-closing/${closingId}/reopen`,
+        {
+          reason,
+        },
+      );
+
       return response.data.data;
     },
     onSuccess: (_, variables) => {
       // Invalidate specific closing
-      queryClient.invalidateQueries({ queryKey: [CASH_CLOSING_KEY, variables.closingId] });
+      queryClient.invalidateQueries({
+        queryKey: [CASH_CLOSING_KEY, variables.closingId],
+      });
       // Invalidate list
-      queryClient.invalidateQueries({ queryKey: [CASH_CLOSING_KEY, 'list'] });
+      queryClient.invalidateQueries({ queryKey: [CASH_CLOSING_KEY, "list"] });
       // Invalidate Z-Report
-      queryClient.invalidateQueries({ queryKey: [CASH_CLOSING_KEY, 'report', variables.closingId] });
+      queryClient.invalidateQueries({
+        queryKey: [CASH_CLOSING_KEY, "report", variables.closingId],
+      });
     },
   });
 

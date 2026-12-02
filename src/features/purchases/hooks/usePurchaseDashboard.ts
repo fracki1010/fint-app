@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-
 import api from "@shared/api/axios";
 
 export interface PurchaseDashboard {
@@ -19,6 +18,7 @@ export function usePurchaseDashboard() {
     queryKey: ["purchases-dashboard"],
     queryFn: async () => {
       const response = await api.get<PurchaseDashboard>("/purchases/dashboard");
+
       return response.data;
     },
     staleTime: 2 * 60 * 1000,

@@ -22,6 +22,7 @@ export async function initCapacitor() {
       console.log("[Capacitor] Deep link opened:", event.url);
       // El router de la app manejará la navegación si la URL coincide con la base
       const url = new URL(event.url);
+
       if (url.pathname && url.pathname !== "/") {
         window.history.pushState({}, "", url.pathname + url.search);
       }

@@ -37,7 +37,9 @@ export function useOnlineStatus() {
   }, [wasOffline]);
 
   // "reconnected" is true for 3 seconds after coming back online
-  const justReconnected = !isOnline ? false : reconnectTimer.current !== undefined && wasOffline === false;
+  const justReconnected = !isOnline
+    ? false
+    : reconnectTimer.current !== undefined && wasOffline === false;
 
   return { isOnline, wasOffline: !isOnline, justReconnected };
 }

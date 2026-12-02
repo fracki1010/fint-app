@@ -18,9 +18,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Button } from "@heroui/button";
-
 import { BulkImportModal } from "@features/sales/components/BulkImportModal";
-
 import {
   SalesStatus,
   useInfiniteOrders,
@@ -38,16 +36,21 @@ import { getCommercialStatus } from "@features/sales/utils/salesUtils";
 import { getPaymentLabel } from "@features/sales/utils/payment";
 import { useLocations } from "@features/locations/hooks/useLocations";
 
-const SALES_STATUS_OPTIONS: SalesStatus[] = ["Pendiente", "Confirmada", "Cancelada"];
+const SALES_STATUS_OPTIONS: SalesStatus[] = [
+  "Pendiente",
+  "Confirmada",
+  "Cancelada",
+];
 
-const PAYMENT_METHODS = ["cash", "card", "transfer", "mercadopago", "check", "other"] as const;
+const PAYMENT_METHODS = [
+  "cash",
+  "card",
+  "transfer",
+  "mercadopago",
+  "check",
+  "other",
+] as const;
 const SOURCES = ["WhatsApp", "Dashboard"] as const;
-
-
-
-
-
-
 
 // ── Detail panel content ──────────────────────────────────────────────
 
@@ -61,7 +64,14 @@ export default function SalesPage() {
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [placeFilter, setPlaceFilter] = useState<string>("");
   const { data: locations = [] } = useLocations();
-  const { orders, total, loading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteOrders(20, { locationId: placeFilter || undefined });
+  const {
+    orders,
+    total,
+    loading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteOrders(20, { locationId: placeFilter || undefined });
   const { settings } = useSettings();
   const currency = settings?.currency || "USD";
   // Sucursal sells at prices it types itself and must not see any sales amounts.
@@ -80,17 +90,31 @@ export default function SalesPage() {
   const [sourceFilter, setSourceFilter] = useState<string>("");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const salesFilterCount =
-    (activeFilter !== "all" ? 1 : 0) + (paymentStatusFilter ? 1 : 0) + (paymentMethodFilter ? 1 : 0) + (deliveryFilter ? 1 : 0) + (sourceFilter ? 1 : 0) + (placeFilter ? 1 : 0);
+    (activeFilter !== "all" ? 1 : 0) +
+    (paymentStatusFilter ? 1 : 0) +
+    (paymentMethodFilter ? 1 : 0) +
+    (deliveryFilter ? 1 : 0) +
+    (sourceFilter ? 1 : 0) +
+    (placeFilter ? 1 : 0);
 
   // Date filters
-  type DateFilter = "today" | "yesterday" | "7days" | "month" | "90days" | "custom";
+  type DateFilter =
+    | "today"
+    | "yesterday"
+    | "7days"
+    | "month"
+    | "90days"
+    | "custom";
   const [dateFilter, setDateFilter] = useState<DateFilter>("today");
   const [customDateFrom, setCustomDateFrom] = useState("");
   const [customDateTo, setCustomDateTo] = useState("");
   const [showCustomDatePicker, setShowCustomDatePicker] = useState(false);
 
   const safeOrders = useMemo(
-    () => orders.filter((o): o is NonNullable<typeof o> => Boolean(o && typeof o === "object" && o._id)),
+    () =>
+      orders.filter((o): o is NonNullable<typeof o> =>
+        Boolean(o && typeof o === "object" && o._id),
+      ),
     [orders],
   );
 
@@ -101,61 +125,104 @@ export default function SalesPage() {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const yesterday = new Date(today);
+
     yesterday.setDate(yesterday.getDate() - 1);
 
     if (dateFilter === "today") {
       result = result.filter((o) => {
         const d = new Date(o.createdAt);
+
         return d >= today && d < new Date(today.getTime() + 86400000);
       });
     } else if (dateFilter === "yesterday") {
       result = result.filter((o) => {
         const d = new Date(o.createdAt);
+
         return d >= yesterday && d < today;
       });
     } else if (dateFilter === "7days") {
       const sevenDaysAgo = new Date(today);
+
       sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
       result = result.filter((o) => new Date(o.createdAt) >= sevenDaysAgo);
     } else if (dateFilter === "month") {
       const monthAgo = new Date(today);
+
       monthAgo.setMonth(monthAgo.getMonth() - 1);
       result = result.filter((o) => new Date(o.createdAt) >= monthAgo);
     } else if (dateFilter === "90days") {
       const ninetyDaysAgo = new Date(today);
+
       ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
       result = result.filter((o) => new Date(o.createdAt) >= ninetyDaysAgo);
     } else if (dateFilter === "custom" && (customDateFrom || customDateTo)) {
-      const from = customDateFrom ? new Date(customDateFrom) : new Date("1970-01-01");
+      const from = customDateFrom
+        ? new Date(customDateFrom)
+        : new Date("1970-01-01");
       const to = customDateTo ? new Date(customDateTo) : new Date("2099-12-31");
+
       to.setDate(to.getDate() + 1);
       result = result.filter((o) => {
         const d = new Date(o.createdAt);
+
         return d >= from && d < to;
       });
     }
 
-    if (activeFilter !== "all") result = result.filter((o) => getCommercialStatus(o) === activeFilter);
-    if (paymentMethodFilter) result = result.filter((o) => o.paymentMethod === paymentMethodFilter);
-    if (paymentStatusFilter) result = result.filter((o) => o.paymentStatus === paymentStatusFilter);
-    if (deliveryFilter) result = result.filter((o) => o.deliveryStatus === deliveryFilter);
+    if (activeFilter !== "all")
+      result = result.filter((o) => getCommercialStatus(o) === activeFilter);
+    if (paymentMethodFilter)
+      result = result.filter((o) => o.paymentMethod === paymentMethodFilter);
+    if (paymentStatusFilter)
+      result = result.filter((o) => o.paymentStatus === paymentStatusFilter);
+    if (deliveryFilter)
+      result = result.filter((o) => o.deliveryStatus === deliveryFilter);
     if (sourceFilter) result = result.filter((o) => o.source === sourceFilter);
-    if (searchQuery) result = result.filter((o) => getClientName(o.client).toLowerCase().includes(searchQuery.toLowerCase()) || o._id.toLowerCase().includes(searchQuery.toLowerCase()));
+    if (searchQuery)
+      result = result.filter(
+        (o) =>
+          getClientName(o.client)
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase()) ||
+          o._id.toLowerCase().includes(searchQuery.toLowerCase()),
+      );
+
     return result;
-  }, [safeOrders, searchQuery, activeFilter, dateFilter, customDateFrom, customDateTo, paymentMethodFilter, paymentStatusFilter, deliveryFilter, sourceFilter]);
+  }, [
+    safeOrders,
+    searchQuery,
+    activeFilter,
+    dateFilter,
+    customDateFrom,
+    customDateTo,
+    paymentMethodFilter,
+    paymentStatusFilter,
+    deliveryFilter,
+    sourceFilter,
+  ]);
 
   useEffect(() => {
     setDesktopPage(1);
   }, [searchQuery, activeFilter, dateFilter, customDateFrom, customDateTo]);
 
   const desktopItems = isDesktop
-    ? filteredOrders.slice((desktopPage - 1) * DESKTOP_PAGE_SIZE, desktopPage * DESKTOP_PAGE_SIZE)
+    ? filteredOrders.slice(
+        (desktopPage - 1) * DESKTOP_PAGE_SIZE,
+        desktopPage * DESKTOP_PAGE_SIZE,
+      )
     : filteredOrders;
-  const desktopTotalPages = Math.ceil((total ?? filteredOrders.length) / DESKTOP_PAGE_SIZE);
+  const desktopTotalPages = Math.ceil(
+    (total ?? filteredOrders.length) / DESKTOP_PAGE_SIZE,
+  );
 
   const handleDesktopNext = () => {
     const next = desktopPage + 1;
-    if (next * DESKTOP_PAGE_SIZE > safeOrders.length && hasNextPage && !isFetchingNextPage) {
+
+    if (
+      next * DESKTOP_PAGE_SIZE > safeOrders.length &&
+      hasNextPage &&
+      !isFetchingNextPage
+    ) {
       fetchNextPage();
     }
     setDesktopPage(next);
@@ -174,12 +241,22 @@ export default function SalesPage() {
       o.items?.length || 0,
     ]);
 
-    const header = "Pedido,Cliente,Telefono,Estado,Pago,Entrega,Total,Fecha,Items";
+    const header =
+      "Pedido,Cliente,Telefono,Estado,Pago,Entrega,Total,Fecha,Items";
     const csv = [header, ...rows.map((r) => r.join(","))].join("\n");
-    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob(["\uFEFF" + csv], {
+      type: "text/csv;charset=utf-8;",
+    });
     const link = document.createElement("a");
+
     link.href = URL.createObjectURL(blob);
-    const filterLabel = dateFilter === "today" ? "hoy" : dateFilter === "yesterday" ? "ayer" : dateFilter;
+    const filterLabel =
+      dateFilter === "today"
+        ? "hoy"
+        : dateFilter === "yesterday"
+          ? "ayer"
+          : dateFilter;
+
     link.download = `ventas_${filterLabel}_${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
@@ -189,23 +266,46 @@ export default function SalesPage() {
 
   // Canceled sales are not billed, so they stay out of the total.
   const totalSales = useMemo(
-    () => safeOrders.reduce((sum, o) => (o.salesStatus === "Cancelada" ? sum : sum + (o.totalAmount || 0)), 0),
+    () =>
+      safeOrders.reduce(
+        (sum, o) =>
+          o.salesStatus === "Cancelada" ? sum : sum + (o.totalAmount || 0),
+        0,
+      ),
     [safeOrders],
   );
 
-  const confirmedCount = useMemo(() => safeOrders.filter((o) => getCommercialStatus(o) === "Confirmada").length, [safeOrders]);
-  const paidCount = useMemo(() => safeOrders.filter((o) => o.paymentStatus === "Pagado").length, [safeOrders]);
+  const confirmedCount = useMemo(
+    () =>
+      safeOrders.filter((o) => getCommercialStatus(o) === "Confirmada").length,
+    [safeOrders],
+  );
+  const paidCount = useMemo(
+    () => safeOrders.filter((o) => o.paymentStatus === "Pagado").length,
+    [safeOrders],
+  );
 
   useEffect(() => {
     const target = loadMoreRef.current;
+
     if (!target || !hasNextPage || isDesktop) return;
     const observer = new IntersectionObserver(
-      (entries) => { if (entries[0]?.isIntersecting && !isFetchingNextPage) fetchNextPage(); },
+      (entries) => {
+        if (entries[0]?.isIntersecting && !isFetchingNextPage) fetchNextPage();
+      },
       { rootMargin: "240px 0px" },
     );
+
     observer.observe(target);
+
     return () => observer.disconnect();
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage, filteredOrders.length, isDesktop]);
+  }, [
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    filteredOrders.length,
+    isDesktop,
+  ]);
 
   // Mobile: show full-screen detail when orderId is set
   if (!isDesktop && orderId) {
@@ -214,7 +314,7 @@ export default function SalesPage() {
         <OrderDetailPanel
           currency={currency}
           hideMoney={isSucursal}
-              hidePayment={isSucursal}
+          hidePayment={isSucursal}
           isDesktop={false}
           orderId={orderId}
           settings={settings}
@@ -226,21 +326,29 @@ export default function SalesPage() {
 
   // ── List panel ──────────────────────────────────────────────────────
   const ListPanel = (
-    <div className={`flex flex-col ${isDesktop ? "min-h-dvh" : "min-h-dvh pb-20"}`}>
+    <div
+      className={`flex flex-col ${isDesktop ? "min-h-dvh" : "min-h-dvh pb-20"}`}
+    >
       {/* Header */}
       <div className={`shrink-0 page-header ${isHeaderCompact ? "py-3" : ""}`}>
         <div className="flex items-center justify-between gap-3">
           <div>
             <h1 className="page-title">Ventas</h1>
-            {!isHeaderCompact && <p className="page-subtitle">Seguimiento de operaciones y estados</p>}
+            {!isHeaderCompact && (
+              <p className="page-subtitle">
+                Seguimiento de operaciones y estados
+              </p>
+            )}
           </div>
-          <div className={`flex items-center gap-1.5 ${isDesktop ? "" : "shrink-0"}`}>
+          <div
+            className={`flex items-center gap-1.5 ${isDesktop ? "" : "shrink-0"}`}
+          >
             {isDesktop ? (
               <>
                 <button
                   className="flex items-center gap-1.5 rounded-xl border border-divider/30 px-4 py-2.5 text-sm font-bold text-default-600 hover:bg-content2/60 transition"
-                  onClick={() => setIsImportModalOpen(true)}
                   title="Importar ventas desde CSV"
+                  onClick={() => setIsImportModalOpen(true)}
                 >
                   <Upload size={15} /> Importar
                 </button>
@@ -259,8 +367,8 @@ export default function SalesPage() {
                 {!isSucursal && (
                   <button
                     className="flex items-center gap-1.5 rounded-xl border border-divider/30 px-4 py-2.5 text-sm font-bold text-default-600 hover:bg-content2/60 transition"
-                    onClick={exportToCsv}
                     title="Exportar ventas filtradas"
+                    onClick={exportToCsv}
                   >
                     <FileDown size={15} /> Exportar
                   </button>
@@ -270,16 +378,16 @@ export default function SalesPage() {
               <>
                 <button
                   className="flex h-10 w-10 items-center justify-center rounded-xl border border-divider/30 text-default-500 transition active:scale-90"
-                  onClick={() => setIsImportModalOpen(true)}
                   title="Importar"
+                  onClick={() => setIsImportModalOpen(true)}
                 >
                   <Upload size={18} />
                 </button>
                 {!isSucursal && (
                   <button
                     className="flex h-10 w-10 items-center justify-center rounded-xl border border-divider/30 text-default-500 transition active:scale-90"
-                    onClick={exportToCsv}
                     title="Exportar"
+                    onClick={exportToCsv}
                   >
                     <FileDown size={18} />
                   </button>
@@ -291,7 +399,9 @@ export default function SalesPage() {
 
         {/* KPI strip */}
         {!isHeaderCompact && (
-          <div className={`mt-4 grid gap-3 ${isDesktop ? "grid-cols-4" : "grid-cols-2"}`}>
+          <div
+            className={`mt-4 grid gap-3 ${isDesktop ? "grid-cols-4" : "grid-cols-2"}`}
+          >
             <div className="stat-card !p-4">
               <div className="flex items-center justify-between">
                 <span className="stat-card-label">Operaciones</span>
@@ -299,7 +409,13 @@ export default function SalesPage() {
                   <ReceiptText size={13} />
                 </div>
               </div>
-              {loading && safeOrders.length === 0 ? <Skeleton className="mt-2 h-7 w-16 rounded-md" /> : <p className="mt-2 text-2xl font-bold tracking-tight text-foreground">{total || safeOrders.length}</p>}
+              {loading && safeOrders.length === 0 ? (
+                <Skeleton className="mt-2 h-7 w-16 rounded-md" />
+              ) : (
+                <p className="mt-2 text-2xl font-bold tracking-tight text-foreground">
+                  {total || safeOrders.length}
+                </p>
+              )}
             </div>
             {!isSucursal && (
               <div className="stat-card !p-4">
@@ -309,7 +425,13 @@ export default function SalesPage() {
                     <TrendingUp size={13} />
                   </div>
                 </div>
-                {loading && safeOrders.length === 0 ? <Skeleton className="mt-2 h-7 w-24 rounded-md" /> : <p className="mt-2 text-2xl font-bold tracking-tight text-foreground">{formatCompactCurrency(totalSales, currency)}</p>}
+                {loading && safeOrders.length === 0 ? (
+                  <Skeleton className="mt-2 h-7 w-24 rounded-md" />
+                ) : (
+                  <p className="mt-2 text-2xl font-bold tracking-tight text-foreground">
+                    {formatCompactCurrency(totalSales, currency)}
+                  </p>
+                )}
               </div>
             )}
             {isDesktop && (
@@ -321,7 +443,9 @@ export default function SalesPage() {
                       <CheckCircle2 size={13} />
                     </div>
                   </div>
-                  <p className="mt-2 text-2xl font-bold tracking-tight text-foreground">{confirmedCount}</p>
+                  <p className="mt-2 text-2xl font-bold tracking-tight text-foreground">
+                    {confirmedCount}
+                  </p>
                 </div>
                 <div className="stat-card !p-4">
                   <div className="flex items-center justify-between">
@@ -330,7 +454,11 @@ export default function SalesPage() {
                       <CircleDollarSign size={13} />
                     </div>
                   </div>
-                  <p className={`mt-2 text-2xl font-bold tracking-tight ${paidCount > 0 ? "text-success" : "text-foreground"}`}>{paidCount}</p>
+                  <p
+                    className={`mt-2 text-2xl font-bold tracking-tight ${paidCount > 0 ? "text-success" : "text-foreground"}`}
+                  >
+                    {paidCount}
+                  </p>
                 </div>
               </>
             )}
@@ -339,7 +467,7 @@ export default function SalesPage() {
 
         {/* Search */}
         <div className="mt-3 search-bar">
-          <Search size={15} className="shrink-0 text-default-400" />
+          <Search className="shrink-0 text-default-400" size={15} />
           <input
             className="flex-1 bg-transparent text-sm text-foreground placeholder:text-default-400 focus:outline-none"
             placeholder="Buscar por cliente o ID..."
@@ -347,7 +475,12 @@ export default function SalesPage() {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
           {searchQuery && (
-            <button className="text-default-400 hover:text-foreground transition" onClick={() => setSearchQuery("")}>×</button>
+            <button
+              className="text-default-400 hover:text-foreground transition"
+              onClick={() => setSearchQuery("")}
+            >
+              ×
+            </button>
           )}
         </div>
       </div>
@@ -356,14 +489,16 @@ export default function SalesPage() {
       <div className="shrink-0 space-y-2 px-4 pt-3 lg:px-5">
         {/* Date pills */}
         <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
-          {([
-            { key: "today", label: "Hoy" },
-            { key: "yesterday", label: "Ayer" },
-            { key: "7days", label: "7 días" },
-            { key: "month", label: "Mes" },
-            { key: "90days", label: "90 días" },
-            { key: "custom", label: "Otro" },
-          ] as { key: DateFilter; label: string }[]).map((f) => (
+          {(
+            [
+              { key: "today", label: "Hoy" },
+              { key: "yesterday", label: "Ayer" },
+              { key: "7days", label: "7 días" },
+              { key: "month", label: "Mes" },
+              { key: "90days", label: "90 días" },
+              { key: "custom", label: "Otro" },
+            ] as { key: DateFilter; label: string }[]
+          ).map((f) => (
             <button
               key={f.key}
               className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition ${
@@ -385,95 +520,200 @@ export default function SalesPage() {
         {/* Custom date picker */}
         {showCustomDatePicker && (
           <div className="flex items-center gap-2">
-            <input className="corp-input rounded-lg px-3 py-1.5 text-xs w-36" type="date" value={customDateFrom} onChange={(e) => setCustomDateFrom(e.target.value)} />
+            <input
+              className="corp-input rounded-lg px-3 py-1.5 text-xs w-36"
+              type="date"
+              value={customDateFrom}
+              onChange={(e) => setCustomDateFrom(e.target.value)}
+            />
             <span className="text-xs text-default-400">hasta</span>
-            <input className="corp-input rounded-lg px-3 py-1.5 text-xs w-36" type="date" value={customDateTo} onChange={(e) => setCustomDateTo(e.target.value)} />
-            <button className="rounded-lg bg-danger/10 px-3 py-1.5 text-xs font-bold text-danger hover:bg-danger/20" onClick={() => { setCustomDateFrom(""); setCustomDateTo(""); }}>Limpiar</button>
+            <input
+              className="corp-input rounded-lg px-3 py-1.5 text-xs w-36"
+              type="date"
+              value={customDateTo}
+              onChange={(e) => setCustomDateTo(e.target.value)}
+            />
+            <button
+              className="rounded-lg bg-danger/10 px-3 py-1.5 text-xs font-bold text-danger hover:bg-danger/20"
+              onClick={() => {
+                setCustomDateFrom("");
+                setCustomDateTo("");
+              }}
+            >
+              Limpiar
+            </button>
           </div>
         )}
 
         {/* Filter groups row: collapsed behind a toggle on mobile */}
         {!isDesktop && (
           <button
-            type="button"
             className="flex w-fit items-center gap-2 rounded-full bg-content2/60 px-3 py-1.5 text-xs font-bold text-default-600"
+            type="button"
             onClick={() => setShowMobileFilters((prev) => !prev)}
           >
             Filtros
             {salesFilterCount > 0 && (
-              <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] text-white">{salesFilterCount}</span>
+              <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] text-white">
+                {salesFilterCount}
+              </span>
             )}
           </button>
         )}
         {(isDesktop || showMobileFilters) && (
-        <div className="flex flex-wrap gap-1.5">
-          {/* Status */}
-          <FilterGroup label="Estado" value={activeFilter !== "all" ? activeFilter : null} onClear={() => setActiveFilter("all")}>
-            {(["all", ...SALES_STATUS_OPTIONS] as const).map((s) => (
-              <button key={s} className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${activeFilter === s ? "bg-primary/10 text-primary" : "text-default-500"}`} onClick={() => setActiveFilter(s)}>
-                {s === "all" ? "Todas" : s}
-              </button>
-            ))}
-          </FilterGroup>
-
-          {/* Payment Status */}
-          <FilterGroup label="Pago" value={paymentStatusFilter || null} onClear={() => setPaymentStatusFilter("")}>
-            <button className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${paymentStatusFilter === "Pagado" ? "bg-success/10 text-success" : "text-default-500"}`} onClick={() => setPaymentStatusFilter("Pagado")}>Pagado</button>
-            <button className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${paymentStatusFilter === "Pendiente" ? "bg-warning/10 text-warning" : "text-default-500"}`} onClick={() => setPaymentStatusFilter("Pendiente")}>Pendiente</button>
-            <button className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${paymentStatusFilter === "Parcial" ? "bg-primary/10 text-primary" : "text-default-500"}`} onClick={() => setPaymentStatusFilter("Parcial")}>Parcial</button>
-          </FilterGroup>
-
-          {/* Payment Method */}
-          <FilterGroup label="Método" value={paymentMethodFilter ? getPaymentLabel(paymentMethodFilter as any, true) : null} onClear={() => setPaymentMethodFilter("")}>
-            {PAYMENT_METHODS.map((m) => (
-              <button key={m} className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${paymentMethodFilter === m ? "bg-primary/10 text-primary" : "text-default-500"}`} onClick={() => setPaymentMethodFilter(m)}>
-                {getPaymentLabel(m, true)}
-              </button>
-            ))}
-          </FilterGroup>
-
-          {/* Delivery */}
-          <FilterGroup label="Entrega" value={deliveryFilter || null} onClear={() => setDeliveryFilter("")}>
-            <button className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${deliveryFilter === "Entregada" ? "bg-success/10 text-success" : "text-default-500"}`} onClick={() => setDeliveryFilter("Entregada")}>Entregada</button>
-            <button className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${deliveryFilter === "Preparando" ? "bg-primary/10 text-primary" : "text-default-500"}`} onClick={() => setDeliveryFilter("Preparando")}>Preparando</button>
-            <button className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${deliveryFilter === "Pendiente" ? "bg-warning/10 text-warning" : "text-default-500"}`} onClick={() => setDeliveryFilter("Pendiente")}>Pendiente</button>
-          </FilterGroup>
-
-          {/* Source */}
-          {!isSucursal && (
-            <FilterGroup label="Lugar" value={locations.find((l) => l._id === placeFilter)?.name ?? null} onClear={() => setPlaceFilter("")}>
-              {locations.map((l) => (
-                <button key={l._id} className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${placeFilter === l._id ? "bg-primary/10 text-primary" : "text-default-500"}`} onClick={() => setPlaceFilter(l._id)}>
-                  {l.name}
+          <div className="flex flex-wrap gap-1.5">
+            {/* Status */}
+            <FilterGroup
+              label="Estado"
+              value={activeFilter !== "all" ? activeFilter : null}
+              onClear={() => setActiveFilter("all")}
+            >
+              {(["all", ...SALES_STATUS_OPTIONS] as const).map((s) => (
+                <button
+                  key={s}
+                  className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${activeFilter === s ? "bg-primary/10 text-primary" : "text-default-500"}`}
+                  onClick={() => setActiveFilter(s)}
+                >
+                  {s === "all" ? "Todas" : s}
                 </button>
               ))}
             </FilterGroup>
-          )}
-          <FilterGroup label="Origen" value={sourceFilter || null} onClear={() => setSourceFilter("")}>
-            {SOURCES.map((s) => (
-              <button key={s} className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${sourceFilter === s ? "bg-secondary/10 text-secondary" : "text-default-500"}`} onClick={() => setSourceFilter(s)}>
-                {s}
+
+            {/* Payment Status */}
+            <FilterGroup
+              label="Pago"
+              value={paymentStatusFilter || null}
+              onClear={() => setPaymentStatusFilter("")}
+            >
+              <button
+                className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${paymentStatusFilter === "Pagado" ? "bg-success/10 text-success" : "text-default-500"}`}
+                onClick={() => setPaymentStatusFilter("Pagado")}
+              >
+                Pagado
               </button>
-            ))}
-          </FilterGroup>
-        </div>
+              <button
+                className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${paymentStatusFilter === "Pendiente" ? "bg-warning/10 text-warning" : "text-default-500"}`}
+                onClick={() => setPaymentStatusFilter("Pendiente")}
+              >
+                Pendiente
+              </button>
+              <button
+                className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${paymentStatusFilter === "Parcial" ? "bg-primary/10 text-primary" : "text-default-500"}`}
+                onClick={() => setPaymentStatusFilter("Parcial")}
+              >
+                Parcial
+              </button>
+            </FilterGroup>
+
+            {/* Payment Method */}
+            <FilterGroup
+              label="Método"
+              value={
+                paymentMethodFilter
+                  ? getPaymentLabel(paymentMethodFilter as any, true)
+                  : null
+              }
+              onClear={() => setPaymentMethodFilter("")}
+            >
+              {PAYMENT_METHODS.map((m) => (
+                <button
+                  key={m}
+                  className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${paymentMethodFilter === m ? "bg-primary/10 text-primary" : "text-default-500"}`}
+                  onClick={() => setPaymentMethodFilter(m)}
+                >
+                  {getPaymentLabel(m, true)}
+                </button>
+              ))}
+            </FilterGroup>
+
+            {/* Delivery */}
+            <FilterGroup
+              label="Entrega"
+              value={deliveryFilter || null}
+              onClear={() => setDeliveryFilter("")}
+            >
+              <button
+                className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${deliveryFilter === "Entregada" ? "bg-success/10 text-success" : "text-default-500"}`}
+                onClick={() => setDeliveryFilter("Entregada")}
+              >
+                Entregada
+              </button>
+              <button
+                className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${deliveryFilter === "Preparando" ? "bg-primary/10 text-primary" : "text-default-500"}`}
+                onClick={() => setDeliveryFilter("Preparando")}
+              >
+                Preparando
+              </button>
+              <button
+                className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${deliveryFilter === "Pendiente" ? "bg-warning/10 text-warning" : "text-default-500"}`}
+                onClick={() => setDeliveryFilter("Pendiente")}
+              >
+                Pendiente
+              </button>
+            </FilterGroup>
+
+            {/* Source */}
+            {!isSucursal && (
+              <FilterGroup
+                label="Lugar"
+                value={
+                  locations.find((l) => l._id === placeFilter)?.name ?? null
+                }
+                onClear={() => setPlaceFilter("")}
+              >
+                {locations.map((l) => (
+                  <button
+                    key={l._id}
+                    className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${placeFilter === l._id ? "bg-primary/10 text-primary" : "text-default-500"}`}
+                    onClick={() => setPlaceFilter(l._id)}
+                  >
+                    {l.name}
+                  </button>
+                ))}
+              </FilterGroup>
+            )}
+            <FilterGroup
+              label="Origen"
+              value={sourceFilter || null}
+              onClear={() => setSourceFilter("")}
+            >
+              {SOURCES.map((s) => (
+                <button
+                  key={s}
+                  className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${sourceFilter === s ? "bg-secondary/10 text-secondary" : "text-default-500"}`}
+                  onClick={() => setSourceFilter(s)}
+                >
+                  {s}
+                </button>
+              ))}
+            </FilterGroup>
+          </div>
         )}
       </div>
 
       {/* Order list */}
-      <div className={`flex-1 px-4 lg:px-5 ${isDesktop ? '' : 'overflow-y-auto'}`}>
+      <div
+        className={`flex-1 px-4 lg:px-5 ${isDesktop ? "" : "overflow-y-auto"}`}
+      >
         {loading && safeOrders.length === 0 ? (
           <SalesListSkeleton />
         ) : filteredOrders.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-20 text-center text-default-400">
             <ShoppingCart size={36} />
-            <p className="text-sm font-semibold text-foreground">Sin ventas para mostrar</p>
-            <p className="text-xs">{searchQuery || activeFilter !== "all" ? "Probá con otros filtros." : "Aún no se registraron operaciones."}</p>
+            <p className="text-sm font-semibold text-foreground">
+              Sin ventas para mostrar
+            </p>
+            <p className="text-xs">
+              {searchQuery || activeFilter !== "all"
+                ? "Probá con otros filtros."
+                : "Aún no se registraron operaciones."}
+            </p>
           </div>
         ) : (
           <div className="space-y-2 pb-28">
             {(isDesktop ? desktopItems : filteredOrders).map((order) => {
               const isSelected = order._id === orderId;
+
               return (
                 <button
                   key={order._id}
@@ -485,34 +725,72 @@ export default function SalesPage() {
                   onClick={() => navigate(`/sales/${order._id}`)}
                 >
                   <div className="flex items-center gap-3">
-                    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isSelected ? "bg-primary/15 text-primary" : "bg-content2 text-default-400"}`}>
+                    <div
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isSelected ? "bg-primary/15 text-primary" : "bg-content2 text-default-400"}`}
+                    >
                       <ReceiptText size={16} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-foreground">{getClientName(order.client)}</p>
+                      <p className="truncate text-sm font-semibold text-foreground">
+                        {getClientName(order.client)}
+                      </p>
                       <div className="mt-0.5 flex items-center gap-1.5">
-                        <span className="text-[11px] text-default-400">{order.orderNumber || `#${order._id.slice(-6)}`}</span>
+                        <span className="text-[11px] text-default-400">
+                          {order.orderNumber || `#${order._id.slice(-6)}`}
+                        </span>
                         <span className="text-[11px] text-default-400">·</span>
-                        <span className="text-[11px] text-default-400">{new Date(order.createdAt).toLocaleDateString("es-AR", { day: "2-digit", month: "short" })}</span>
+                        <span className="text-[11px] text-default-400">
+                          {new Date(order.createdAt).toLocaleDateString(
+                            "es-AR",
+                            { day: "2-digit", month: "short" },
+                          )}
+                        </span>
                         <span className="text-[11px] text-default-400">·</span>
-                        <span className="text-[11px] text-default-400">{new Date(order.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
-                        {!isDesktop && <StatusBadge label={order.paymentStatus || "Pendiente"} />}
+                        <span className="text-[11px] text-default-400">
+                          {new Date(order.createdAt).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                        {!isDesktop && (
+                          <StatusBadge
+                            label={order.paymentStatus || "Pendiente"}
+                          />
+                        )}
                       </div>
                     </div>
                     {isDesktop && (
                       <div className="shrink-0 flex items-center gap-1">
                         <StatusBadge label={order.salesStatus || "Pendiente"} />
-                        <StatusBadge label={order.paymentStatus || "Pendiente"} />
-                        <StatusBadge label={order.deliveryStatus || "Pendiente"} />
+                        <StatusBadge
+                          label={order.paymentStatus || "Pendiente"}
+                        />
+                        <StatusBadge
+                          label={order.deliveryStatus || "Pendiente"}
+                        />
                       </div>
                     )}
                     {!isSucursal && (
                       <div className="shrink-0 text-right">
-                        {isDesktop && <p className="text-[10px] uppercase tracking-[0.12em] text-default-400">Importe</p>}
-                        <p className="text-sm font-bold text-foreground">{formatCompactCurrency(Number(order.totalAmount || 0), currency)}</p>
+                        {isDesktop && (
+                          <p className="text-[10px] uppercase tracking-[0.12em] text-default-400">
+                            Importe
+                          </p>
+                        )}
+                        <p className="text-sm font-bold text-foreground">
+                          {formatCompactCurrency(
+                            Number(order.totalAmount || 0),
+                            currency,
+                          )}
+                        </p>
                       </div>
                     )}
-                    {isDesktop && <ChevronRight size={14} className={`shrink-0 transition-colors ${isSelected ? "text-primary" : "text-default-300"}`} />}
+                    {isDesktop && (
+                      <ChevronRight
+                        className={`shrink-0 transition-colors ${isSelected ? "text-primary" : "text-default-300"}`}
+                        size={14}
+                      />
+                    )}
                   </div>
                 </button>
               );
@@ -525,7 +803,9 @@ export default function SalesPage() {
                   <SkeletonRow leading="tile" lines={2} trailing={false} />
                 )}
                 {!hasNextPage && safeOrders.length > 0 && (
-                  <p className="py-3 text-center text-[11px] text-default-400">Fin del historial</p>
+                  <p className="py-3 text-center text-[11px] text-default-400">
+                    Fin del historial
+                  </p>
                 )}
               </>
             )}
@@ -534,7 +814,10 @@ export default function SalesPage() {
                 from={(desktopPage - 1) * DESKTOP_PAGE_SIZE + 1}
                 loading={isFetchingNextPage}
                 page={desktopPage}
-                to={Math.min(desktopPage * DESKTOP_PAGE_SIZE, total ?? filteredOrders.length)}
+                to={Math.min(
+                  desktopPage * DESKTOP_PAGE_SIZE,
+                  total ?? filteredOrders.length,
+                )}
                 total={total ?? filteredOrders.length}
                 totalPages={desktopTotalPages}
                 onNext={handleDesktopNext}
@@ -564,8 +847,8 @@ export default function SalesPage() {
             className="rounded-full shadow-lg shadow-primary/25"
             color="default"
             size="lg"
-            variant="bordered"
             to="/quick-sale"
+            variant="bordered"
           >
             <ScanBarcode size={22} />
           </Button>
@@ -588,10 +871,10 @@ export default function SalesPage() {
         >
           {orderId && (
             <OrderDetailPanel
+              isDesktop
               currency={currency}
               hideMoney={isSucursal}
               hidePayment={isSucursal}
-              isDesktop
               orderId={orderId}
               settings={settings}
               onBack={() => navigate("/sales")}
@@ -638,9 +921,12 @@ function FilterGroup({
 
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      if (ref.current && !ref.current.contains(e.target as Node))
+        setOpen(false);
     };
+
     if (open) document.addEventListener("mousedown", handleClick);
+
     return () => document.removeEventListener("mousedown", handleClick);
   }, [open]);
 
@@ -656,7 +942,15 @@ function FilterGroup({
       >
         {value || label}
         {value ? (
-          <span className="ml-1 text-[10px]" onClick={(e) => { e.stopPropagation(); onClear(); }}>×</span>
+          <span
+            className="ml-1 text-[10px]"
+            onClick={(e) => {
+              e.stopPropagation();
+              onClear();
+            }}
+          >
+            ×
+          </span>
         ) : (
           <ChevronDown size={12} />
         )}

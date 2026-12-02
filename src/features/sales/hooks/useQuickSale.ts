@@ -1,11 +1,22 @@
+import type { PaymentSplit } from "@features/sales/components/PaymentSummary";
+
 import { useState, useCallback, useMemo } from "react";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
-import { Product, Presentation, QuickSaleItem, PriceTier, CreditStatus } from "@shared/types";
+import {
+  Product,
+  Presentation,
+  QuickSaleItem,
+  PriceTier,
+  CreditStatus,
+} from "@shared/types";
 import api from "@shared/api/axios";
 import { useSettings } from "@features/settings/hooks/useSettings";
-import { canAddProductToCart, getAvailableStock, validateCartStock } from "@features/products/utils/stock";
+import {
+  canAddProductToCart,
+  getAvailableStock,
+  validateCartStock,
+} from "@features/products/utils/stock";
 import { resolveProductPrice } from "@features/products/utils/priceResolver";
-import type { PaymentSplit } from "@features/sales/components/PaymentSummary";
 
 interface UseQuickSaleOptions {
   clientId: string;
@@ -42,9 +53,15 @@ export function buildQuickSalePayload({
       productId: item.product._id,
       quantity: item.quantity,
       // Use presentation price scaled by tier, or resolve product tier price
-      price: item.unitPrice ?? (item.presentation?.price
-        ? item.presentation.price * (resolveProductPrice(item.product, "retail") > 0 ? resolveProductPrice(item.product, item.priceTier || priceTier) / resolveProductPrice(item.product, "retail") : 1)
-        : resolveProductPrice(item.product, item.priceTier || priceTier)),
+      price:
+        item.unitPrice ??
+        (item.presentation?.price
+          ? item.presentation.price *
+            (resolveProductPrice(item.product, "retail") > 0
+              ? resolveProductPrice(item.product, item.priceTier || priceTier) /
+                resolveProductPrice(item.product, "retail")
+              : 1)
+          : resolveProductPrice(item.product, item.priceTier || priceTier)),
       ...(item.presentation ? { presentationId: item.presentation._id } : {}),
     })),
     totalAmount: total,
@@ -62,7 +79,12 @@ export function buildQuickSalePayload({
   };
 }
 
-export function useQuickSale({ clientId, priceTier = "retail", checkCreditLimit = true, freePrice = false }: UseQuickSaleOptions) {
+export function useQuickSale({
+  clientId,
+  priceTier = "retail",
+  checkCreditLimit = true,
+  freePrice = false,
+}: UseQuickSaleOptions) {
   const [items, setItems] = useState<QuickSaleItem[]>([]);
   const [splits, setSplits] = useState<PaymentSplit[]>([]);
   const { settings } = useSettings();
@@ -73,7 +95,10 @@ export function useQuickSale({ clientId, priceTier = "retail", checkCreditLimit 
     queryKey: ["quick-sale-credit", clientId],
     enabled: checkCreditLimit && Boolean(clientId) && clientId !== "",
     queryFn: async () => {
-      const response = await api.get<CreditStatus>(`/clients/${clientId}/account/credit-status`);
+      const response = await api.get<CreditStatus>(
+        `/clients/${clientId}/account/credit-status`,
+      );
+
       return response.data;
     },
     staleTime: 30_000,
@@ -82,90 +107,134 @@ export function useQuickSale({ clientId, priceTier = "retail", checkCreditLimit 
   const currency = settings?.currency || "USD";
   const taxRate = freePrice ? 0 : (settings?.taxRate || 0) / 100;
 
-  const addItem = useCallback((product: Product, presentation?: Presentation, itemTier?: PriceTier): boolean => {
-    let added = true;
-    const effectiveTier = itemTier || priceTier;
-    setItems((current) => {
-      if (!canAddProductToCart(current, product, presentation)) {
-        added = false;
-        return current;
-      }
-      const existing = current.find(
-        (item) =>
-          item.product._id === product._id &&
-          item.presentation?._id === presentation?._id,
-      );
-      if (existing) {
-        return current.map((item) =>
-          item.product._id === product._id &&
-          item.presentation?._id === presentation?._id
-            ? { ...item, quantity: item.quantity + 1 }
+  const addItem = useCallback(
+    (
+      product: Product,
+      presentation?: Presentation,
+      itemTier?: PriceTier,
+    ): boolean => {
+      let added = true;
+      const effectiveTier = itemTier || priceTier;
+
+      setItems((current) => {
+        if (!canAddProductToCart(current, product, presentation)) {
+          added = false;
+
+          return current;
+        }
+        const existing = current.find(
+          (item) =>
+            item.product._id === product._id &&
+            item.presentation?._id === presentation?._id,
+        );
+
+        if (existing) {
+          return current.map((item) =>
+            item.product._id === product._id &&
+            item.presentation?._id === presentation?._id
+              ? { ...item, quantity: item.quantity + 1 }
+              : item,
+          );
+        }
+
+        return [
+          ...current,
+          {
+            product,
+            presentation,
+            quantity: 1,
+            priceTier: effectiveTier,
+            ...(freePrice ? { unitPrice: 0 } : {}),
+          },
+        ];
+      });
+
+      return added;
+    },
+    [priceTier, freePrice],
+  );
+
+  const updateItemPrice = useCallback(
+    (productId: string, value: string, presentationId?: string) => {
+      const parsed = Number(value);
+      const unitPrice =
+        value === "" || !Number.isFinite(parsed) || parsed < 0 ? 0 : parsed;
+
+      setItems((current) =>
+        current.map((item) =>
+          item.product._id === productId &&
+          item.presentation?._id === presentationId
+            ? { ...item, unitPrice }
             : item,
+        ),
+      );
+    },
+    [],
+  );
+
+  const updateQuantity = useCallback(
+    (productId: string, quantity: number, presentationId?: string) => {
+      if (quantity <= 0) {
+        setItems((current) =>
+          current.filter(
+            (item) =>
+              !(
+                item.product._id === productId &&
+                item.presentation?._id === presentationId
+              ),
+          ),
+        );
+      } else {
+        setItems((current) =>
+          current.map((item) => {
+            if (
+              item.product._id !== productId ||
+              item.presentation?._id !== presentationId
+            )
+              return item;
+            const available = getAvailableStock(
+              item.product,
+              item.presentation,
+            );
+
+            return { ...item, quantity: Math.min(quantity, available) };
+          }),
         );
       }
-      return [
-        ...current,
-        { product, presentation, quantity: 1, priceTier: effectiveTier, ...(freePrice ? { unitPrice: 0 } : {}) },
-      ];
-    });
-    return added;
-  }, [priceTier, freePrice]);
+    },
+    [],
+  );
 
-  const updateItemPrice = useCallback((productId: string, value: string, presentationId?: string) => {
-    const parsed = Number(value);
-    const unitPrice = value === "" || !Number.isFinite(parsed) || parsed < 0 ? 0 : parsed;
-    setItems((current) =>
-      current.map((item) =>
-        item.product._id === productId && item.presentation?._id === presentationId
-          ? { ...item, unitPrice }
-          : item,
-      ),
-    );
-  }, []);
-
-  const updateQuantity = useCallback((productId: string, quantity: number, presentationId?: string) => {
-    if (quantity <= 0) {
+  const removeItem = useCallback(
+    (productId: string, presentationId?: string) => {
       setItems((current) =>
         current.filter(
           (item) =>
-            !(item.product._id === productId && item.presentation?._id === presentationId),
+            !(
+              item.product._id === productId &&
+              item.presentation?._id === presentationId
+            ),
         ),
       );
-    } else {
+    },
+    [],
+  );
+
+  const updateItemTier = useCallback(
+    (productId: string, tier: PriceTier, presentationId?: string) => {
       setItems((current) =>
         current.map((item) => {
-          if (
-            item.product._id !== productId ||
-            item.presentation?._id !== presentationId
-          )
-            return item;
-          const available = getAvailableStock(item.product, item.presentation);
-          return { ...item, quantity: Math.min(quantity, available) };
+          const itemPresId = item.presentation?._id || null;
+          const targetPresId = presentationId || null;
+
+          return item.product._id === productId && itemPresId === targetPresId
+            ? { ...item, priceTier: tier }
+            : item;
         }),
       );
-    }
-  }, []);
-
-  const removeItem = useCallback((productId: string, presentationId?: string) => {
-    setItems((current) =>
-      current.filter(
-        (item) =>
-          !(item.product._id === productId && item.presentation?._id === presentationId),
-      ),
-    );
-  }, []);
-
-  const updateItemTier = useCallback((productId: string, tier: PriceTier, presentationId?: string) => {
-    setItems((current) =>
-      current.map((item) => {
-        const itemPresId = item.presentation?._id || null;
-        const targetPresId = presentationId || null;
-        return item.product._id === productId && itemPresId === targetPresId
-          ? { ...item, priceTier: tier }
-          : item;
-      }),
-    );
-  }, []);
+    },
+    [],
+  );
 
   const clearCart = useCallback(() => {
     setItems([]);
@@ -176,13 +245,18 @@ export function useQuickSale({ clientId, priceTier = "retail", checkCreditLimit 
     () =>
       items.reduce(
         (sum, item) =>
-          sum + ((item.unitPrice ?? item.presentation?.price ?? resolveProductPrice(item.product, item.priceTier || priceTier)) * item.quantity),
+          sum +
+          (item.unitPrice ??
+            item.presentation?.price ??
+            resolveProductPrice(item.product, item.priceTier || priceTier)) *
+            item.quantity,
         0,
       ),
     [items, priceTier],
   );
 
-  const hasMissingPrice = freePrice && items.some((item) => (item.unitPrice ?? 0) <= 0);
+  const hasMissingPrice =
+    freePrice && items.some((item) => (item.unitPrice ?? 0) <= 0);
 
   const tax = useMemo(() => subtotal * taxRate, [subtotal, taxRate]);
   const total = useMemo(() => subtotal + tax, [subtotal, tax]);
@@ -198,7 +272,9 @@ export function useQuickSale({ clientId, priceTier = "retail", checkCreditLimit 
   const remaining = total - totalSplitAmount;
 
   const createOrderMutation = useMutation({
-    mutationFn: async (extraData?: { vouchersToGenerate?: import("@shared/types").VoucherType[] }) => {
+    mutationFn: async (extraData?: {
+      vouchersToGenerate?: import("@shared/types").VoucherType[];
+    }) => {
       const orderData = buildQuickSalePayload({
         clientId,
         items,
@@ -208,9 +284,15 @@ export function useQuickSale({ clientId, priceTier = "retail", checkCreditLimit 
       });
       // Sucursal only sells: the owner records the payment and comprobantes later.
       const body = freePrice
-        ? { ...orderData, paymentStatus: "Pendiente", paymentMethod: "", paymentSplits: [] }
+        ? {
+            ...orderData,
+            paymentStatus: "Pendiente",
+            paymentMethod: "",
+            paymentSplits: [],
+          }
         : { ...orderData, ...extraData };
       const response = await api.post("/orders", body);
+
       return response.data;
     },
     onSuccess: () => {
@@ -231,8 +313,12 @@ export function useQuickSale({ clientId, priceTier = "retail", checkCreditLimit 
 
     const projectedBalance = creditStatus.currentBalance + total;
     const isOverLimit = projectedBalance > creditStatus.creditLimit;
-    const isNearLimit = !isOverLimit && creditStatus.utilizationPercentage >= 80;
-    const remainingCredit = Math.max(0, creditStatus.creditLimit - projectedBalance);
+    const isNearLimit =
+      !isOverLimit && creditStatus.utilizationPercentage >= 80;
+    const remainingCredit = Math.max(
+      0,
+      creditStatus.creditLimit - projectedBalance,
+    );
 
     return {
       isBlocked: isOverLimit && settings?.blockOverCreditLimit !== false,

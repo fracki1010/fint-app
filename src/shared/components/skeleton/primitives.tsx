@@ -9,7 +9,13 @@ interface BlockProps {
 }
 
 export function Skeleton({ className = "", style }: BlockProps) {
-  return <div aria-hidden="true" className={`skeleton-block ${className}`} style={style} />;
+  return (
+    <div
+      aria-hidden="true"
+      className={`skeleton-block ${className}`}
+      style={style}
+    />
+  );
 }
 
 // Announces the loading area to assistive tech and keeps the layout's own spacing.
@@ -23,7 +29,12 @@ export function SkeletonRegion({
   children: ReactNode;
 }) {
   return (
-    <div aria-busy="true" aria-live="polite" className={className} role="status">
+    <div
+      aria-busy="true"
+      aria-live="polite"
+      className={className}
+      role="status"
+    >
       <span className="sr-only">{label}</span>
       {children}
     </div>
@@ -44,9 +55,15 @@ export function SkeletonRow({
   className?: string;
 }) {
   return (
-    <div className={`flex items-center gap-3 rounded-2xl border border-[color:rgb(var(--warm-border)/0.08)] bg-content2/40 px-4 py-3.5 ${className}`}>
-      {leading === "tile" && <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />}
-      {leading === "circle" && <Skeleton className="h-10 w-10 shrink-0 rounded-full" />}
+    <div
+      className={`flex items-center gap-3 rounded-2xl border border-[color:rgb(var(--warm-border)/0.08)] bg-content2/40 px-4 py-3.5 ${className}`}
+    >
+      {leading === "tile" && (
+        <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
+      )}
+      {leading === "circle" && (
+        <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
+      )}
       <div className="min-w-0 flex-1 space-y-2">
         <Skeleton className="h-3.5 w-2/5 rounded-md" />
         {lines >= 2 && <Skeleton className="h-2.5 w-3/5 rounded-md" />}
@@ -67,7 +84,9 @@ export function SkeletonRowList({
   className = "",
   rowClassName = "",
   ...row
-}: { rows?: number; className?: string; rowClassName?: string } & Parameters<typeof SkeletonRow>[0]) {
+}: { rows?: number; className?: string; rowClassName?: string } & Parameters<
+  typeof SkeletonRow
+>[0]) {
   return (
     <div className={`space-y-2 ${className}`}>
       {Array.from({ length: rows }, (_, i) => (
@@ -102,7 +121,10 @@ export function SkeletonPanel({
       <Skeleton className="h-3.5 w-1/3 rounded-md" />
       <div className="mt-4 space-y-2.5">
         {Array.from({ length: lines }, (_, i) => (
-          <Skeleton key={i} className={`h-3 rounded-md ${i % 2 ? "w-4/5" : "w-full"}`} />
+          <Skeleton
+            key={i}
+            className={`h-3 rounded-md ${i % 2 ? "w-4/5" : "w-full"}`}
+          />
         ))}
       </div>
       {children}
@@ -111,14 +133,27 @@ export function SkeletonPanel({
 }
 
 // Rectangular placeholder for charts and wide areas, with a fixed height.
-export function SkeletonChart({ height = 180, className = "" }: { height?: number; className?: string }) {
-  return <Skeleton className={`w-full rounded-2xl ${className}`} style={{ height }} />;
+export function SkeletonChart({
+  height = 180,
+  className = "",
+}: {
+  height?: number;
+  className?: string;
+}) {
+  return (
+    <Skeleton
+      className={`w-full rounded-2xl ${className}`}
+      style={{ height }}
+    />
+  );
 }
 
 // Card with more padding (p-4), used by team and supplier lists.
 export function SkeletonCard({ className = "" }: { className?: string }) {
   return (
-    <div className={`rounded-2xl border border-divider/30 bg-content2/30 p-4 ${className}`}>
+    <div
+      className={`rounded-2xl border border-divider/30 bg-content2/30 p-4 ${className}`}
+    >
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-2">
           <Skeleton className="h-3.5 w-1/2 rounded-md" />

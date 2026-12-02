@@ -121,12 +121,15 @@ export const APP_BASE = {
  */
 export function computeTotalPrice(complements: string[]): number {
   let total = APP_BASE.price;
+
   for (const compId of complements) {
     const comp = COMPLEMENTS[compId];
+
     if (comp?.price) {
       total += comp.price;
     }
   }
+
   return total;
 }
 
@@ -135,12 +138,15 @@ export function computeTotalPrice(complements: string[]): number {
  */
 export function deriveEnabledFeatures(complements: string[]): string[] {
   const set = new Set(APP_BASE.features);
+
   for (const compId of complements) {
     const comp = COMPLEMENTS[compId];
+
     if (comp?.features) {
       for (const f of comp.features) set.add(f);
     }
   }
+
   return [...set];
 }
 
@@ -149,11 +155,14 @@ export function deriveEnabledFeatures(complements: string[]): string[] {
  */
 export function deriveLimits(complements: string[]) {
   const limits = { ...APP_BASE.limits };
+
   for (const compId of complements) {
     const comp = COMPLEMENTS[compId];
+
     if (comp?.limits) {
       Object.assign(limits, comp.limits);
     }
   }
+
   return limits;
 }

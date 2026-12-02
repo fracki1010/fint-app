@@ -12,14 +12,32 @@ interface CartItemProps {
   error: InvalidStockItem | undefined;
   isWarning: boolean;
   itemPrice: number;
-  onUpdateQuantity: (productId: string, quantity: number, presentationId?: string) => void;
+  onUpdateQuantity: (
+    productId: string,
+    quantity: number,
+    presentationId?: string,
+  ) => void;
   onRemove: (productId: string, presentationId?: string) => void;
-  onTierChange?: (productId: string, tier: PriceTier, presentationId?: string) => void;
+  onTierChange?: (
+    productId: string,
+    tier: PriceTier,
+    presentationId?: string,
+  ) => void;
   // When set (sucursal), the seller types the unit price instead of seeing the catalog price.
-  onPriceChange?: (productId: string, value: string, presentationId?: string) => void;
+  onPriceChange?: (
+    productId: string,
+    value: string,
+    presentationId?: string,
+  ) => void;
 }
 
-const TIER_ORDER: PriceTier[] = ["retail", "wholesale", "distributor", "premium", "especial"];
+const TIER_ORDER: PriceTier[] = [
+  "retail",
+  "wholesale",
+  "distributor",
+  "premium",
+  "especial",
+];
 
 const TIER_LABEL: Record<PriceTier, string> = {
   retail: "Minorista",
@@ -70,7 +88,9 @@ function CartItemRaw({
           <p className="text-sm font-semibold leading-snug text-foreground">
             {item.product.name}
             {item.presentation && (
-              <span className="ml-1 text-xs font-normal text-default-500">({item.presentation.name})</span>
+              <span className="ml-1 text-xs font-normal text-default-500">
+                ({item.presentation.name})
+              </span>
             )}
           </p>
 
@@ -82,16 +102,16 @@ function CartItemRaw({
                     ? "border-warning/50 text-warning"
                     : "border-default-300 text-default-500 hover:border-primary/40 hover:text-primary"
                 }`}
+                title="Cambiar lista de precios"
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   setShowTierModal(true);
                 }}
-                title="Cambiar lista de precios"
-                type="button"
               >
                 <Tags size={12} />
                 {TIER_LABEL[currentTier]}
-                <ChevronDown size={10} className="opacity-60" />
+                <ChevronDown className="opacity-60" size={10} />
               </button>
             )}
             {onPriceChange ? (
@@ -102,20 +122,32 @@ function CartItemRaw({
                   className="h-8 w-28 rounded-lg border border-divider/60 bg-content1/60 px-2 text-sm font-semibold tabular-nums text-foreground outline-none focus:border-primary"
                   inputMode="decimal"
                   min={0}
-                  onChange={(e) => onPriceChange(item.product._id, e.target.value, item.presentation?._id)}
                   placeholder="0"
                   type="number"
                   value={item.unitPrice ?? ""}
+                  onChange={(e) =>
+                    onPriceChange(
+                      item.product._id,
+                      e.target.value,
+                      item.presentation?._id,
+                    )
+                  }
                 />
               </label>
             ) : (
-              <span className="text-xs text-default-500">{formatCurrency(itemPrice, currency)} c/u</span>
+              <span className="text-xs text-default-500">
+                {formatCurrency(itemPrice, currency)} c/u
+              </span>
             )}
           </div>
 
           <p
             className={`mt-1 text-[11px] font-semibold ${
-              error ? "text-danger" : lowStock ? "text-warning" : "text-default-500"
+              error
+                ? "text-danger"
+                : lowStock
+                  ? "text-warning"
+                  : "text-default-500"
             }`}
           >
             Stock {available}
@@ -126,8 +158,8 @@ function CartItemRaw({
         <button
           aria-label={`Quitar ${item.product.name}`}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-default-400 transition hover:bg-danger/10 hover:text-danger"
-          onClick={() => onRemove(item.product._id, item.presentation?._id)}
           type="button"
+          onClick={() => onRemove(item.product._id, item.presentation?._id)}
         >
           <Trash2 size={16} />
         </button>
@@ -138,10 +170,14 @@ function CartItemRaw({
           <button
             aria-label="Restar"
             className="flex h-9 w-9 items-center justify-center rounded-lg text-default-500 transition hover:bg-content2 hover:text-danger"
-            onClick={() =>
-              onUpdateQuantity(item.product._id, +(item.quantity - step).toFixed(1), item.presentation?._id)
-            }
             type="button"
+            onClick={() =>
+              onUpdateQuantity(
+                item.product._id,
+                +(item.quantity - step).toFixed(1),
+                item.presentation?._id,
+              )
+            }
           >
             <Minus size={16} />
           </button>
@@ -157,17 +193,23 @@ function CartItemRaw({
             value={item.quantity}
             onChange={(e) => {
               const val = parseFloat(e.target.value);
-              if (!isNaN(val)) onUpdateQuantity(item.product._id, val, item.presentation?._id);
+
+              if (!isNaN(val))
+                onUpdateQuantity(item.product._id, val, item.presentation?._id);
             }}
           />
           <button
             aria-label="Sumar"
             className="flex h-9 w-9 items-center justify-center rounded-lg text-default-500 transition hover:bg-content2 hover:text-primary disabled:opacity-30"
             disabled={item.quantity >= available}
-            onClick={() =>
-              onUpdateQuantity(item.product._id, +(item.quantity + step).toFixed(1), item.presentation?._id)
-            }
             type="button"
+            onClick={() =>
+              onUpdateQuantity(
+                item.product._id,
+                +(item.quantity + step).toFixed(1),
+                item.presentation?._id,
+              )
+            }
           >
             <Plus size={16} />
           </button>
@@ -187,15 +229,23 @@ function CartItemRaw({
             className="w-full max-w-xs rounded-2xl border border-divider/10 bg-content1 p-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="mb-1 text-sm font-bold text-foreground">{item.product.name}</p>
-            {item.presentation && <p className="mb-3 text-xs text-default-500">{item.presentation.name}</p>}
+            <p className="mb-1 text-sm font-bold text-foreground">
+              {item.product.name}
+            </p>
+            {item.presentation && (
+              <p className="mb-3 text-xs text-default-500">
+                {item.presentation.name}
+              </p>
+            )}
             <div className="space-y-2">
               {TIER_ORDER.map((tier) => {
                 const baseRetail = resolveProductPrice(item.product, "retail");
                 const tierBasePrice = resolveProductPrice(item.product, tier);
+
                 if (tierBasePrice <= 0) return null;
                 const price = item.presentation?.price
-                  ? item.presentation.price * (baseRetail > 0 ? tierBasePrice / baseRetail : 1)
+                  ? item.presentation.price *
+                    (baseRetail > 0 ? tierBasePrice / baseRetail : 1)
                   : tierBasePrice;
                 const active = currentTier === tier;
 
@@ -207,22 +257,32 @@ function CartItemRaw({
                         ? "border border-primary/30 bg-primary/10"
                         : "border border-transparent bg-content2/50 hover:bg-content2/80"
                     }`}
+                    type="button"
                     onClick={() => {
-                      onTierChange(item.product._id, tier, item.presentation?._id);
+                      onTierChange(
+                        item.product._id,
+                        tier,
+                        item.presentation?._id,
+                      );
                       setShowTierModal(false);
                     }}
-                    type="button"
                   >
                     <div className="flex-1">
-                      <p className={`text-sm font-bold ${active ? "text-primary" : "text-foreground"}`}>
+                      <p
+                        className={`text-sm font-bold ${active ? "text-primary" : "text-foreground"}`}
+                      >
                         {TIER_LABEL[tier]}
                       </p>
-                      <p className="text-xs text-default-500">{TIER_HINT[tier]}</p>
+                      <p className="text-xs text-default-500">
+                        {TIER_HINT[tier]}
+                      </p>
                     </div>
-                    <p className={`text-sm font-bold tabular-nums ${active ? "text-primary" : "text-foreground"}`}>
+                    <p
+                      className={`text-sm font-bold tabular-nums ${active ? "text-primary" : "text-foreground"}`}
+                    >
                       {formatCurrency(price, currency)}
                     </p>
-                    {active && <Check size={16} className="text-primary" />}
+                    {active && <Check className="text-primary" size={16} />}
                   </button>
                 );
               })}
@@ -235,4 +295,5 @@ function CartItemRaw({
 }
 
 const CartItem = memo(CartItemRaw);
+
 export default CartItem;

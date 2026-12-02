@@ -1,4 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import { ValidatedRow } from "@shared/types/bulkImport";
+
 import {
   generateFailedRowsCSV,
   generateImportTemplate,
@@ -12,7 +14,6 @@ import {
   readFileAsText,
   DEFAULT_RETRY_CONFIG,
 } from "./importExport";
-import { ValidatedRow } from "@shared/types/bulkImport";
 
 // Mock URL and document methods
 const mockCreateObjectURL = vi.fn(() => "blob:url");
@@ -48,6 +49,7 @@ describe("importExport", () => {
   describe("generateFailedRowsCSV", () => {
     it("should return empty string for no failed rows", () => {
       const result = generateFailedRowsCSV([]);
+
       expect(result).toBe("");
     });
 
@@ -75,7 +77,9 @@ describe("importExport", () => {
 
       const result = generateFailedRowsCSV(failedRows);
 
-      expect(result).toContain("fecha,cliente,producto,cantidad,precio_unitario,metodo_pago,notas,error");
+      expect(result).toContain(
+        "fecha,cliente,producto,cantidad,precio_unitario,metodo_pago,notas,error",
+      );
       // Check for date pattern (DD/MM/YYYY format)
       expect(result).toMatch(/\d{2}\/01\/2024/);
       expect(result).toContain("Juan Pérez");
@@ -135,7 +139,9 @@ describe("importExport", () => {
     it("should generate template with headers", () => {
       const result = generateImportTemplate();
 
-      expect(result).toContain("fecha,cliente,producto,cantidad,precio_unitario,metodo_pago,notas");
+      expect(result).toContain(
+        "fecha,cliente,producto,cantidad,precio_unitario,metodo_pago,notas",
+      );
     });
 
     it("should include example rows", () => {
@@ -167,7 +173,9 @@ describe("importExport", () => {
 
   describe("exportFailedRows", () => {
     it("should throw error for empty rows", () => {
-      expect(() => exportFailedRows([])).toThrow("No hay filas fallidas para exportar");
+      expect(() => exportFailedRows([])).toThrow(
+        "No hay filas fallidas para exportar",
+      );
     });
 
     it("should download CSV with default filename", () => {
@@ -232,7 +240,9 @@ describe("importExport", () => {
     });
 
     it("should escape quotes by doubling", () => {
-      expect(escapeCSVField('field with "quotes"')).toBe('"field with ""quotes"""');
+      expect(escapeCSVField('field with "quotes"')).toBe(
+        '"field with ""quotes"""',
+      );
     });
   });
 
@@ -247,12 +257,17 @@ describe("importExport", () => {
     });
 
     it("should retry on failure and succeed", async () => {
-      const fn = vi.fn()
+      const fn = vi
+        .fn()
         .mockRejectedValueOnce(new Error("fail 1"))
         .mockResolvedValue("success");
 
       const onRetry = vi.fn();
-      const result = await withRetry(fn, { maxRetries: 2, retryDelay: 10, exponentialBackoff: false }, onRetry);
+      const result = await withRetry(
+        fn,
+        { maxRetries: 2, retryDelay: 10, exponentialBackoff: false },
+        onRetry,
+      );
 
       expect(result).toBe("success");
       expect(fn).toHaveBeenCalledTimes(2);
@@ -262,18 +277,26 @@ describe("importExport", () => {
     it("should throw after max retries", async () => {
       const fn = vi.fn().mockRejectedValue(new Error("always fails"));
 
-      await expect(withRetry(fn, { maxRetries: 2, retryDelay: 10 })).rejects.toThrow("always fails");
+      await expect(
+        withRetry(fn, { maxRetries: 2, retryDelay: 10 }),
+      ).rejects.toThrow("always fails");
       expect(fn).toHaveBeenCalledTimes(3); // initial + 2 retries
     });
 
     it("should use exponential backoff when configured", async () => {
-      const fn = vi.fn()
+      const fn = vi
+        .fn()
         .mockRejectedValueOnce(new Error("fail 1"))
         .mockRejectedValueOnce(new Error("fail 2"))
         .mockResolvedValue("success");
 
       const start = Date.now();
-      await withRetry(fn, { maxRetries: 2, retryDelay: 10, exponentialBackoff: true });
+
+      await withRetry(fn, {
+        maxRetries: 2,
+        retryDelay: 10,
+        exponentialBackoff: true,
+      });
       const elapsed = Date.now() - start;
 
       // With exponential backoff: 10ms + 20ms = 30ms minimum
@@ -302,7 +325,10 @@ describe("importExport", () => {
 
       const importFn = vi.fn().mockResolvedValue("order-1");
 
-      const result = await retryFailedRows(rows, importFn, { maxRetries: 1, retryDelay: 10 });
+      const result = await retryFailedRows(rows, importFn, {
+        maxRetries: 1,
+        retryDelay: 10,
+      });
 
       expect(result.succeeded).toHaveLength(1);
       expect(result.failed).toHaveLength(0);
@@ -329,7 +355,10 @@ describe("importExport", () => {
 
       const importFn = vi.fn().mockRejectedValue(new Error("Import failed"));
 
-      const result = await retryFailedRows(rows, importFn, { maxRetries: 1, retryDelay: 10 });
+      const result = await retryFailedRows(rows, importFn, {
+        maxRetries: 1,
+        retryDelay: 10,
+      });
 
       expect(result.succeeded).toHaveLength(0);
       expect(result.failed).toHaveLength(1);
@@ -385,7 +414,9 @@ describe("importExport", () => {
     });
 
     it("should reject invalid extension", () => {
-      const file = new File(["content"], "test.pdf", { type: "application/pdf" });
+      const file = new File(["content"], "test.pdf", {
+        type: "application/pdf",
+      });
 
       const result = validateImportFile(file);
 
@@ -407,12 +438,13 @@ describe("importExport", () => {
   describe("readFileAsText", () => {
     it("should read file content", async () => {
       // Mock FileReader for Node.js test environment
-      const originalFileReader = (global as unknown as Record<string, unknown>).FileReader;
-      
+      const originalFileReader = (global as unknown as Record<string, unknown>)
+        .FileReader;
+
       class MockFileReader {
         onload: ((e: { target: { result: string } }) => void) | null = null;
         onerror: (() => void) | null = null;
-        
+
         readAsText(_file: File) {
           // Simulate async reading
           setTimeout(() => {
@@ -422,8 +454,9 @@ describe("importExport", () => {
           }, 0);
         }
       }
-      
-      (global as unknown as Record<string, unknown>).FileReader = MockFileReader;
+
+      (global as unknown as Record<string, unknown>).FileReader =
+        MockFileReader;
 
       const file = new File(["test content"], "test.csv", { type: "text/csv" });
 
@@ -432,17 +465,19 @@ describe("importExport", () => {
       expect(result).toBe("test content");
 
       // Restore original
-      (global as unknown as Record<string, unknown>).FileReader = originalFileReader;
+      (global as unknown as Record<string, unknown>).FileReader =
+        originalFileReader;
     });
 
     it("should reject on error", async () => {
       // Mock FileReader for Node.js test environment
-      const originalFileReader = (global as unknown as Record<string, unknown>).FileReader;
-      
+      const originalFileReader = (global as unknown as Record<string, unknown>)
+        .FileReader;
+
       class MockFileReader {
         onload: ((e: { target: { result: string } }) => void) | null = null;
         onerror: (() => void) | null = null;
-        
+
         readAsText(_file: File) {
           setTimeout(() => {
             if (this.onerror) {
@@ -451,15 +486,19 @@ describe("importExport", () => {
           }, 0);
         }
       }
-      
-      (global as unknown as Record<string, unknown>).FileReader = MockFileReader;
+
+      (global as unknown as Record<string, unknown>).FileReader =
+        MockFileReader;
 
       const file = new File(["content"], "test.csv", { type: "text/csv" });
 
-      await expect(readFileAsText(file)).rejects.toThrow("Error al leer el archivo");
+      await expect(readFileAsText(file)).rejects.toThrow(
+        "Error al leer el archivo",
+      );
 
       // Restore original
-      (global as unknown as Record<string, unknown>).FileReader = originalFileReader;
+      (global as unknown as Record<string, unknown>).FileReader =
+        originalFileReader;
     });
   });
 

@@ -13,25 +13,40 @@ export interface InvalidStockItem {
   available: number;
 }
 
-export function getAvailableStock(product: Product, presentation?: Presentation): number {
+export function getAvailableStock(
+  product: Product,
+  presentation?: Presentation,
+): number {
   const baseStock = Math.max(0, Number(product.stock ?? 0));
+
   if (!presentation) return baseStock;
+
   return Math.floor(baseStock / presentation.equivalentQty);
 }
 
-export function getCartQuantity(cart: CartStockItem[], productId: string, presentationId?: string) {
+export function getCartQuantity(
+  cart: CartStockItem[],
+  productId: string,
+  presentationId?: string,
+) {
   return cart
     .filter((item) => {
       if (item.product._id !== productId) return false;
       if (presentationId === undefined) return !item.presentation;
+
       return item.presentation?._id === presentationId;
     })
     .reduce((sum, item) => sum + item.quantity, 0);
 }
 
-export function canAddProductToCart(cart: CartStockItem[], product: Product, presentation?: Presentation) {
+export function canAddProductToCart(
+  cart: CartStockItem[],
+  product: Product,
+  presentation?: Presentation,
+) {
   const available = getAvailableStock(product, presentation);
   const inCart = getCartQuantity(cart, product._id, presentation?._id);
+
   return inCart < available;
 }
 

@@ -5,9 +5,12 @@ function pageWindow(current: number, total: number, size = 3): number[] {
   const half = Math.floor(size / 2);
   let start = Math.max(1, current - half);
   const end = Math.min(total, start + size - 1);
+
   start = Math.max(1, end - size + 1);
   const pages: number[] = [];
+
   for (let i = start; i <= end; i++) pages.push(i);
+
   return pages;
 }
 

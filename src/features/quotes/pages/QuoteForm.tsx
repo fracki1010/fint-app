@@ -15,7 +15,6 @@ import { Button } from "@heroui/button";
 import { Input } from "@heroui/input";
 import { Card, CardBody } from "@heroui/card";
 import { Autocomplete, AutocompleteItem } from "@heroui/autocomplete";
-
 import {
   useCreateQuote,
   useUpdateQuote,
@@ -47,7 +46,9 @@ const todayISO = () => new Date().toISOString().slice(0, 10);
 
 function addDays(dateStr: string, days: number): string {
   const d = new Date(dateStr);
+
   d.setDate(d.getDate() + days);
+
   return d.toISOString().slice(0, 10);
 }
 
@@ -57,6 +58,7 @@ function emptyItem(): FormItem {
 
 function createEmptyForm(): FormState {
   const today = todayISO();
+
   return {
     clientId: "",
     clientLabel: "",
@@ -86,16 +88,20 @@ export default function QuoteFormPage() {
   // Populate form when quote loads (edit mode)
   useEffect(() => {
     if (isEditing && quote) {
-      const clientId = typeof quote.client === "object" ? quote.client._id : quote.client;
+      const clientId =
+        typeof quote.client === "object" ? quote.client._id : quote.client;
       const clientLabel =
         typeof quote.client === "object" && quote.client
           ? quote.client.name || ""
           : "";
+
       setForm({
         clientId,
         clientLabel,
         date: quote.date.slice(0, 10),
-        expirationDate: quote.expirationDate ? quote.expirationDate.slice(0, 10) : addDays(quote.date.slice(0, 10), 30),
+        expirationDate: quote.expirationDate
+          ? quote.expirationDate.slice(0, 10)
+          : addDays(quote.date.slice(0, 10), 30),
         notes: quote.notes || "",
         items: quote.items.map((item) => ({
           product: item.product,
@@ -123,14 +129,19 @@ export default function QuoteFormPage() {
 
   // ── Form helpers ─────────────────────────────────────────────────
 
-  const updateField = <K extends keyof FormState>(key: K, value: FormState[K]) => {
+  const updateField = <K extends keyof FormState>(
+    key: K,
+    value: FormState[K],
+  ) => {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
   const updateItem = (idx: number, field: keyof FormItem, value: string) => {
     setForm((prev) => {
       const items = [...prev.items];
+
       items[idx] = { ...items[idx], [field]: value };
+
       return { ...prev, items };
     });
   };
@@ -152,11 +163,19 @@ export default function QuoteFormPage() {
     // Validation
     if (!form.clientId) {
       showToast({ variant: "warning", message: "Selecciona un cliente." });
+
       return;
     }
-    const validItems = itemsData.filter((it) => it.product.trim() && it.quantity > 0);
+    const validItems = itemsData.filter(
+      (it) => it.product.trim() && it.quantity > 0,
+    );
+
     if (validItems.length === 0) {
-      showToast({ variant: "warning", message: "Agrega al menos un item con producto, cantidad y precio." });
+      showToast({
+        variant: "warning",
+        message: "Agrega al menos un item con producto, cantidad y precio.",
+      });
+
       return;
     }
 
@@ -180,16 +199,27 @@ export default function QuoteFormPage() {
     try {
       if (isEditing && id) {
         await updateQuote.mutateAsync({ id, data: payload });
-        showToast({ variant: "success", message: "Presupuesto actualizado correctamente." });
+        showToast({
+          variant: "success",
+          message: "Presupuesto actualizado correctamente.",
+        });
       } else {
         await createQuote.mutateAsync(payload);
-        showToast({ variant: "success", message: "Presupuesto creado correctamente." });
+        showToast({
+          variant: "success",
+          message: "Presupuesto creado correctamente.",
+        });
       }
       navigate("/quotes");
     } catch (error) {
       showToast({
         variant: "error",
-        message: getErrorMessage(error, isEditing ? "Error al actualizar el presupuesto." : "Error al crear el presupuesto."),
+        message: getErrorMessage(
+          error,
+          isEditing
+            ? "Error al actualizar el presupuesto."
+            : "Error al crear el presupuesto.",
+        ),
       });
     } finally {
       setSaving(false);
@@ -225,7 +255,12 @@ export default function QuoteFormPage() {
             </h2>
           </div>
         </div>
-        <Button isIconOnly variant="flat" className="border border-divider/20" onPress={() => navigate("/quotes")}>
+        <Button
+          isIconOnly
+          className="border border-divider/20"
+          variant="flat"
+          onPress={() => navigate("/quotes")}
+        >
           <X size={16} />
         </Button>
       </div>
@@ -253,6 +288,7 @@ export default function QuoteFormPage() {
               onSelectionChange={(key) => {
                 if (!key) return;
                 const c = clients.find((cl) => cl._id === String(key));
+
                 if (c) {
                   updateField("clientId", c._id);
                   updateField("clientLabel", c.name);
@@ -271,18 +307,18 @@ export default function QuoteFormPage() {
           <Input
             label="Fecha *"
             labelPlacement="outside"
+            startContent={<Calendar className="text-default-400" size={14} />}
             type="date"
             value={form.date}
             onChange={(e) => updateField("date", e.target.value)}
-            startContent={<Calendar size={14} className="text-default-400" />}
           />
           <Input
             label="Vencimiento"
             labelPlacement="outside"
+            startContent={<Calendar className="text-default-400" size={14} />}
             type="date"
             value={form.expirationDate}
             onChange={(e) => updateField("expirationDate", e.target.value)}
-            startContent={<Calendar size={14} className="text-default-400" />}
           />
         </div>
 
@@ -292,7 +328,14 @@ export default function QuoteFormPage() {
             <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-default-500">
               <Hash size={13} /> Items *
             </span>
-            <Button size="sm" variant="flat" color="primary" className="rounded-full" onPress={addItem} startContent={<Plus size={13} />}>
+            <Button
+              className="rounded-full"
+              color="primary"
+              size="sm"
+              startContent={<Plus size={13} />}
+              variant="flat"
+              onPress={addItem}
+            >
               Agregar línea
             </Button>
           </div>
@@ -306,37 +349,47 @@ export default function QuoteFormPage() {
                 <div className="flex-1 min-w-0">
                   <Input
                     placeholder="Nombre del producto"
+                    size="sm"
                     value={item.product}
                     onChange={(e) => updateItem(idx, "product", e.target.value)}
-                    size="sm"
                   />
                 </div>
                 <div className="w-20 shrink-0">
                   <Input
-                    type="number"
-                    min={0}
-                    step={1}
-                    value={item.quantity}
-                    onChange={(e) => updateItem(idx, "quantity", e.target.value)}
-                    size="sm"
                     className="text-center"
+                    min={0}
+                    size="sm"
+                    step={1}
+                    type="number"
+                    value={item.quantity}
+                    onChange={(e) =>
+                      updateItem(idx, "quantity", e.target.value)
+                    }
                   />
                 </div>
                 <div className="w-28 shrink-0">
                   <Input
-                    type="number"
+                    className="text-right font-mono"
                     min={0}
+                    size="sm"
                     step={0.01}
+                    type="number"
                     value={item.price}
                     onChange={(e) => updateItem(idx, "price", e.target.value)}
-                    size="sm"
-                    className="text-right font-mono"
                   />
                 </div>
                 <div className="flex items-center justify-end w-24 shrink-0 text-sm font-bold font-mono text-foreground">
-                  {formatCurrency((Number(item.quantity) || 0) * (Number(item.price) || 0))}
+                  {formatCurrency(
+                    (Number(item.quantity) || 0) * (Number(item.price) || 0),
+                  )}
                 </div>
-                <Button isIconOnly variant="light" className="text-default-400 hover:text-red-500" isDisabled={form.items.length <= 1} onPress={() => removeItem(idx)}>
+                <Button
+                  isIconOnly
+                  className="text-default-400 hover:text-red-500"
+                  isDisabled={form.items.length <= 1}
+                  variant="light"
+                  onPress={() => removeItem(idx)}
+                >
                   <Trash2 size={14} />
                 </Button>
               </div>
@@ -357,9 +410,9 @@ export default function QuoteFormPage() {
           label="Notas"
           labelPlacement="outside"
           placeholder="Notas del presupuesto..."
+          startContent={<FileText className="text-default-400" size={14} />}
           value={form.notes}
           onChange={(e) => updateField("notes", e.target.value)}
-          startContent={<FileText size={14} className="text-default-400" />}
         />
 
         {/* Totals */}
@@ -368,11 +421,15 @@ export default function QuoteFormPage() {
             <div className="space-y-2">
               <div className="flex justify-between text-sm text-default-500">
                 <span>Subtotal</span>
-                <span className="font-mono font-semibold text-foreground">{formatCurrency(subtotal)}</span>
+                <span className="font-mono font-semibold text-foreground">
+                  {formatCurrency(subtotal)}
+                </span>
               </div>
               <div className="flex justify-between text-sm text-default-500">
                 <span>Impuesto</span>
-                <span className="font-mono font-semibold text-foreground">{formatCurrency(tax)}</span>
+                <span className="font-mono font-semibold text-foreground">
+                  {formatCurrency(tax)}
+                </span>
               </div>
               <div className="flex justify-between border-t border-divider/60 pt-3 text-base font-bold text-foreground">
                 <span>Total</span>
@@ -385,10 +442,20 @@ export default function QuoteFormPage() {
 
       {/* Footer */}
       <div className="flex shrink-0 gap-3 border-t border-divider/10 px-6 py-4">
-        <Button variant="flat" className="flex-1" onPress={() => navigate("/quotes")}>
+        <Button
+          className="flex-1"
+          variant="flat"
+          onPress={() => navigate("/quotes")}
+        >
           Cancelar
         </Button>
-        <Button color="primary" className="flex-1" isLoading={saving} onPress={handleSubmit} startContent={saving ? null : <Save size={16} />}>
+        <Button
+          className="flex-1"
+          color="primary"
+          isLoading={saving}
+          startContent={saving ? null : <Save size={16} />}
+          onPress={handleSubmit}
+        >
           {isEditing ? "Guardar Cambios" : "Crear Presupuesto"}
         </Button>
       </div>
@@ -398,15 +465,11 @@ export default function QuoteFormPage() {
   return (
     <div className="flex h-full w-full flex-col">
       {/* Desktop: full page */}
-      <div className="hidden h-full flex-col lg:flex">
-        {formContent}
-      </div>
+      <div className="hidden h-full flex-col lg:flex">{formContent}</div>
 
       {/* Mobile: full screen overlay */}
       <div className="fixed inset-0 z-[120] flex flex-col bg-background/95 backdrop-blur-sm lg:hidden">
-        <div className="flex-1 overflow-hidden">
-          {formContent}
-        </div>
+        <div className="flex-1 overflow-hidden">{formContent}</div>
       </div>
     </div>
   );

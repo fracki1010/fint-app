@@ -1,5 +1,4 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-
 import { useBulkImportStore } from "@features/sales/stores/bulkImportStore";
 import { parseCSV } from "@features/sales/utils/csvParser";
 import { validateRowsBatch } from "@features/sales/utils/importValidation";
@@ -27,8 +26,20 @@ vi.mock("@features/clients/hooks/useClients", () => ({
 vi.mock("@features/products/hooks/useProducts", () => ({
   useProducts: () => ({
     products: [
-      { _id: "product-1", name: "Producto A", price: 100, sku: "SKU001", barcode: "123456" },
-      { _id: "product-2", name: "Producto B", price: 200, sku: "SKU002", barcode: "" },
+      {
+        _id: "product-1",
+        name: "Producto A",
+        price: 100,
+        sku: "SKU001",
+        barcode: "123456",
+      },
+      {
+        _id: "product-2",
+        name: "Producto B",
+        price: 200,
+        sku: "SKU002",
+        barcode: "",
+      },
     ],
   }),
 }));
@@ -92,7 +103,13 @@ describe("useBulkSalesImport - Integration", () => {
   describe("Validation", () => {
     it("should validate rows and find matching products", async () => {
       const products = [
-        { _id: "product-1", name: "Producto A", price: 100, sku: "SKU001", barcode: "123456" },
+        {
+          _id: "product-1",
+          name: "Producto A",
+          price: 100,
+          sku: "SKU001",
+          barcode: "123456",
+        },
       ];
 
       const clients = [
@@ -116,10 +133,16 @@ describe("useBulkSalesImport - Integration", () => {
           (p) =>
             p.name.toLowerCase() === query.toLowerCase() ||
             p.sku?.toLowerCase() === query.toLowerCase() ||
-            p.barcode?.toLowerCase() === query.toLowerCase()
+            p.barcode?.toLowerCase() === query.toLowerCase(),
         );
+
         return product
-          ? { found: true, productId: product._id, productName: product.name, price: product.price }
+          ? {
+              found: true,
+              productId: product._id,
+              productName: product.name,
+              price: product.price,
+            }
           : { found: false };
       };
 
@@ -127,8 +150,9 @@ describe("useBulkSalesImport - Integration", () => {
         const client = clients.find(
           (c) =>
             c.name.toLowerCase() === name.toLowerCase() ||
-            (phone && c.phone === phone)
+            (phone && c.phone === phone),
         );
+
         return client
           ? { matched: true, clientId: client._id, isNew: false }
           : { matched: false, isNew: true };
@@ -172,6 +196,7 @@ describe("useBulkSalesImport - Integration", () => {
 
     it("should validate dates are in the past", async () => {
       const futureDate = new Date();
+
       futureDate.setFullYear(futureDate.getFullYear() + 1);
 
       const parsedRows = [
@@ -303,7 +328,9 @@ describe("useBulkSalesImport - Integration", () => {
 
       expect(useBulkImportStore.getState().progress.failed).toBe(1);
       expect(useBulkImportStore.getState().errors).toHaveLength(1);
-      expect(useBulkImportStore.getState().errors[0].message).toBe("Error de servidor");
+      expect(useBulkImportStore.getState().errors[0].message).toBe(
+        "Error de servidor",
+      );
     });
 
     it("should reset to initial state", () => {
@@ -347,7 +374,14 @@ describe("useBulkSalesImport - Integration", () => {
       const orders = [
         {
           client: "client-1",
-          items: [{ product: "product-1", quantity: 5, price: 100, productId: "product-1" }],
+          items: [
+            {
+              product: "product-1",
+              quantity: 5,
+              price: 100,
+              productId: "product-1",
+            },
+          ],
           totalAmount: 500,
           status: "Confirmada" as const,
           salesStatus: "Confirmada" as const,

@@ -18,8 +18,10 @@ export default function ActivatePage() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
-  const passwordTooShort = password.length > 0 && password.length < MIN_PASSWORD_LENGTH;
-  const confirmationMismatch = confirmation.length > 0 && confirmation !== password;
+  const passwordTooShort =
+    password.length > 0 && password.length < MIN_PASSWORD_LENGTH;
+  const confirmationMismatch =
+    confirmation.length > 0 && confirmation !== password;
   const canSubmit =
     token.length > 0 &&
     password.length >= MIN_PASSWORD_LENGTH &&
@@ -34,9 +36,12 @@ export default function ActivatePage() {
       await api.post("/auth/activate", { token, password });
       setDone(true);
     } catch (requestError: unknown) {
-      const message =
-        (requestError as { response?: { data?: { error?: { message?: string } } } })
-          ?.response?.data?.error?.message;
+      const message = (
+        requestError as {
+          response?: { data?: { error?: { message?: string } } };
+        }
+      )?.response?.data?.error?.message;
+
       setError(message ?? "No pudimos activar tu usuario. Pedí un link nuevo.");
     } finally {
       setSubmitting(false);
@@ -52,26 +57,38 @@ export default function ActivatePage() {
               <div className="flex flex-col items-center gap-4 text-center">
                 <CheckCircle2 className="h-12 w-12 text-success" />
                 <h1 className="text-xl font-semibold">Usuario activado</h1>
-                <p className="text-default-500">Ya podés iniciar sesión con tu email y la contraseña que elegiste.</p>
-                <Button as={RouterLink} color="primary" fullWidth to="/login">
+                <p className="text-default-500">
+                  Ya podés iniciar sesión con tu email y la contraseña que
+                  elegiste.
+                </p>
+                <Button fullWidth as={RouterLink} color="primary" to="/login">
                   Ir a iniciar sesión
                 </Button>
               </div>
             ) : !token ? (
               <div className="flex flex-col gap-3 text-center">
                 <h1 className="text-xl font-semibold">Link inválido</h1>
-                <p className="text-default-500">Este link no tiene datos de activación. Pedí uno nuevo a quien te invitó.</p>
+                <p className="text-default-500">
+                  Este link no tiene datos de activación. Pedí uno nuevo a quien
+                  te invitó.
+                </p>
               </div>
             ) : (
               <>
                 <div className="flex flex-col gap-2">
                   <h1 className="text-xl font-semibold">Activá tu usuario</h1>
-                  <p className="text-default-500">Elegí la contraseña con la que vas a entrar a Fint Guard.</p>
+                  <p className="text-default-500">
+                    Elegí la contraseña con la que vas a entrar a Fint Guard.
+                  </p>
                 </div>
 
                 <Input
                   autoComplete="new-password"
-                  errorMessage={passwordTooShort ? `Mínimo ${MIN_PASSWORD_LENGTH} caracteres.` : undefined}
+                  errorMessage={
+                    passwordTooShort
+                      ? `Mínimo ${MIN_PASSWORD_LENGTH} caracteres.`
+                      : undefined
+                  }
                   inputMode="text"
                   isInvalid={passwordTooShort}
                   label="Nueva contraseña"
@@ -84,7 +101,11 @@ export default function ActivatePage() {
 
                 <Input
                   autoComplete="new-password"
-                  errorMessage={confirmationMismatch ? "Las contraseñas no coinciden." : undefined}
+                  errorMessage={
+                    confirmationMismatch
+                      ? "Las contraseñas no coinciden."
+                      : undefined
+                  }
                   isInvalid={confirmationMismatch}
                   label="Repetí la contraseña"
                   type="password"
@@ -96,11 +117,15 @@ export default function ActivatePage() {
                 {error && <p className="text-small text-danger">{error}</p>}
 
                 <Button
-                  color="primary"
                   fullWidth
+                  color="primary"
                   isDisabled={!canSubmit}
+                  startContent={
+                    submitting ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : null
+                  }
                   onPress={handleSubmit}
-                  startContent={submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 >
                   {submitting ? "Activando..." : "Activar usuario"}
                 </Button>

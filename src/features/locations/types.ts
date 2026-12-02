@@ -31,7 +31,11 @@ export interface CreateLocationInput {
   address?: string;
 }
 
-export type TransferPaymentMethod = "cash" | "card" | "transfer" | "mercadopago";
+export type TransferPaymentMethod =
+  | "cash"
+  | "card"
+  | "transfer"
+  | "mercadopago";
 
 export interface TransferInput {
   fromLocationId: string;

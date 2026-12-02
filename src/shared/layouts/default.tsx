@@ -1,5 +1,4 @@
 import { Link } from "@heroui/link";
-
 import { Navbar } from "@shared/components/navbar";
 
 export default function DefaultLayout({

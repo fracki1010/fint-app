@@ -52,7 +52,12 @@ export interface Presentation {
   priceTiers?: PriceTiers;
 }
 
-export type PriceTier = "retail" | "wholesale" | "distributor" | "premium" | "especial";
+export type PriceTier =
+  | "retail"
+  | "wholesale"
+  | "distributor"
+  | "premium"
+  | "especial";
 
 export interface PriceTiers {
   retail?: number;
@@ -136,7 +141,14 @@ export interface SupplyMovement {
 // ── Compras (Purchases) ─────────────────────────────────────────────
 
 export type PurchaseStatus = "DRAFT" | "CONFIRMED" | "RECEIVED" | "CANCELLED";
-export type PaymentCondition = "CASH" | "CREDIT" | "CREDIT_15" | "CREDIT_30" | "CREDIT_45" | "CREDIT_60" | "CREDIT_90";
+export type PaymentCondition =
+  | "CASH"
+  | "CREDIT"
+  | "CREDIT_15"
+  | "CREDIT_30"
+  | "CREDIT_45"
+  | "CREDIT_60"
+  | "CREDIT_90";
 
 export interface PurchaseItem {
   supply?: Supply | string;
@@ -250,7 +262,11 @@ export interface SupplierAccount {
 
 // ── Cuenta Corriente Cliente ──────────────────────────────────────────
 
-export type ClientEntryType = "CHARGE" | "PAYMENT" | "CREDIT_NOTE" | "DEBIT_NOTE";
+export type ClientEntryType =
+  | "CHARGE"
+  | "PAYMENT"
+  | "CREDIT_NOTE"
+  | "DEBIT_NOTE";
 
 export type ClientEntryStatus = "pending" | "partial" | "paid" | "cancelled";
 
@@ -432,7 +448,13 @@ export interface ReceivablesSummary {
 
 // ── Equipo ────────────────────────────────────────────────────────────
 
-export type UserRole = "admin" | "ventas" | "deposito" | "contabilidad" | "lectura" | "sucursal";
+export type UserRole =
+  | "admin"
+  | "ventas"
+  | "deposito"
+  | "contabilidad"
+  | "lectura"
+  | "sucursal";
 
 export interface TeamMember {
   _id: string;
@@ -448,7 +470,7 @@ export interface TeamMember {
 // ── Bill of Materials ────────────────────────────────────────────────
 
 export interface BomIngredient {
-    /** @deprecated Use `product` instead */
+  /** @deprecated Use `product` instead */
   supply?: Supply | string;
   product?: Product | string;
   presentationId?: string;
@@ -475,11 +497,25 @@ export type Recipe = BillOfMaterial;
 export type RecipeIngredient = BomIngredient;
 
 export type PaymentMethod =
-  | "cash" | "card" | "mercadopago" | "transfer"
-  | "naranja_x" | "uala" | "brubank" | "santander"
-  | "supervielle" | "frances" | "bna" | "prex" | "cocos" | "galicia"
-  | "lemon" | "astropay" | "modo"
-  | "check" | "other";
+  | "cash"
+  | "card"
+  | "mercadopago"
+  | "transfer"
+  | "naranja_x"
+  | "uala"
+  | "brubank"
+  | "santander"
+  | "supervielle"
+  | "frances"
+  | "bna"
+  | "prex"
+  | "cocos"
+  | "galicia"
+  | "lemon"
+  | "astropay"
+  | "modo"
+  | "check"
+  | "other";
 
 export interface QuickSaleItem {
   product: Product;
@@ -608,8 +644,8 @@ export * from "./bulkImport";
 
 // ── Voucher Types ──────────────────────────────────────────────────────
 
-export type VoucherType = 'invoice' | 'delivery_note' | 'receipt';
-export type VoucherStatus = 'active' | 'voided';
+export type VoucherType = "invoice" | "delivery_note" | "receipt";
+export type VoucherStatus = "active" | "voided";
 
 export interface Voucher {
   _id: string;
@@ -708,7 +744,12 @@ export interface CostCenterReport {
 
 // ── Quotes / Presupuestos ──────────────────────────────────────────────
 
-export type QuoteStatus = "DRAFT" | "SENT" | "ACCEPTED" | "CONVERTED" | "REJECTED";
+export type QuoteStatus =
+  | "DRAFT"
+  | "SENT"
+  | "ACCEPTED"
+  | "CONVERTED"
+  | "REJECTED";
 
 export interface QuoteItem {
   product: string;
@@ -762,7 +803,13 @@ export interface CreateQuoteRequest {
   client: string;
   date: string;
   expirationDate?: string;
-  items: { product: string; productId?: string; quantity: number; price: number; lineTotal: number }[];
+  items: {
+    product: string;
+    productId?: string;
+    quantity: number;
+    price: number;
+    lineTotal: number;
+  }[];
   subtotal: number;
   tax: number;
   total: number;

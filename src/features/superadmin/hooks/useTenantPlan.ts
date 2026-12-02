@@ -41,6 +41,7 @@ export interface AvailableComplement {
 
 function normalizePlanInfo(plan: any): TenantPlanInfo | undefined {
   if (!plan) return undefined;
+
   return {
     current: plan.current || "app_base",
     complements: plan.complements || [],
@@ -70,6 +71,7 @@ export function useTenantPlan() {
     queryKey: ["tenant", "plan"],
     queryFn: async () => {
       const response = await api.get("/tenant/plan");
+
       return response.data;
     },
     retry: 1,
@@ -78,9 +80,10 @@ export function useTenantPlan() {
 
   return {
     plan: normalizePlanInfo(data?.plan),
-    availableComplements: (data?.availableComplements as AvailableComplement[]) || [],
+    availableComplements:
+      (data?.availableComplements as AvailableComplement[]) || [],
     loading: isLoading,
-    error: isError ? (error?.message || "Error al cargar el plan") : null,
+    error: isError ? error?.message || "Error al cargar el plan" : null,
   };
 }
 
@@ -89,7 +92,10 @@ export function useActivateComplements() {
 
   return useMutation({
     mutationFn: async (complements: string[]) => {
-      const response = await api.post("/tenant/activate-complements", { complements });
+      const response = await api.post("/tenant/activate-complements", {
+        complements,
+      });
+
       return response.data;
     },
     onSuccess: () => {

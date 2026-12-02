@@ -81,7 +81,9 @@ describe("MobileLayout — plan gating", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getAllByText("Centro Financiero").length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getAllByText("Centro Financiero").length,
+    ).toBeGreaterThanOrEqual(1);
   });
 
   it("hides Centro Financiero when the plan does not include financial_center", () => {

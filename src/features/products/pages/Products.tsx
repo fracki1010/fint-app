@@ -13,7 +13,6 @@ import {
 import { useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@heroui/button";
-
 import {
   useProducts,
   usePaginatedProducts,
@@ -26,6 +25,7 @@ import { useAppToast } from "@features/notifications/components/AppToast";
 import { formatCompactCurrency } from "@shared/utils/currency";
 import { getErrorMessage } from "@shared/utils/errors";
 import { getAvailableStock } from "@features/products/utils/stock";
+
 import {
   ProductFormModal,
   PresentationFormState,
@@ -52,6 +52,7 @@ function slugifyText(value: string) {
  */
 function buildNameAcronym(name: string, maxLen = 5): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
+
   if (words.length === 0) return "ITEM";
   if (words.length === 1) {
     // Palabra única: primeras N letras
@@ -63,11 +64,17 @@ function buildNameAcronym(name: string, maxLen = 5): string {
     .map((w) => slugifyText(w)[0])
     .join("")
     .slice(0, maxLen);
+
   return acronym || "ITEM";
 }
 
-function buildSuggestedSku(name: string, categories: string[], existingSkus: string[]) {
-  const categoryPrefix = slugifyText(categories[0] || "GEN").slice(0, 3) || "GEN";
+function buildSuggestedSku(
+  name: string,
+  categories: string[],
+  existingSkus: string[],
+) {
+  const categoryPrefix =
+    slugifyText(categories[0] || "GEN").slice(0, 3) || "GEN";
   const namePrefix = buildNameAcronym(name, 5);
   const base = `${categoryPrefix}-${namePrefix}`;
 
@@ -91,7 +98,14 @@ export default function ProductsPage() {
 
   const { settings } = useSettings();
   const currency = settings?.currency || "USD";
-  const { createProduct, updateProduct, deleteProduct, isCreating, isUpdating, isDeleting } = useProducts({ enabled: false });
+  const {
+    createProduct,
+    updateProduct,
+    deleteProduct,
+    isCreating,
+    isUpdating,
+    isDeleting,
+  } = useProducts({ enabled: false });
   const { showToast } = useAppToast();
 
   const [currentPage, setCurrentPage] = useState(1);
@@ -115,7 +129,10 @@ export default function ProductsPage() {
   const queryClient = useQueryClient();
 
   const safeProducts = useMemo(
-    () => products.filter((p): p is Product => Boolean(p && typeof p === "object" && p._id)),
+    () =>
+      products.filter((p): p is Product =>
+        Boolean(p && typeof p === "object" && p._id),
+      ),
     [products],
   );
 
@@ -127,6 +144,7 @@ export default function ProductsPage() {
       setSearchTerm(searchQuery);
       setCurrentPage(1);
     }, 400);
+
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
@@ -168,20 +186,32 @@ export default function ProductsPage() {
   const categories = useMemo(() => {
     const cats = new Set(
       safeProducts.flatMap((p) =>
-        p.categories && p.categories.length > 0 ? p.categories : p.category ? [p.category] : [],
+        p.categories && p.categories.length > 0
+          ? p.categories
+          : p.category
+            ? [p.category]
+            : [],
       ),
     );
+
     return Array.from(cats);
   }, [safeProducts]);
 
   const existingSkus = useMemo(
-    () => safeProducts.map((p) => p.sku).filter(Boolean).map((sku) => sku!.toUpperCase()),
+    () =>
+      safeProducts
+        .map((p) => p.sku)
+        .filter(Boolean)
+        .map((sku) => sku!.toUpperCase()),
     [safeProducts],
   );
 
   const suggestedSku = useMemo(() => {
     const currentSku = selectedProduct?.sku?.toUpperCase();
-    const remainingSkus = currentSku ? existingSkus.filter((sku) => sku !== currentSku) : existingSkus;
+    const remainingSkus = currentSku
+      ? existingSkus.filter((sku) => sku !== currentSku)
+      : existingSkus;
+
     return buildSuggestedSku(formData.name, formData.categories, remainingSkus);
   }, [existingSkus, formData.categories, formData.name, selectedProduct?.sku]);
 
@@ -190,12 +220,16 @@ export default function ProductsPage() {
   ).length;
 
   const resetForm = () =>
-    setFormData({ ...emptyForm, unitOfMeasure: settings?.defaultUnitOfMeasure || emptyForm.unitOfMeasure });
+    setFormData({
+      ...emptyForm,
+      unitOfMeasure: settings?.defaultUnitOfMeasure || emptyForm.unitOfMeasure,
+    });
 
   const handleFormChange = (field: keyof ProductFormState, value: string) => {
     // Handle nested price tier fields
     if (field.startsWith("priceTier_")) {
       const tier = field.replace("priceTier_", "") as PriceTier;
+
       setFormData((prev) => ({
         ...prev,
         priceTiers: {
@@ -203,6 +237,7 @@ export default function ProductsPage() {
           [tier]: value === "" ? undefined : Number(value),
         },
       }));
+
       return;
     }
     // When base price changes, sync to retail tier
@@ -215,6 +250,7 @@ export default function ProductsPage() {
           retail: value === "" ? undefined : Number(value),
         },
       }));
+
       return;
     }
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -249,18 +285,36 @@ export default function ProductsPage() {
 
   const handleCreateProduct = async () => {
     if (!formData.name.trim()) {
-      showToast({ variant: "warning", message: "Completa al menos el nombre." });
+      showToast({
+        variant: "warning",
+        message: "Completa al menos el nombre.",
+      });
+
       return;
     }
     if (formData.type !== "raw_material" && formData.presentations.length > 0) {
-      const invalidPresentation = formData.presentations.find((p) => !p.name.trim());
+      const invalidPresentation = formData.presentations.find(
+        (p) => !p.name.trim(),
+      );
+
       if (invalidPresentation) {
-        showToast({ variant: "warning", message: "Todas las presentaciones deben tener un nombre." });
+        showToast({
+          variant: "warning",
+          message: "Todas las presentaciones deben tener un nombre.",
+        });
+
         return;
       }
-      const hasPrice = formData.presentations.some((p) => p.isActive !== false && Number(p.price) > 0);
+      const hasPrice = formData.presentations.some(
+        (p) => p.isActive !== false && Number(p.price) > 0,
+      );
+
       if (!hasPrice) {
-        showToast({ variant: "warning", message: "Al menos un formato de venta activo debe tener precio." });
+        showToast({
+          variant: "warning",
+          message: "Al menos un formato de venta activo debe tener precio.",
+        });
+
         return;
       }
     }
@@ -268,9 +322,15 @@ export default function ProductsPage() {
       await createProduct(buildPayload());
       resetForm();
       setShowCreateModal(false);
-      showToast({ variant: "success", message: "Artículo creado correctamente." });
+      showToast({
+        variant: "success",
+        message: "Artículo creado correctamente.",
+      });
     } catch (error) {
-      showToast({ variant: "error", message: getErrorMessage(error, "No se pudo crear el producto.") });
+      showToast({
+        variant: "error",
+        message: getErrorMessage(error, "No se pudo crear el producto."),
+      });
     }
   };
 
@@ -279,48 +339,81 @@ export default function ProductsPage() {
     try {
       await updateProduct({ id: productId, productData: buildPayload() });
       setShowEditModal(false);
-      showToast({ variant: "success", message: "Producto actualizado correctamente." });
+      showToast({
+        variant: "success",
+        message: "Producto actualizado correctamente.",
+      });
     } catch (error) {
-      showToast({ variant: "error", message: getErrorMessage(error, "No se pudo actualizar el producto.") });
+      showToast({
+        variant: "error",
+        message: getErrorMessage(error, "No se pudo actualizar el producto."),
+      });
     }
   };
 
   const handleDeleteProduct = async () => {
     if (!productId || !selectedProduct) return;
-    const confirmed = window.confirm(`¿Querés desactivar el producto "${selectedProduct.name}"?`);
+    const confirmed = window.confirm(
+      `¿Querés desactivar el producto "${selectedProduct.name}"?`,
+    );
+
     if (!confirmed) return;
     try {
       await deleteProduct(productId);
       navigate("/products");
-      showToast({ variant: "success", message: "Producto desactivado correctamente." });
+      showToast({
+        variant: "success",
+        message: "Producto desactivado correctamente.",
+      });
     } catch (error) {
-      showToast({ variant: "error", message: getErrorMessage(error, "No se pudo desactivar el producto.") });
+      showToast({
+        variant: "error",
+        message: getErrorMessage(error, "No se pudo desactivar el producto."),
+      });
     }
   };
 
   const handleAddCategory = () => {
     const normalized = formData.categoryInput.trim();
+
     if (!normalized) return;
     setFormData((prev) => ({
       ...prev,
-      categories: prev.categories.includes(normalized) ? prev.categories : [...prev.categories, normalized],
+      categories: prev.categories.includes(normalized)
+        ? prev.categories
+        : [...prev.categories, normalized],
       categoryInput: "",
     }));
   };
 
   const handleRemoveCategory = (category: string) =>
-    setFormData((prev) => ({ ...prev, categories: prev.categories.filter((item) => item !== category) }));
+    setFormData((prev) => ({
+      ...prev,
+      categories: prev.categories.filter((item) => item !== category),
+    }));
 
   const handleAddPresentation = () =>
     setFormData((prev) => ({
       ...prev,
-      presentations: [...prev.presentations, { ...emptyPresentation(), unitOfMeasure: prev.unitOfMeasure || "unidad" }],
+      presentations: [
+        ...prev.presentations,
+        {
+          ...emptyPresentation(),
+          unitOfMeasure: prev.unitOfMeasure || "unidad",
+        },
+      ],
     }));
 
-  const handleUpdatePresentation = (index: number, field: keyof PresentationFormState, value: string | boolean) =>
+  const handleUpdatePresentation = (
+    index: number,
+    field: keyof PresentationFormState,
+    value: string | boolean,
+  ) =>
     setFormData((prev) => ({
       ...prev,
-      presentations: prev.presentations.map((p, i) => (i === index ? { ...p, [field]: value } : p)),
+      presentations: prev.presentations.map((p, i) =>
+        i === index ? { ...p, [field]: value } : p,
+      ),
     }));
 
   const handleRemovePresentation = (index: number) =>
@@ -349,11 +442,9 @@ export default function ProductsPage() {
             isDesktop={false}
             mode="edit"
             submitting={isUpdating}
-
             suggestedSku={suggestedSku}
             onAddCategory={handleAddCategory}
             onAddPresentation={handleAddPresentation}
-
             onChange={handleFormChange}
             onClose={() => setShowEditModal(false)}
             onRemoveCategory={handleRemoveCategory}
@@ -379,17 +470,20 @@ export default function ProductsPage() {
           </div>
           <div className="flex items-center gap-2">
             <Button
-              variant="flat"
+              className="hidden sm:flex"
               size="sm"
               startContent={<FileSpreadsheet size={14} />}
+              variant="flat"
               onPress={() => setShowImportModal(true)}
-              className="hidden sm:flex"
             >
               Importar
             </Button>
             <button
               className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-[0_8px_20px_rgba(217,119,6,0.35)] transition hover:scale-105 sm:flex"
-              onClick={() => { resetForm(); setShowCreateModal(true); }}
+              onClick={() => {
+                resetForm();
+                setShowCreateModal(true);
+              }}
             >
               <Plus size={18} />
             </button>
@@ -401,12 +495,17 @@ export default function ProductsPage() {
           {loading && safeProducts.length === 0 ? (
             <Skeleton className="inline-block h-3.5 w-28 rounded-md align-middle" />
           ) : (
-            <>{total || safeProducts.length} {(total || safeProducts.length) === 1 ? "artículo" : "artículos"}</>
+            <>
+              {total || safeProducts.length}{" "}
+              {(total || safeProducts.length) === 1 ? "artículo" : "artículos"}
+            </>
           )}
           {lowStockCount > 0 && (
             <>
               {" · "}
-              <span className="font-semibold text-danger">{lowStockCount} con stock bajo</span>
+              <span className="font-semibold text-danger">
+                {lowStockCount} con stock bajo
+              </span>
             </>
           )}
         </p>
@@ -422,7 +521,10 @@ export default function ProductsPage() {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
           {searchQuery && (
-            <button onClick={() => setSearchQuery("")} className="shrink-0 text-default-400 hover:text-foreground">
+            <button
+              className="shrink-0 text-default-400 hover:text-foreground"
+              onClick={() => setSearchQuery("")}
+            >
               <X size={14} />
             </button>
           )}
@@ -431,7 +533,11 @@ export default function ProductsPage() {
 
       {/* Category filters */}
       <div className="flex gap-2 overflow-x-auto px-4 py-3 no-scrollbar">
-        {[{ key: "all", label: "Todos" }, { key: "low_stock", label: "Críticos" }, ...categories.map((cat) => ({ key: cat, label: cat }))].map(({ key, label }) => (
+        {[
+          { key: "all", label: "Todos" },
+          { key: "low_stock", label: "Críticos" },
+          ...categories.map((cat) => ({ key: cat, label: cat })),
+        ].map(({ key, label }) => (
           <button
             key={key}
             className={`shrink-0 rounded-full px-4 py-1.5 text-[11px] font-bold tracking-wide transition ${
@@ -455,26 +561,35 @@ export default function ProductsPage() {
         ) : products.length > 0 ? (
           <>
             {products.map((product) => {
-              const defaultPres = product.presentations
-                ?.find(p => p._id === product.defaultPresentationId && p.isActive !== false)
-                || product.presentations?.find(p => p.isActive !== false)
-                || null;
+              const defaultPres =
+                product.presentations?.find(
+                  (p) =>
+                    p._id === product.defaultPresentationId &&
+                    p.isActive !== false,
+                ) ||
+                product.presentations?.find((p) => p.isActive !== false) ||
+                null;
               const isRawMaterial = product.type === "raw_material";
               const displayPrice = defaultPres
                 ? isRawMaterial
-                  ? (defaultPres.cost || 0)
+                  ? defaultPres.cost || 0
                   : defaultPres.price
-                : (product.price || 0);
+                : product.price || 0;
               const displayCost = isRawMaterial
-                ? (defaultPres?.cost || null)
-                : (defaultPres && product.costPrice != null
+                ? defaultPres?.cost || null
+                : defaultPres && product.costPrice != null
                   ? product.costPrice * (defaultPres.equivalentQty || 1)
-                  : undefined);
-              const displayStock = defaultPres ? getAvailableStock(product, defaultPres) : product.stock;
+                  : undefined;
+              const displayStock = defaultPres
+                ? getAvailableStock(product, defaultPres)
+                : product.stock;
               const stockForAlert = product.stock;
-              const isLow = stockForAlert <= (product.minStock || settings?.lowStockThreshold || 5);
+              const isLow =
+                stockForAlert <=
+                (product.minStock || settings?.lowStockThreshold || 5);
               const isOut = stockForAlert <= 0;
-              const displayUnit = defaultPres?.unitOfMeasure || product.unitOfMeasure || "u.";
+              const displayUnit =
+                defaultPres?.unitOfMeasure || product.unitOfMeasure || "u.";
               const productCats =
                 product.categories && product.categories.length > 0
                   ? product.categories
@@ -492,85 +607,141 @@ export default function ProductsPage() {
                   key={product._id}
                   className={`list-row flex w-full items-center gap-3 ${isSelected ? "border-primary/30 bg-primary/8 shadow-sm" : ""}`}
                 >
-                <button
-                  type="button"
-                  className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                  onClick={() => navigate(`/products/${product._id}`)}
-                >
-                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isOut ? "bg-danger/15 text-danger" : isLow ? "bg-warning/15 text-warning" : "bg-primary/12 text-primary"}`}>
-                    <Boxes size={18} />
-                  </div>
-
-                  <div className="min-w-0 flex-1 text-left">
-                    <p className="truncate text-sm font-semibold text-foreground">{product.name}</p>
-                    <div className="mt-0.5 flex items-center gap-2">
-                      <span className="font-mono text-xs text-default-400">
-                        {product.barcode
-                          ? `${product.barcode.slice(0, 13)}`
-                          : product.sku || "—"}
-                      </span>
-                      {productCats.slice(0, isDesktop ? 2 : 1).map((cat) => (
-                        <span key={cat} className="badge bg-content2/70 text-default-500">{cat}</span>
-                      ))}
+                  <button
+                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                    type="button"
+                    onClick={() => navigate(`/products/${product._id}`)}
+                  >
+                    <div
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isOut ? "bg-danger/15 text-danger" : isLow ? "bg-warning/15 text-warning" : "bg-primary/12 text-primary"}`}
+                    >
+                      <Boxes size={18} />
                     </div>
-                    {!isDesktop && (
-                      <p className={`mt-1 text-xs font-semibold ${isOut || isLow ? "text-danger" : "text-default-500"}`}>
-                        {isOut ? "Sin stock" : `${displayStock} ${displayUnit}`}
+
+                    <div className="min-w-0 flex-1 text-left">
+                      <p className="truncate text-sm font-semibold text-foreground">
+                        {product.name}
                       </p>
-                    )}
-                    {product.presentations && product.presentations.length > 0 && (
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        {product.presentations.filter((pr) => pr.isActive !== false).slice(0, isDesktop ? 3 : 2).map((pres) => {
-                          const presStock = getAvailableStock(product, pres);
-                          const presOut = presStock <= 0;
-                          return (
-                            <span key={pres._id} className={`badge text-[10px] ${presOut ? "bg-danger/15 text-danger" : "bg-content2/70 text-default-500"}`}>
-                              {pres.name}: {presOut ? "0" : presStock}
-                            </span>
-                          );
-                        })}
-                        {product.presentations.filter((pr) => pr.isActive !== false).length > (isDesktop ? 3 : 2) && (
-                          <span className="badge text-[10px] bg-content2/70 text-default-500">+{product.presentations.filter((pr) => pr.isActive !== false).length - (isDesktop ? 3 : 2)}</span>
+                      <div className="mt-0.5 flex items-center gap-2">
+                        <span className="font-mono text-xs text-default-400">
+                          {product.barcode
+                            ? `${product.barcode.slice(0, 13)}`
+                            : product.sku || "—"}
+                        </span>
+                        {productCats.slice(0, isDesktop ? 2 : 1).map((cat) => (
+                          <span
+                            key={cat}
+                            className="badge bg-content2/70 text-default-500"
+                          >
+                            {cat}
+                          </span>
+                        ))}
+                      </div>
+                      {!isDesktop && (
+                        <p
+                          className={`mt-1 text-xs font-semibold ${isOut || isLow ? "text-danger" : "text-default-500"}`}
+                        >
+                          {isOut
+                            ? "Sin stock"
+                            : `${displayStock} ${displayUnit}`}
+                        </p>
+                      )}
+                      {product.presentations &&
+                        product.presentations.length > 0 && (
+                          <div className="mt-1 flex flex-wrap gap-1">
+                            {product.presentations
+                              .filter((pr) => pr.isActive !== false)
+                              .slice(0, isDesktop ? 3 : 2)
+                              .map((pres) => {
+                                const presStock = getAvailableStock(
+                                  product,
+                                  pres,
+                                );
+                                const presOut = presStock <= 0;
+
+                                return (
+                                  <span
+                                    key={pres._id}
+                                    className={`badge text-[10px] ${presOut ? "bg-danger/15 text-danger" : "bg-content2/70 text-default-500"}`}
+                                  >
+                                    {pres.name}: {presOut ? "0" : presStock}
+                                  </span>
+                                );
+                              })}
+                            {product.presentations.filter(
+                              (pr) => pr.isActive !== false,
+                            ).length > (isDesktop ? 3 : 2) && (
+                              <span className="badge text-[10px] bg-content2/70 text-default-500">
+                                +
+                                {product.presentations.filter(
+                                  (pr) => pr.isActive !== false,
+                                ).length - (isDesktop ? 3 : 2)}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                    </div>
+
+                    {isDesktop && (
+                      <div className="hidden lg:block shrink-0 w-28 text-right">
+                        <p className="text-[10px] uppercase tracking-wide text-default-400">
+                          Stock
+                        </p>
+                        <p
+                          className={`text-xs font-semibold ${isOut || isLow ? "text-danger" : "text-default-500"}`}
+                        >
+                          {isOut
+                            ? "Sin stock"
+                            : `${displayStock} ${displayUnit}`}
+                        </p>
+                        {isLow && !isOut && (
+                          <p className="text-[10px] text-warning">Stock bajo</p>
                         )}
                       </div>
                     )}
-                  </div>
 
-                  {isDesktop && (
-                    <div className="hidden lg:block shrink-0 w-28 text-right">
-                      <p className="text-[10px] uppercase tracking-wide text-default-400">Stock</p>
-                      <p className={`text-xs font-semibold ${isOut || isLow ? "text-danger" : "text-default-500"}`}>
-                        {isOut ? "Sin stock" : `${displayStock} ${displayUnit}`}
+                    {isDesktop && (
+                      <div className="hidden lg:block shrink-0 w-24 text-right">
+                        <p className="text-[10px] uppercase tracking-wide text-default-400">
+                          Costo
+                        </p>
+                        <p className="text-xs font-semibold text-default-500">
+                          {displayCost != null
+                            ? formatCompactCurrency(displayCost, currency)
+                            : "—"}
+                        </p>
+                      </div>
+                    )}
+
+                    {isDesktop && (
+                      <div className="hidden lg:block shrink-0 w-20 text-right">
+                        <p className="text-[10px] uppercase tracking-wide text-default-400">
+                          Margen
+                        </p>
+                        <p
+                          className={`text-xs font-semibold ${marginPct == null ? "text-default-400" : marginPct >= 0 ? "text-success" : "text-danger"}`}
+                        >
+                          {marginPct == null ? "—" : `${marginPct.toFixed(1)}%`}
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="shrink-0 text-right">
+                      {isDesktop && (
+                        <p className="text-[10px] uppercase tracking-wide text-default-400">
+                          Precio
+                        </p>
+                      )}
+                      <p className="text-sm font-bold text-foreground">
+                        {formatCompactCurrency(displayPrice, currency)}
                       </p>
-                      {isLow && !isOut && <p className="text-[10px] text-warning">Stock bajo</p>}
                     </div>
-                  )}
 
-                  {isDesktop && (
-                    <div className="hidden lg:block shrink-0 w-24 text-right">
-                      <p className="text-[10px] uppercase tracking-wide text-default-400">Costo</p>
-                      <p className="text-xs font-semibold text-default-500">
-                        {displayCost != null ? formatCompactCurrency(displayCost, currency) : "—"}
-                      </p>
-                    </div>
-                  )}
-
-                  {isDesktop && (
-                    <div className="hidden lg:block shrink-0 w-20 text-right">
-                      <p className="text-[10px] uppercase tracking-wide text-default-400">Margen</p>
-                      <p className={`text-xs font-semibold ${marginPct == null ? "text-default-400" : marginPct >= 0 ? "text-success" : "text-danger"}`}>
-                        {marginPct == null ? "—" : `${marginPct.toFixed(1)}%`}
-                      </p>
-                    </div>
-                  )}
-
-                  <div className="shrink-0 text-right">
-                    {isDesktop && <p className="text-[10px] uppercase tracking-wide text-default-400">Precio</p>}
-                    <p className="text-sm font-bold text-foreground">{formatCompactCurrency(displayPrice, currency)}</p>
-                  </div>
-
-                  <ChevronRight className={`shrink-0 ${isSelected ? "text-primary" : "text-default-300"}`} size={16} />
-                </button>
+                    <ChevronRight
+                      className={`shrink-0 ${isSelected ? "text-primary" : "text-default-300"}`}
+                      size={16}
+                    />
+                  </button>
                 </div>
               );
             })}
@@ -615,7 +786,10 @@ export default function ProductsPage() {
           </button>
           <button
             className="fixed bottom-[100px] right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_16px_34px_rgba(217,119,6,0.35)] transition-transform hover:scale-105 active:scale-95"
-            onClick={() => { resetForm(); setShowCreateModal(true); }}
+            onClick={() => {
+              resetForm();
+              setShowCreateModal(true);
+            }}
           >
             <Plus size={26} strokeWidth={2.5} />
           </button>
@@ -636,15 +810,14 @@ export default function ProductsPage() {
           isDesktop={isDesktop}
           mode="create"
           submitting={isCreating}
-
-
           suggestedSku={suggestedSku}
           onAddCategory={handleAddCategory}
           onAddPresentation={handleAddPresentation}
-
-
           onChange={handleFormChange}
-          onClose={() => { setShowCreateModal(false); resetForm(); }}
+          onClose={() => {
+            setShowCreateModal(false);
+            resetForm();
+          }}
           onRemoveCategory={handleRemoveCategory}
           onRemovePresentation={handleRemovePresentation}
           onSubmit={handleCreateProduct}
@@ -660,13 +833,9 @@ export default function ProductsPage() {
           isDesktop={isDesktop}
           mode="edit"
           submitting={isUpdating}
-
-
           suggestedSku={suggestedSku}
           onAddCategory={handleAddCategory}
           onAddPresentation={handleAddPresentation}
-
-
           onChange={handleFormChange}
           onClose={() => setShowEditModal(false)}
           onRemoveCategory={handleRemoveCategory}

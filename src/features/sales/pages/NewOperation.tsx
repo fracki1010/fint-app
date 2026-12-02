@@ -13,7 +13,6 @@ import {
   X,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-
 import { useClients } from "@features/clients/hooks/useClients";
 import { useAuth } from "@features/auth/hooks/useAuth";
 import { useProducts } from "@features/products/hooks/useProducts";
@@ -22,7 +21,13 @@ import { useSettings } from "@features/settings/hooks/useSettings";
 import { useProductLookupManual } from "@features/products/hooks/useProductLookup";
 import { useBarcodeScanner } from "@shared/hooks/useBarcodeScanner";
 import { useIsDesktop } from "@shared/hooks/useIsDesktop";
-import { Client, Product, Presentation, VoucherType, PaymentMethod } from "@shared/types";
+import {
+  Client,
+  Product,
+  Presentation,
+  VoucherType,
+  PaymentMethod,
+} from "@shared/types";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import BarcodeScanner from "@shared/components/scanner/BarcodeScanner";
 import { formatCompactCurrency } from "@shared/utils/currency";
@@ -45,11 +50,20 @@ interface CartItem {
   unitPrice?: number;
 }
 
-const PAYMENT_METHODS: PaymentMethod[] = ["cash", "card", "transfer", "mercadopago", "check", "other"];
+const PAYMENT_METHODS: PaymentMethod[] = [
+  "cash",
+  "card",
+  "transfer",
+  "mercadopago",
+  "check",
+  "other",
+];
 
 const LABEL_CLASS = "mb-2 block text-sm font-semibold text-foreground";
-const SECTION_HEADING_CLASS = "mb-4 flex items-center gap-3 border-b border-divider/60 pb-3";
-const SECTION_TITLE_CLASS = "text-[15px] font-semibold tracking-tight text-foreground";
+const SECTION_HEADING_CLASS =
+  "mb-4 flex items-center gap-3 border-b border-divider/60 pb-3";
+const SECTION_TITLE_CLASS =
+  "text-[15px] font-semibold tracking-tight text-foreground";
 
 export default function NewOperationPage() {
   const navigate = useNavigate();
@@ -70,16 +84,20 @@ export default function NewOperationPage() {
     if (isSucursal && client?.name !== "Consumidor Final") return;
     setSelectedClient(client);
   };
+
   useEffect(() => {
     if (!isSucursal || selectedClient) return;
     const generic = clients.find((c) => c.name === "Consumidor Final");
+
     if (generic) setSelectedClient(generic);
   }, [isSucursal, clients, selectedClient]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
   const [notes, setNotes] = useState("");
   const [showScanner, setShowScanner] = useState(false);
-  const [selectedVoucherTypes, setSelectedVoucherTypes] = useState<VoucherType[]>([]);
+  const [selectedVoucherTypes, setSelectedVoucherTypes] = useState<
+    VoucherType[]
+  >([]);
   const [soldOrder, setSoldOrder] = useState<{
     items: { productName: string; quantity: number; price: number }[];
     totalAmount: number;
@@ -92,6 +110,7 @@ export default function NewOperationPage() {
     if (settings) {
       const paymentStatus = settings?.defaultPaymentStatus || "Pendiente";
       const defaults = getDefaultVoucherTypes(settings, paymentStatus);
+
       setSelectedVoucherTypes(defaults);
     }
   }, [settings]);
@@ -134,23 +153,36 @@ export default function NewOperationPage() {
 
   // Sucursal never sees catalog prices: it types the price it charges on each line.
   const itemUnitPrice = (item: CartItem): number =>
-    isSucursal ? (item.unitPrice ?? 0) : (item.presentation?.price ?? item.product.price ?? 0);
+    isSucursal
+      ? (item.unitPrice ?? 0)
+      : (item.presentation?.price ?? item.product.price ?? 0);
 
-  const subtotal = cart.reduce((acc, item) => acc + itemUnitPrice(item) * item.quantity, 0);
+  const subtotal = cart.reduce(
+    (acc, item) => acc + itemUnitPrice(item) * item.quantity,
+    0,
+  );
 
-  const updateUnitPrice = (productId: string, presentationId: string | undefined, value: string) => {
+  const updateUnitPrice = (
+    productId: string,
+    presentationId: string | undefined,
+    value: string,
+  ) => {
     const parsed = Number(value);
-    const unitPrice = value === "" || !Number.isFinite(parsed) || parsed < 0 ? 0 : parsed;
+    const unitPrice =
+      value === "" || !Number.isFinite(parsed) || parsed < 0 ? 0 : parsed;
+
     setCart((prev) =>
       prev.map((item) =>
-        item.product._id === productId && item.presentation?._id === presentationId
+        item.product._id === productId &&
+        item.presentation?._id === presentationId
           ? { ...item, unitPrice }
           : item,
       ),
     );
   };
 
-  const hasMissingPrice = isSucursal && cart.some((item) => itemUnitPrice(item) <= 0);
+  const hasMissingPrice =
+    isSucursal && cart.some((item) => itemUnitPrice(item) <= 0);
 
   const currency = settings?.currency || "USD";
   // Sucursal sells at the price it types, so no tax is added on top of it.
@@ -160,7 +192,9 @@ export default function NewOperationPage() {
   const itemCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   const voucherPaymentStatus =
-    paymentMethod === "cash" ? "Pagado" : settings?.defaultPaymentStatus || "Pendiente";
+    paymentMethod === "cash"
+      ? "Pagado"
+      : settings?.defaultPaymentStatus || "Pendiente";
 
   const blockedReason = !selectedClient
     ? "Elegí un cliente para registrar la venta."
@@ -197,16 +231,27 @@ export default function NewOperationPage() {
         );
       }
 
-      return [...prev, { product, presentation, quantity: 1, unitPrice: undefined }];
+      return [
+        ...prev,
+        { product, presentation, quantity: 1, unitPrice: undefined },
+      ];
     });
     setProductSearch("");
   };
 
-  const updateQuantity = (productId: string, delta: number, presentationId?: string) => {
+  const updateQuantity = (
+    productId: string,
+    delta: number,
+    presentationId?: string,
+  ) => {
     setCart((prev) => {
       const next = prev
         .map((item) => {
-          if (item.product._id !== productId || item.presentation?._id !== presentationId) return item;
+          if (
+            item.product._id !== productId ||
+            item.presentation?._id !== presentationId
+          )
+            return item;
 
           const available = getAvailableStock(item.product, item.presentation);
           const proposed = item.quantity + delta;
@@ -260,7 +305,10 @@ export default function NewOperationPage() {
     }
 
     if (hasMissingPrice) {
-      showToast({ variant: "warning", message: "Ingresá el precio de cada producto." });
+      showToast({
+        variant: "warning",
+        message: "Ingresá el precio de cada producto.",
+      });
 
       return;
     }
@@ -273,7 +321,9 @@ export default function NewOperationPage() {
           productId: item.product._id,
           quantity: item.quantity,
           price: itemUnitPrice(item),
-          ...(item.presentation ? { presentationId: item.presentation._id } : {}),
+          ...(item.presentation
+            ? { presentationId: item.presentation._id }
+            : {}),
         })),
         totalAmount: total,
         status: settings?.defaultSalesStatus || "Pendiente",
@@ -282,7 +332,10 @@ export default function NewOperationPage() {
         ...(isSucursal
           ? { paymentStatus: "Pendiente" }
           : {
-              paymentStatus: paymentMethod === "cash" ? "Pagado" : (settings?.defaultPaymentStatus || "Pendiente"),
+              paymentStatus:
+                paymentMethod === "cash"
+                  ? "Pagado"
+                  : settings?.defaultPaymentStatus || "Pendiente",
               paymentMethod,
               paymentSplits: [{ method: paymentMethod, amount: total }],
             }),
@@ -291,10 +344,13 @@ export default function NewOperationPage() {
         source: "Dashboard",
         ...(isSucursal ? {} : { vouchersToGenerate: selectedVoucherTypes }),
       };
+
       await createOrder(orderPayload as Parameters<typeof createOrder>[0]);
       setSoldOrder({
         items: cart.map((item) => ({
-          productName: item.product.name + (item.presentation ? ` (${item.presentation.name})` : ""),
+          productName:
+            item.product.name +
+            (item.presentation ? ` (${item.presentation.name})` : ""),
           quantity: item.quantity,
           price: itemUnitPrice(item),
         })),
@@ -316,13 +372,21 @@ export default function NewOperationPage() {
         p.sku?.toUpperCase() === code.toUpperCase(),
     );
     const product = exact || results[0];
+
     if (product) {
       const presentation = product.matchedPresentation;
+
       addToCart(product, presentation);
-      showToast({ variant: "success", message: `${product.name}${presentation ? ` (${presentation.name})` : ""} agregado` });
+      showToast({
+        variant: "success",
+        message: `${product.name}${presentation ? ` (${presentation.name})` : ""} agregado`,
+      });
       setShowScanner(false);
     } else {
-      showToast({ variant: "warning", message: `Producto no encontrado: "${code}"` });
+      showToast({
+        variant: "warning",
+        message: `Producto no encontrado: "${code}"`,
+      });
     }
   };
 
@@ -339,8 +403,8 @@ export default function NewOperationPage() {
                 ? "bg-primary text-primary-foreground shadow-md"
                 : "bg-content2/60 text-default-500 hover:bg-content2 hover:text-foreground"
             }`}
-            onClick={() => setPaymentMethod(m)}
             type="button"
+            onClick={() => setPaymentMethod(m)}
           >
             {getPaymentLabel(m)}
           </button>
@@ -354,6 +418,8 @@ export default function NewOperationPage() {
       <SaleSuccessScreen
         currency={currency}
         itemCount={soldOrder.items.reduce((acc, i) => acc + i.quantity, 0)}
+        orderResult={soldOrder}
+        total={soldOrder.totalAmount}
         onGoHome={() => navigate("/")}
         onNewSale={() => {
           setCart([]);
@@ -362,8 +428,6 @@ export default function NewOperationPage() {
           setPaymentMethod("cash");
           setSoldOrder(null);
         }}
-        orderResult={soldOrder}
-        total={soldOrder.totalAmount}
       />
     );
   }
@@ -380,8 +444,12 @@ export default function NewOperationPage() {
             <ArrowLeft size={20} />
           </Link>
           <div className="min-w-0">
-            <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-foreground">Nueva venta</h1>
-            <p className="mt-1 text-sm text-default-500">Elegí el cliente, sumá productos y cobrá.</p>
+            <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-foreground">
+              Nueva venta
+            </h1>
+            <p className="mt-1 text-sm text-default-500">
+              Elegí el cliente, sumá productos y cobrá.
+            </p>
           </div>
         </div>
       </header>
@@ -422,14 +490,18 @@ export default function NewOperationPage() {
                       <button
                         key={c._id}
                         className="w-full border-b border-divider/60 px-4 py-3 text-left transition hover:bg-content2/60 last:border-0"
+                        type="button"
                         onClick={() => {
                           chooseClient(c);
                           setClientSearch("");
                         }}
-                        type="button"
                       >
-                        <span className="block text-sm font-semibold text-foreground">{c.name}</span>
-                        <span className="block pt-0.5 text-xs text-default-500">{c.phone}</span>
+                        <span className="block text-sm font-semibold text-foreground">
+                          {c.name}
+                        </span>
+                        <span className="block pt-0.5 text-xs text-default-500">
+                          {c.phone}
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -446,14 +518,18 @@ export default function NewOperationPage() {
             ) : (
               <div className="flex items-center justify-between gap-3 rounded-2xl bg-content2/60 p-4">
                 <div className="min-w-0">
-                  <p className="truncate text-base font-semibold text-foreground">{selectedClient.name}</p>
-                  <p className="mt-0.5 text-sm text-default-500">{selectedClient.phone}</p>
+                  <p className="truncate text-base font-semibold text-foreground">
+                    {selectedClient.name}
+                  </p>
+                  <p className="mt-0.5 text-sm text-default-500">
+                    {selectedClient.phone}
+                  </p>
                 </div>
                 <button
                   aria-label="Quitar cliente"
                   className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-danger transition hover:bg-danger/10"
-                  onClick={() => chooseClient(null)}
                   type="button"
+                  onClick={() => chooseClient(null)}
                 >
                   <X size={14} />
                   Cambiar
@@ -490,11 +566,11 @@ export default function NewOperationPage() {
                 <button
                   aria-label="Escanear código"
                   className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary transition hover:bg-primary/20"
+                  type="button"
                   onClick={() => {
                     setShowScanner(true);
                     if (!isDesktop) setTimeout(() => startCameraScanner(), 100);
                   }}
-                  type="button"
                 >
                   <ScanBarcode size={20} />
                 </button>
@@ -503,13 +579,25 @@ export default function NewOperationPage() {
               {filteredProducts.length > 0 && (
                 <div className="absolute z-[70] mt-2 max-h-56 w-full overflow-y-auto rounded-2xl border border-divider/70 bg-content1 shadow-xl">
                   {filteredProducts.map((p) => {
-                    const activePresentations = (p.presentations || []).filter((pr) => pr.isActive !== false);
-                    const singlePresentation = activePresentations.length === 1 ? activePresentations[0] : null;
-                    const hasMultiplePresentations = activePresentations.length > 1;
-                    const singleAvailable = getAvailableStock(p, singlePresentation ?? undefined);
+                    const activePresentations = (p.presentations || []).filter(
+                      (pr) => pr.isActive !== false,
+                    );
+                    const singlePresentation =
+                      activePresentations.length === 1
+                        ? activePresentations[0]
+                        : null;
+                    const hasMultiplePresentations =
+                      activePresentations.length > 1;
+                    const singleAvailable = getAvailableStock(
+                      p,
+                      singlePresentation ?? undefined,
+                    );
 
                     return (
-                      <div key={p._id} className="border-b border-divider/60 last:border-0">
+                      <div
+                        key={p._id}
+                        className="border-b border-divider/60 last:border-0"
+                      >
                         <button
                           className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition ${
                             hasMultiplePresentations
@@ -518,24 +606,35 @@ export default function NewOperationPage() {
                                 ? "cursor-not-allowed opacity-60"
                                 : "hover:bg-content2/60"
                           }`}
-                          disabled={!hasMultiplePresentations && singleAvailable <= 0}
+                          disabled={
+                            !hasMultiplePresentations && singleAvailable <= 0
+                          }
+                          type="button"
                           onClick={() => {
                             if (hasMultiplePresentations) return;
-                            if (singlePresentation) addToCart(p, singlePresentation);
+                            if (singlePresentation)
+                              addToCart(p, singlePresentation);
                             else addToCart(p);
                           }}
-                          type="button"
                         >
                           <div className="min-w-0">
-                            <span className="block truncate text-sm font-semibold text-foreground">{p.name}</span>
+                            <span className="block truncate text-sm font-semibold text-foreground">
+                              {p.name}
+                            </span>
                             <span className="block pt-0.5 text-xs text-default-500">
                               SKU {p.sku || "no definido"}
-                              {!hasMultiplePresentations && ` · Stock ${singleAvailable}`}
+                              {!hasMultiplePresentations &&
+                                ` · Stock ${singleAvailable}`}
                             </span>
                           </div>
                           {!isSucursal && (
                             <span className="shrink-0 text-sm font-semibold text-primary">
-                              {formatCompactCurrency(singlePresentation ? singlePresentation.price : (p.price ?? 0), currency)}
+                              {formatCompactCurrency(
+                                singlePresentation
+                                  ? singlePresentation.price
+                                  : (p.price ?? 0),
+                                currency,
+                              )}
                             </span>
                           )}
                         </button>
@@ -550,26 +649,42 @@ export default function NewOperationPage() {
                                 <button
                                   key={pr._id}
                                   className={`flex min-h-10 w-full items-center justify-between gap-3 rounded-xl bg-content2/30 px-3 py-2 text-left text-xs transition ${
-                                    prCantAdd ? "cursor-not-allowed opacity-50" : "hover:bg-content2/60"
+                                    prCantAdd
+                                      ? "cursor-not-allowed opacity-50"
+                                      : "hover:bg-content2/60"
                                   }`}
                                   disabled={prCantAdd}
+                                  type="button"
                                   onClick={() => {
                                     if (!prCantAdd) addToCart(p, pr);
                                   }}
-                                  type="button"
                                 >
                                   <div className="min-w-0 flex-1">
-                                    <span className="font-semibold text-foreground">{pr.name}</span>
+                                    <span className="font-semibold text-foreground">
+                                      {pr.name}
+                                    </span>
                                     <span className="ml-2 text-default-500">
-                                      {pr.equivalentQty} {pr.unitOfMeasure || p.unitOfMeasure || "u."}
+                                      {pr.equivalentQty}{" "}
+                                      {pr.unitOfMeasure ||
+                                        p.unitOfMeasure ||
+                                        "u."}
                                     </span>
                                   </div>
                                   <div className="flex shrink-0 items-center gap-2">
-                                    <span className={`text-[11px] font-semibold ${prCantAdd ? "text-danger" : "text-success"}`}>
-                                      {prCantAdd ? "Sin stock" : `${prAvailable} disp.`}
+                                    <span
+                                      className={`text-[11px] font-semibold ${prCantAdd ? "text-danger" : "text-success"}`}
+                                    >
+                                      {prCantAdd
+                                        ? "Sin stock"
+                                        : `${prAvailable} disp.`}
                                     </span>
                                     {!isSucursal && (
-                                      <span className="text-sm font-bold text-primary">{formatCompactCurrency(pr.price, currency)}</span>
+                                      <span className="text-sm font-bold text-primary">
+                                        {formatCompactCurrency(
+                                          pr.price,
+                                          currency,
+                                        )}
+                                      </span>
                                     )}
                                   </div>
                                 </button>
@@ -589,7 +704,10 @@ export default function NewOperationPage() {
                 <div className="divide-y divide-divider/70">
                   {cart.map((item) => {
                     const itemPrice = itemUnitPrice(item);
-                    const available = getAvailableStock(item.product, item.presentation);
+                    const available = getAvailableStock(
+                      item.product,
+                      item.presentation,
+                    );
 
                     return (
                       <div
@@ -600,31 +718,42 @@ export default function NewOperationPage() {
                           <h4 className="truncate text-sm font-semibold text-foreground">
                             {item.product.name}
                             {item.presentation && (
-                              <span className="ml-1.5 text-xs font-normal text-default-500">({item.presentation.name})</span>
+                              <span className="ml-1.5 text-xs font-normal text-default-500">
+                                ({item.presentation.name})
+                              </span>
                             )}
                           </h4>
                           {isSucursal ? (
                             <div className="mt-1.5 space-y-1.5">
                               <label className="flex items-center gap-2 text-xs text-default-500">
-                              Precio c/u
-                              <input
-                                aria-label={`Precio de venta de ${item.product.name}`}
-                                className="h-8 w-28 rounded-lg border border-divider/60 bg-content2/60 px-2 text-sm font-semibold tabular-nums text-foreground outline-none focus:border-primary"
-                                inputMode="decimal"
-                                min={0}
-                                onChange={(e) => updateUnitPrice(item.product._id, item.presentation?._id, e.target.value)}
-                                placeholder="0"
-                                type="number"
-                                value={item.unitPrice ?? ""}
-                              />
+                                Precio c/u
+                                <input
+                                  aria-label={`Precio de venta de ${item.product.name}`}
+                                  className="h-8 w-28 rounded-lg border border-divider/60 bg-content2/60 px-2 text-sm font-semibold tabular-nums text-foreground outline-none focus:border-primary"
+                                  inputMode="decimal"
+                                  min={0}
+                                  placeholder="0"
+                                  type="number"
+                                  value={item.unitPrice ?? ""}
+                                  onChange={(e) =>
+                                    updateUnitPrice(
+                                      item.product._id,
+                                      item.presentation?._id,
+                                      e.target.value,
+                                    )
+                                  }
+                                />
                               </label>
                               <p className="text-xs text-default-500">
-                                {available} {available === 1 ? "disponible" : "disponibles"}
+                                {available}{" "}
+                                {available === 1 ? "disponible" : "disponibles"}
                               </p>
                             </div>
                           ) : (
                             <p className="pt-0.5 text-xs text-default-500">
-                              {formatCompactCurrency(itemPrice, currency)} c/u · {available} {available === 1 ? "disponible" : "disponibles"}
+                              {formatCompactCurrency(itemPrice, currency)} c/u ·{" "}
+                              {available}{" "}
+                              {available === 1 ? "disponible" : "disponibles"}
                             </p>
                           )}
                         </div>
@@ -633,31 +762,50 @@ export default function NewOperationPage() {
                           <button
                             aria-label={`Quitar una unidad de ${item.product.name}`}
                             className="flex h-9 w-9 items-center justify-center rounded-lg text-default-500 transition hover:bg-content1 hover:text-danger"
-                            onClick={() => updateQuantity(item.product._id, -1, item.presentation?._id)}
                             type="button"
+                            onClick={() =>
+                              updateQuantity(
+                                item.product._id,
+                                -1,
+                                item.presentation?._id,
+                              )
+                            }
                           >
                             <Minus size={16} />
                           </button>
-                          <span className="w-8 text-center text-sm font-semibold tabular-nums">{item.quantity}</span>
+                          <span className="w-8 text-center text-sm font-semibold tabular-nums">
+                            {item.quantity}
+                          </span>
                           <button
                             aria-label={`Agregar una unidad de ${item.product.name}`}
                             className="flex h-9 w-9 items-center justify-center rounded-lg text-default-500 transition hover:bg-content1 hover:text-primary"
-                            onClick={() => updateQuantity(item.product._id, 1, item.presentation?._id)}
                             type="button"
+                            onClick={() =>
+                              updateQuantity(
+                                item.product._id,
+                                1,
+                                item.presentation?._id,
+                              )
+                            }
                           >
                             <Plus size={16} />
                           </button>
                         </div>
 
                         <p className="col-span-2 -mt-1 text-right text-sm font-semibold tabular-nums text-foreground">
-                          {formatCompactCurrency(itemPrice * item.quantity, currency)}
+                          {formatCompactCurrency(
+                            itemPrice * item.quantity,
+                            currency,
+                          )}
                         </p>
                       </div>
                     );
                   })}
                 </div>
               ) : (
-                <p className="p-8 text-center text-sm text-default-500">Todavía no agregaste productos.</p>
+                <p className="p-8 text-center text-sm text-default-500">
+                  Todavía no agregaste productos.
+                </p>
               )}
             </div>
           </section>
@@ -686,47 +834,65 @@ export default function NewOperationPage() {
                     {paymentMethodPicker}
                     <div className="border-t border-divider/70 pt-5">
                       <VoucherSelector
+                        paymentStatus={voucherPaymentStatus}
                         selectedTypes={selectedVoucherTypes}
                         onChange={setSelectedVoucherTypes}
-                        paymentStatus={voucherPaymentStatus}
                       />
                     </div>
                   </>
                 )}
               </>
             ) : (
-              <p className="text-sm text-default-500">{isSucursal ? "Agregá productos para vender." : "Agregá productos para elegir el pago y los comprobantes."}</p>
+              <p className="text-sm text-default-500">
+                {isSucursal
+                  ? "Agregá productos para vender."
+                  : "Agregá productos para elegir el pago y los comprobantes."}
+              </p>
             )}
 
             <div className="space-y-2 border-t border-divider/70 pt-5 text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-default-500">Subtotal</span>
-                <span className="font-medium tabular-nums text-foreground">{formatCompactCurrency(subtotal, currency)}</span>
+                <span className="font-medium tabular-nums text-foreground">
+                  {formatCompactCurrency(subtotal, currency)}
+                </span>
               </div>
               {!isSucursal && (
                 <div className="flex items-center justify-between">
-                  <span className="text-default-500">IVA {settings?.taxRate ?? 0}%</span>
-                  <span className="font-medium tabular-nums text-foreground">{formatCompactCurrency(tax, currency)}</span>
+                  <span className="text-default-500">
+                    IVA {settings?.taxRate ?? 0}%
+                  </span>
+                  <span className="font-medium tabular-nums text-foreground">
+                    {formatCompactCurrency(tax, currency)}
+                  </span>
                 </div>
               )}
             </div>
 
             <div className="flex items-end justify-between gap-3 border-t border-divider/70 pt-4">
-              <span className="text-base font-semibold text-foreground">Total</span>
+              <span className="text-base font-semibold text-foreground">
+                Total
+              </span>
               <span className="text-3xl font-semibold tracking-[-0.04em] tabular-nums text-primary">
                 {formatCompactCurrency(total, currency)}
               </span>
             </div>
 
             <div className="hidden space-y-2 lg:block">
-              {blockedReason && <p className="text-xs text-default-500">{blockedReason}</p>}
+              {blockedReason && (
+                <p className="text-xs text-default-500">{blockedReason}</p>
+              )}
               <button
                 className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3.5 text-sm font-semibold text-primary-foreground shadow-[0_16px_34px_rgba(217,119,6,0.35)] transition hover:opacity-90 disabled:opacity-50"
                 disabled={!canRegister}
-                onClick={handleRegisterSale}
                 type="button"
+                onClick={handleRegisterSale}
               >
-                {isCreating ? <Loader2 className="animate-spin" size={20} /> : <ShoppingCart size={20} strokeWidth={2.4} />}
+                {isCreating ? (
+                  <Loader2 className="animate-spin" size={20} />
+                ) : (
+                  <ShoppingCart size={20} strokeWidth={2.4} />
+                )}
                 {isCreating ? "Registrando..." : "Registrar venta"}
               </button>
             </div>
@@ -735,7 +901,11 @@ export default function NewOperationPage() {
       </div>
 
       <div className="mobile-chrome bottom-sheet-surface fixed bottom-[4.5rem] left-1/2 z-20 w-full max-w-md -translate-x-1/2 p-4 lg:hidden">
-        {blockedReason && <p className="mb-2 text-center text-xs text-default-500">{blockedReason}</p>}
+        {blockedReason && (
+          <p className="mb-2 text-center text-xs text-default-500">
+            {blockedReason}
+          </p>
+        )}
         <div className="flex items-center gap-3">
           <div className="min-w-0">
             <p className="text-xs text-default-500">Total</p>
@@ -746,29 +916,33 @@ export default function NewOperationPage() {
           <button
             className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3.5 text-sm font-semibold text-primary-foreground shadow-[0_16px_34px_rgba(217,119,6,0.35)] transition hover:opacity-90 disabled:opacity-50"
             disabled={!canRegister}
-            onClick={handleRegisterSale}
             type="button"
+            onClick={handleRegisterSale}
           >
-            {isCreating ? <Loader2 className="animate-spin" size={20} /> : <ShoppingCart size={20} strokeWidth={2.4} />}
+            {isCreating ? (
+              <Loader2 className="animate-spin" size={20} />
+            ) : (
+              <ShoppingCart size={20} strokeWidth={2.4} />
+            )}
             {isCreating ? "Registrando..." : "Registrar venta"}
           </button>
         </div>
       </div>
 
       <BarcodeScanner
+        error={scannerError}
         isOpen={showScanner}
+        setVideoContainer={setVideoContainer}
+        state={scannerState}
+        zoomRange={zoomRange}
+        zoomSupported={zoomSupported}
+        zoomValue={zoomValue}
         onClose={() => {
           setShowScanner(false);
           stopCameraScanner();
         }}
         onScan={() => {}}
-        setVideoContainer={setVideoContainer}
-        state={scannerState}
-        error={scannerError}
         onToggle={toggleCameraScanner}
-        zoomSupported={zoomSupported}
-        zoomRange={zoomRange}
-        zoomValue={zoomValue}
         onZoomChange={applyZoom}
       />
     </div>

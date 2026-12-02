@@ -11,13 +11,21 @@ import {
   Loader2,
 } from "lucide-react";
 import { Drawer, DrawerBody, DrawerContent } from "@heroui/drawer";
-
 import { BillOfMaterial, Product } from "@shared/types";
-import { useBillOfMaterials, UpdateBillOfMaterialPayload } from "@features/bill-of-materials/hooks/useBillOfMaterials";
+import {
+  useBillOfMaterials,
+  UpdateBillOfMaterialPayload,
+} from "@features/bill-of-materials/hooks/useBillOfMaterials";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { getErrorMessage } from "@shared/utils/errors";
 import { formatCurrency, formatCompactCurrency } from "@shared/utils/currency";
-import { getProductObj, getSupplyObj, calcBomCost, stockStatusColor } from "./bomHelpers";
+
+import {
+  getProductObj,
+  getSupplyObj,
+  calcBomCost,
+  stockStatusColor,
+} from "./bomHelpers";
 import { BomForm, bomToForm } from "./BomFormModal";
 
 // ── Produce form ──────────────────────────────────────────────────────
@@ -45,9 +53,12 @@ function ProduceView({
 
   const hasShortage = bom.ingredients.some((ing) => {
     const p = getProductObj(ing.product);
+
     if (p) return p.stock < ing.quantity * qty;
     const s = getSupplyObj(ing.supply);
+
     if (!s) return false;
+
     return s.currentStock < ing.quantity * qty;
   });
 
@@ -57,7 +68,9 @@ function ProduceView({
   };
 
   return (
-    <div className={`flex flex-col ${isDesktop ? "w-[480px]" : "h-full"} bg-content1`}>
+    <div
+      className={`flex flex-col ${isDesktop ? "w-[480px]" : "h-full"} bg-content1`}
+    >
       <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
         <div>
           <button
@@ -79,10 +92,15 @@ function ProduceView({
         </button>
       </div>
 
-      <form className="flex flex-1 flex-col gap-5 overflow-y-auto p-5" onSubmit={handleSubmit}>
+      <form
+        className="flex flex-1 flex-col gap-5 overflow-y-auto p-5"
+        onSubmit={handleSubmit}
+      >
         {/* Batch quantity */}
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-semibold text-default-500">CANTIDAD DE LOTES</label>
+          <label className="text-xs font-semibold text-default-500">
+            CANTIDAD DE LOTES
+          </label>
           <input
             className={inputCls}
             min="1"
@@ -99,7 +117,9 @@ function ProduceView({
 
         {/* Stock check */}
         <div className="flex flex-col gap-2">
-          <p className="text-xs font-semibold text-default-500">VERIFICACIÓN DE STOCK</p>
+          <p className="text-xs font-semibold text-default-500">
+            VERIFICACIÓN DE STOCK
+          </p>
           <div className="flex flex-col gap-1.5 rounded-xl border border-white/10 bg-content2 p-3">
             {bom.ingredients.map((ing, i) => {
               const p = getProductObj(ing.product);
@@ -107,14 +127,22 @@ function ProduceView({
               const name = p?.name || s?.name || "Insumo";
               const stock = p?.stock ?? s?.currentStock ?? 0;
               const unit = p?.unitOfMeasure || s?.unit || "unidad";
+
               if (!p && !s) return null;
               const needed = ing.quantity * qty;
               const ok = stock >= needed;
+
               return (
-                <div key={i} className="flex items-center justify-between gap-2 text-sm">
+                <div
+                  key={i}
+                  className="flex items-center justify-between gap-2 text-sm"
+                >
                   <div className="flex min-w-0 items-center gap-2">
                     {ok ? (
-                      <CheckCircle2 className="shrink-0 text-success" size={14} />
+                      <CheckCircle2
+                        className="shrink-0 text-success"
+                        size={14}
+                      />
                     ) : (
                       <AlertCircle className="shrink-0 text-danger" size={14} />
                     )}
@@ -123,7 +151,8 @@ function ProduceView({
                   <span
                     className={`shrink-0 text-xs font-semibold ${stockStatusColor(stock, needed)}`}
                   >
-                    {stock.toLocaleString("es-AR")} / {needed.toLocaleString("es-AR")} {unit}
+                    {stock.toLocaleString("es-AR")} /{" "}
+                    {needed.toLocaleString("es-AR")} {unit}
                   </span>
                 </div>
               );
@@ -139,7 +168,9 @@ function ProduceView({
 
         {/* Notes */}
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-semibold text-default-500">NOTAS (opcional)</label>
+          <label className="text-xs font-semibold text-default-500">
+            NOTAS (opcional)
+          </label>
           <input
             className={inputCls}
             placeholder="Observaciones de esta producción..."
@@ -190,8 +221,14 @@ export function BomDrawer({
   onUpdated: (r: BillOfMaterial) => void;
 }) {
   const { showToast } = useAppToast();
-  const { updateBillOfMaterial, deleteBillOfMaterial, produceBillOfMaterial, isUpdating, isDeleting, isProducing } =
-    useBillOfMaterials({ enabled: false });
+  const {
+    updateBillOfMaterial,
+    deleteBillOfMaterial,
+    produceBillOfMaterial,
+    isUpdating,
+    isDeleting,
+    isProducing,
+  } = useBillOfMaterials({ enabled: false });
   const [view, setView] = useState<DetailView>("detail");
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -201,7 +238,11 @@ export function BomDrawer({
 
   const handleProduce = async (batches: number, notes: string) => {
     try {
-      const result = await produceBillOfMaterial({ id: bom._id, data: { quantity: batches, notes } });
+      const result = await produceBillOfMaterial({
+        id: bom._id,
+        data: { quantity: batches, notes },
+      });
+
       showToast({
         variant: "success",
         message: `Producción confirmada: ${result.unitsProduced} unidad${result.unitsProduced !== 1 ? "es" : ""}`,
@@ -210,6 +251,7 @@ export function BomDrawer({
       onClose();
     } catch (err) {
       const msg = getErrorMessage(err, "Error al producir");
+
       showToast({ variant: "error", message: msg });
     }
   };
@@ -229,23 +271,39 @@ export function BomDrawer({
             quantity: parseFloat(r.quantity),
           })),
       };
-      const updated = await updateBillOfMaterial({ id: bom._id, data: payload });
-      showToast({ variant: "success", message: "Lista de Materiales actualizada" });
+      const updated = await updateBillOfMaterial({
+        id: bom._id,
+        data: payload,
+      });
+
+      showToast({
+        variant: "success",
+        message: "Lista de Materiales actualizada",
+      });
       onUpdated(updated);
       setView("detail");
     } catch (err) {
-      showToast({ variant: "error", message: getErrorMessage(err, "Error al actualizar") });
+      showToast({
+        variant: "error",
+        message: getErrorMessage(err, "Error al actualizar"),
+      });
     }
   };
 
   const handleDelete = async () => {
     try {
       await deleteBillOfMaterial(bom._id);
-      showToast({ variant: "success", message: "Lista de Materiales eliminada" });
+      showToast({
+        variant: "success",
+        message: "Lista de Materiales eliminada",
+      });
       onDeleted(bom._id);
       onClose();
     } catch (err) {
-      showToast({ variant: "error", message: getErrorMessage(err, "Error al eliminar") });
+      showToast({
+        variant: "error",
+        message: getErrorMessage(err, "Error al eliminar"),
+      });
     }
   };
 
@@ -259,8 +317,8 @@ export function BomDrawer({
     if (view === "produce") {
       return (
         <ProduceView
-          isDesktop={isDesktop}
           bom={bom}
+          isDesktop={isDesktop}
           submitting={isProducing}
           onBack={() => setView("detail")}
           onProduce={handleProduce}
@@ -271,8 +329,8 @@ export function BomDrawer({
     if (view === "edit") {
       return (
         <BomForm
-          isDesktop={isDesktop}
           initial={bomToForm(bom)}
+          isDesktop={isDesktop}
           mode="edit"
           products={products}
           submitting={isUpdating}
@@ -286,7 +344,9 @@ export function BomDrawer({
     const { batchCost, unitCost } = calcBomCost(bom);
 
     return (
-      <div className={`flex flex-col ${isDesktop ? "w-[480px]" : "h-full"} bg-content1`}>
+      <div
+        className={`flex flex-col ${isDesktop ? "w-[480px]" : "h-full"} bg-content1`}
+      >
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <div>
             <p className="text-base font-bold">{bom.name}</p>
@@ -350,24 +410,40 @@ export function BomDrawer({
               const unit = p?.unitOfMeasure || "";
               const needed = ing.quantity;
               const stockOk = stock >= needed;
-              const stockPct = stock > 0 ? Math.min(100, Math.round((stock / needed) * 100)) : 0;
-              const pres = ing.presentationId ? p?.presentations?.find((pr) => pr._id === ing.presentationId) : undefined;
+              const stockPct =
+                stock > 0
+                  ? Math.min(100, Math.round((stock / needed) * 100))
+                  : 0;
+              const pres = ing.presentationId
+                ? p?.presentations?.find((pr) => pr._id === ing.presentationId)
+                : undefined;
               const effectiveCost = pres?.cost ?? p?.costPrice ?? 0;
               const totalCost = needed * effectiveCost;
 
               return (
-                <div key={i} className="rounded-xl border border-divider/20 bg-content2/30 p-4 space-y-3">
+                <div
+                  key={i}
+                  className="rounded-xl border border-divider/20 bg-content2/30 p-4 space-y-3"
+                >
                   {/* Top: name + SKU */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <Package size={15} className="shrink-0 text-primary" />
+                      <Package className="shrink-0 text-primary" size={15} />
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-foreground truncate">{name}</p>
-                        {sku && <p className="text-[10px] text-default-400 font-mono">{sku}</p>}
+                        <p className="text-sm font-bold text-foreground truncate">
+                          {name}
+                        </p>
+                        {sku && (
+                          <p className="text-[10px] text-default-400 font-mono">
+                            {sku}
+                          </p>
+                        )}
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-sm font-bold text-foreground">{needed} {pres?.unitOfMeasure || unit}</p>
+                      <p className="text-sm font-bold text-foreground">
+                        {needed} {pres?.unitOfMeasure || unit}
+                      </p>
                       {pres && (
                         <p className="text-[10px] text-default-400">
                           = {needed} × {pres.equivalentQty} {unit} c/u
@@ -379,14 +455,17 @@ export function BomDrawer({
                   {/* Cost + Stock row */}
                   <div className="grid grid-cols-2 gap-3">
                     <div className="rounded-lg bg-content3/40 px-3 py-2">
-                      <p className="text-[10px] text-default-400 font-semibold uppercase tracking-wider">Costo</p>
+                      <p className="text-[10px] text-default-400 font-semibold uppercase tracking-wider">
+                        Costo
+                      </p>
                       {effectiveCost > 0 ? (
                         <>
                           <p className="text-sm font-bold text-primary">
                             {formatCompactCurrency(totalCost, currency)}
                           </p>
                           <p className="text-[10px] text-default-400">
-                            {formatCompactCurrency(effectiveCost, currency)} / {pres?.unitOfMeasure || unit}
+                            {formatCompactCurrency(effectiveCost, currency)} /{" "}
+                            {pres?.unitOfMeasure || unit}
                             {pres ? ` (${pres.name})` : ""}
                           </p>
                         </>
@@ -395,8 +474,12 @@ export function BomDrawer({
                       )}
                     </div>
                     <div className="rounded-lg bg-content3/40 px-3 py-2">
-                      <p className="text-[10px] text-default-400 font-semibold uppercase tracking-wider">Stock</p>
-                      <p className={`text-sm font-bold ${stockOk ? "text-success" : stock > 0 ? "text-warning" : "text-danger"}`}>
+                      <p className="text-[10px] text-default-400 font-semibold uppercase tracking-wider">
+                        Stock
+                      </p>
+                      <p
+                        className={`text-sm font-bold ${stockOk ? "text-success" : stock > 0 ? "text-warning" : "text-danger"}`}
+                      >
                         {stock} {pres?.unitOfMeasure || unit}
                       </p>
                       <div className="mt-1 h-1.5 w-full rounded-full bg-content3/60 overflow-hidden">
@@ -406,7 +489,9 @@ export function BomDrawer({
                         />
                       </div>
                       <p className="text-[10px] text-default-400 mt-0.5">
-                        {stock >= needed ? "Suficiente" : `Faltan ${(needed - stock).toLocaleString("es-AR")} ${pres?.unitOfMeasure || unit}`}
+                        {stock >= needed
+                          ? "Suficiente"
+                          : `Faltan ${(needed - stock).toLocaleString("es-AR")} ${pres?.unitOfMeasure || unit}`}
                       </p>
                     </div>
                   </div>
@@ -423,11 +508,15 @@ export function BomDrawer({
               </p>
               <div className="flex justify-between text-sm">
                 <span className="text-default-400">Por lote</span>
-                <span className="font-semibold">{formatCurrency(batchCost, currency)}</span>
+                <span className="font-semibold">
+                  {formatCurrency(batchCost, currency)}
+                </span>
               </div>
               <div className="mt-1 flex justify-between text-sm">
                 <span className="text-default-400">Por unidad</span>
-                <span className="font-bold text-primary">{formatCurrency(unitCost, currency)}</span>
+                <span className="font-bold text-primary">
+                  {formatCurrency(unitCost, currency)}
+                </span>
               </div>
             </div>
           )}
@@ -445,7 +534,9 @@ export function BomDrawer({
         {/* Delete confirm */}
         {confirmDelete && (
           <div className="border-t border-white/10 bg-danger/5 px-5 py-4">
-            <p className="mb-3 text-sm font-semibold text-danger">¿Eliminar esta lista de materiales?</p>
+            <p className="mb-3 text-sm font-semibold text-danger">
+              ¿Eliminar esta lista de materiales?
+            </p>
             <div className="flex gap-2">
               <button
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-danger py-2.5 text-xs font-bold text-white transition hover:bg-danger/90 disabled:opacity-50"
@@ -453,7 +544,11 @@ export function BomDrawer({
                 type="button"
                 onClick={handleDelete}
               >
-                {isDeleting ? <Loader2 className="animate-spin" size={14} /> : <Trash2 size={14} />}
+                {isDeleting ? (
+                  <Loader2 className="animate-spin" size={14} />
+                ) : (
+                  <Trash2 size={14} />
+                )}
                 Eliminar
               </button>
               <button
@@ -472,15 +567,31 @@ export function BomDrawer({
 
   if (isDesktop) {
     return (
-      <Drawer hideCloseButton isOpen={isOpen} placement="right" size="lg" onClose={handleClose}>
-        <DrawerContent>{() => <DrawerBody className="p-0">{content}</DrawerBody>}</DrawerContent>
+      <Drawer
+        hideCloseButton
+        isOpen={isOpen}
+        placement="right"
+        size="lg"
+        onClose={handleClose}
+      >
+        <DrawerContent>
+          {() => <DrawerBody className="p-0">{content}</DrawerBody>}
+        </DrawerContent>
       </Drawer>
     );
   }
 
   return (
-    <Drawer hideCloseButton isOpen={isOpen} placement="bottom" size="full" onClose={handleClose}>
-      <DrawerContent>{() => <DrawerBody className="p-0">{content}</DrawerBody>}</DrawerContent>
+    <Drawer
+      hideCloseButton
+      isOpen={isOpen}
+      placement="bottom"
+      size="full"
+      onClose={handleClose}
+    >
+      <DrawerContent>
+        {() => <DrawerBody className="p-0">{content}</DrawerBody>}
+      </DrawerContent>
     </Drawer>
   );
 }

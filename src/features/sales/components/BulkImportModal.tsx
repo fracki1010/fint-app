@@ -20,11 +20,8 @@ import {
   FileDown,
   AlertTriangle,
 } from "lucide-react";
-
 import { useBulkSalesImport } from "@features/sales/hooks/useBulkSalesImport";
 import { ImportStatus } from "@features/sales/stores/bulkImportStore";
-import { ImportPreviewTable } from "./ImportPreviewTable";
-import { ImportProgress } from "./ImportProgress";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import {
   exportFailedRows,
@@ -32,6 +29,9 @@ import {
   validateImportFile,
   readFileAsText,
 } from "@features/sales/utils/importExport";
+
+import { ImportPreviewTable } from "./ImportPreviewTable";
+import { ImportProgress } from "./ImportProgress";
 
 interface BulkImportModalProps {
   isOpen: boolean;
@@ -75,7 +75,10 @@ export function BulkImportModal({ isOpen, onClose }: BulkImportModalProps) {
     const result = parse();
 
     if (!result.success || result.rowCount === 0) {
-      setParseError("No se encontraron filas válidas. Verificá el formato del CSV.");
+      setParseError(
+        "No se encontraron filas válidas. Verificá el formato del CSV.",
+      );
+
       return;
     }
 
@@ -139,9 +142,13 @@ export function BulkImportModal({ isOpen, onClose }: BulkImportModalProps) {
 
   const handleExportFailed = useCallback(() => {
     try {
-      exportFailedRows(failedRows.length > 0 ? failedRows : validatedRows.filter(
-        (r) => r.status === "valid" && progress.failed > 0
-      ));
+      exportFailedRows(
+        failedRows.length > 0
+          ? failedRows
+          : validatedRows.filter(
+              (r) => r.status === "valid" && progress.failed > 0,
+            ),
+      );
       showToast({
         variant: "success",
         message: "Archivo de filas fallidas descargado.",
@@ -195,32 +202,38 @@ export function BulkImportModal({ isOpen, onClose }: BulkImportModalProps) {
     setIsDragging(false);
   }, []);
 
-  const handleDrop = useCallback(async (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
+  const handleDrop = useCallback(
+    async (e: React.DragEvent) => {
+      e.preventDefault();
+      setIsDragging(false);
 
-    const files = e.dataTransfer.files;
-    if (files.length === 0) return;
+      const files = e.dataTransfer.files;
 
-    const file = files[0];
-    const validation = validateImportFile(file);
+      if (files.length === 0) return;
 
-    if (!validation.valid) {
-      setParseError(validation.error || "Archivo inválido");
-      return;
-    }
+      const file = files[0];
+      const validation = validateImportFile(file);
 
-    try {
-      const content = await readFileAsText(file);
-      setRawText(content);
-      showToast({
-        variant: "success",
-        message: `Archivo "${file.name}" cargado. Presioná Continuar para validar.`,
-      });
-    } catch {
-      setParseError("Error al leer el archivo");
-    }
-  }, [setRawText, showToast]);
+      if (!validation.valid) {
+        setParseError(validation.error || "Archivo inválido");
+
+        return;
+      }
+
+      try {
+        const content = await readFileAsText(file);
+
+        setRawText(content);
+        showToast({
+          variant: "success",
+          message: `Archivo "${file.name}" cargado. Presioná Continuar para validar.`,
+        });
+      } catch {
+        setParseError("Error al leer el archivo");
+      }
+    },
+    [setRawText, showToast],
+  );
 
   const getStepContent = () => {
     switch (status) {
@@ -229,28 +242,28 @@ export function BulkImportModal({ isOpen, onClose }: BulkImportModalProps) {
       case "error":
         return (
           <InputStep
-            rawText={rawText}
-            onChange={setRawText}
-            onParse={handleParse}
-            onDownloadTemplate={handleDownloadTemplate}
-            isLoading={status === "parsing"}
             error={parseError || errorMessage}
             isDragging={isDragging}
-            onDragOver={handleDragOver}
+            isLoading={status === "parsing"}
+            rawText={rawText}
+            onChange={setRawText}
+            onDownloadTemplate={handleDownloadTemplate}
             onDragLeave={handleDragLeave}
+            onDragOver={handleDragOver}
             onDrop={handleDrop}
+            onParse={handleParse}
           />
         );
       case "validating":
       case "ready":
         return (
           <PreviewStep
-            rows={validatedRows}
-            validCount={validRowCount}
             invalidCount={invalidRowCount}
             isValidating={status === "validating"}
-            onImport={handleImport}
+            rows={validatedRows}
+            validCount={validRowCount}
             onBack={handleReset}
+            onImport={handleImport}
           />
         );
       case "importing":
@@ -258,11 +271,13 @@ export function BulkImportModal({ isOpen, onClose }: BulkImportModalProps) {
       case "complete":
         return (
           <CompleteStep
+            isRetrying={isRetrying}
             progress={progress}
+            onExportFailed={
+              progress.failed > 0 ? handleExportFailed : undefined
+            }
             onReset={handleReset}
             onRetry={progress.failed > 0 ? handleRetry : undefined}
-            onExportFailed={progress.failed > 0 ? handleExportFailed : undefined}
-            isRetrying={isRetrying}
           />
         );
       default:
@@ -272,14 +287,14 @@ export function BulkImportModal({ isOpen, onClose }: BulkImportModalProps) {
 
   return (
     <Modal
+      backdrop="blur"
+      hideCloseButton={status === "importing"}
       isOpen={isOpen}
+      scrollBehavior="inside"
+      size="3xl"
       onOpenChange={(open) => {
         if (!open) handleClose();
       }}
-      size="3xl"
-      scrollBehavior="inside"
-      backdrop="blur"
-      hideCloseButton={status === "importing"}
     >
       <ModalContent className="max-h-[90vh]">
         <ModalHeader className="flex flex-col gap-1 border-b border-divider/50">
@@ -297,9 +312,9 @@ export function BulkImportModal({ isOpen, onClose }: BulkImportModalProps) {
             </div>
             {status !== "importing" && (
               <button
-                onClick={handleClose}
-                className="flex h-8 w-8 items-center justify-center rounded-xl text-default-400 transition-colors hover:bg-content2 hover:text-foreground"
                 aria-label="Cerrar"
+                className="flex h-8 w-8 items-center justify-center rounded-xl text-default-400 transition-colors hover:bg-content2 hover:text-foreground"
+                onClick={handleClose}
               >
                 <X size={18} />
               </button>
@@ -355,8 +370,8 @@ export function BulkImportModal({ isOpen, onClose }: BulkImportModalProps) {
               </HeroButton>
               <HeroButton
                 color="primary"
-                onPress={handleParse}
                 isDisabled={!rawText.trim()}
+                onPress={handleParse}
               >
                 Continuar
                 <ArrowRight size={16} />
@@ -365,17 +380,17 @@ export function BulkImportModal({ isOpen, onClose }: BulkImportModalProps) {
           ) : status === "ready" || status === "validating" ? (
             <>
               <HeroButton
+                isDisabled={status === "validating"}
                 variant="flat"
                 onPress={handleReset}
-                isDisabled={status === "validating"}
               >
                 Volver
               </HeroButton>
               <HeroButton
                 color="primary"
-                onPress={handleImport}
-                isLoading={status === "validating"}
                 isDisabled={validRowCount === 0}
+                isLoading={status === "validating"}
+                onPress={handleImport}
               >
                 Importar {validRowCount > 0 && `(${validRowCount})`}
               </HeroButton>
@@ -384,9 +399,9 @@ export function BulkImportModal({ isOpen, onClose }: BulkImportModalProps) {
             <>
               {progress.failed > 0 && (
                 <HeroButton
+                  className="gap-2"
                   variant="flat"
                   onPress={handleExportFailed}
-                  className="gap-2"
                 >
                   <Download size={16} />
                   Descargar fallidas
@@ -456,18 +471,20 @@ function InputStep({
             ? "border-primary bg-primary/5"
             : "border-divider bg-content2/30"
         }`}
-        onDragOver={onDragOver}
         onDragLeave={onDragLeave}
+        onDragOver={onDragOver}
         onDrop={onDrop}
       >
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm text-default-600">
             <Upload size={16} />
-            <span className="font-medium">Pegá tu CSV o arrastrá un archivo</span>
+            <span className="font-medium">
+              Pegá tu CSV o arrastrá un archivo
+            </span>
           </div>
           <button
-            onClick={onDownloadTemplate}
             className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+            onClick={onDownloadTemplate}
           >
             <FileDown size={14} />
             Descargar plantilla
@@ -475,14 +492,14 @@ function InputStep({
         </div>
 
         <textarea
+          aria-label="Contenido CSV"
           className="corp-input min-h-[200px] w-full resize-none font-mono text-xs"
+          disabled={isLoading}
           placeholder={`fecha,cliente,producto,cantidad,precio_unitario,metodo_pago,notas
 15/01/2024,Juan Pérez,Producto A,2,100,Efectivo,Nota opcional
 16/01/2024,María García,1234567890123,1,,Tarjeta,`}
           value={rawText}
           onChange={(e) => onChange(e.target.value)}
-          disabled={isLoading}
-          aria-label="Contenido CSV"
         />
 
         {isDragging && (
@@ -493,7 +510,7 @@ function InputStep({
 
         {error && (
           <div className="mt-3 flex items-start gap-2 rounded-xl bg-danger/10 p-3 text-sm text-danger">
-            <AlertCircle size={16} className="mt-0.5 shrink-0" />
+            <AlertCircle className="mt-0.5 shrink-0" size={16} />
             <span>{error}</span>
           </div>
         )}
@@ -577,12 +594,12 @@ function PreviewStep({
       {/* Summary */}
       <div className="flex flex-wrap gap-3">
         <div className="flex items-center gap-2 rounded-xl bg-success/10 px-4 py-2 text-sm">
-          <CheckCircle2 size={16} className="text-success" />
+          <CheckCircle2 className="text-success" size={16} />
           <span className="font-medium text-success">{validCount} válidas</span>
         </div>
         {invalidCount > 0 && (
           <div className="flex items-center gap-2 rounded-xl bg-danger/10 px-4 py-2 text-sm">
-            <AlertCircle size={16} className="text-danger" />
+            <AlertCircle className="text-danger" size={16} />
             <span className="font-medium text-danger">
               {invalidCount} con errores
             </span>
@@ -622,9 +639,9 @@ function CompleteStep({
         }`}
       >
         {allSuccess ? (
-          <CheckCircle2 size={32} className="text-success" />
+          <CheckCircle2 className="text-success" size={32} />
         ) : (
-          <AlertTriangle size={32} className="text-warning" />
+          <AlertTriangle className="text-warning" size={32} />
         )}
       </div>
 
@@ -641,7 +658,9 @@ function CompleteStep({
       <div className="mt-6 flex w-full max-w-xs flex-col gap-3">
         <div className="flex justify-between rounded-xl bg-content2 p-3 text-sm">
           <span className="text-default-500">Importadas</span>
-          <span className="font-semibold text-success">{progress.succeeded}</span>
+          <span className="font-semibold text-success">
+            {progress.succeeded}
+          </span>
         </div>
         {hasFailures && (
           <div className="flex justify-between rounded-xl bg-content2 p-3 text-sm">
@@ -654,8 +673,8 @@ function CompleteStep({
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         {hasFailures && onExportFailed && (
           <button
-            onClick={onExportFailed}
             className="flex items-center gap-2 rounded-xl bg-content2 px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-content3"
+            onClick={onExportFailed}
           >
             <Download size={16} />
             Exportar fallidas
@@ -663,12 +682,12 @@ function CompleteStep({
         )}
         {hasFailures && onRetry && (
           <button
-            onClick={onRetry}
-            disabled={isRetrying}
             className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-600 disabled:opacity-50"
+            disabled={isRetrying}
+            onClick={onRetry}
           >
             {isRetrying ? (
-              <Loader2 size={16} className="animate-spin" />
+              <Loader2 className="animate-spin" size={16} />
             ) : (
               <RotateCcw size={16} />
             )}
@@ -677,8 +696,8 @@ function CompleteStep({
         )}
         {!hasFailures && (
           <button
-            onClick={onReset}
             className="flex items-center gap-2 rounded-xl bg-content2 px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-content3"
+            onClick={onReset}
           >
             <RotateCcw size={16} />
             Importar más

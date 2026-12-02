@@ -13,7 +13,6 @@ import {
   CreditCard,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-
 import { usePurchaseDashboard } from "@features/purchases/hooks/usePurchaseDashboard";
 import { useSettings } from "@features/settings/hooks/useSettings";
 import { formatCurrency } from "@shared/utils/currency";
@@ -36,7 +35,9 @@ function KpiCard({
   className?: string;
 }) {
   return (
-    <div className={`relative overflow-hidden rounded-2xl border border-divider/15 bg-gradient-to-br from-content1 to-content2/60 p-5 transition-all hover:shadow-md ${className}`}>
+    <div
+      className={`relative overflow-hidden rounded-2xl border border-divider/15 bg-gradient-to-br from-content1 to-content2/60 p-5 transition-all hover:shadow-md ${className}`}
+    >
       {accent && (
         <div className="absolute right-0 top-0 h-32 w-32 translate-x-8 -translate-y-8 rounded-full bg-blue-500/5" />
       )}
@@ -55,7 +56,9 @@ function KpiCard({
             <Icon size={16} />
           </div>
         </div>
-        <p className="mt-4 text-2xl font-bold font-mono text-foreground leading-none">{value}</p>
+        <p className="mt-4 text-2xl font-bold font-mono text-foreground leading-none">
+          {value}
+        </p>
         {sub && <p className="mt-2 text-xs text-default-500">{sub}</p>}
         {trend && (
           <div
@@ -102,12 +105,22 @@ function TrendChart({
           const pct = Math.round((totals[i] / max) * 100);
           const isLast = i === labels.length - 1;
           const isMax = totals[i] === max;
+
           return (
-            <div key={label} className="flex flex-1 flex-col items-center gap-2 h-full justify-end">
-              <span className={`text-[10px] font-mono font-bold transition-opacity ${
-                isLast || isMax ? "text-foreground opacity-100" : "text-default-400 opacity-0 group-hover:opacity-100"
-              }`}>
-                {totals[i] > 0 ? formatCurrency(totals[i], currency).replace(/\s/g, "") : ""}
+            <div
+              key={label}
+              className="flex flex-1 flex-col items-center gap-2 h-full justify-end"
+            >
+              <span
+                className={`text-[10px] font-mono font-bold transition-opacity ${
+                  isLast || isMax
+                    ? "text-foreground opacity-100"
+                    : "text-default-400 opacity-0 group-hover:opacity-100"
+                }`}
+              >
+                {totals[i] > 0
+                  ? formatCurrency(totals[i], currency).replace(/\s/g, "")
+                  : ""}
               </span>
               <div
                 className={`w-full rounded-lg transition-all duration-500 ease-out ${
@@ -119,9 +132,11 @@ function TrendChart({
                 }`}
                 style={{ height: `${Math.max(pct, totals[i] > 0 ? 6 : 0)}%` }}
               />
-              <span className={`text-[9px] font-bold ${
-                isLast ? "text-blue-500" : "text-default-400"
-              }`}>
+              <span
+                className={`text-[9px] font-bold ${
+                  isLast ? "text-blue-500" : "text-default-400"
+                }`}
+              >
                 {label}
               </span>
             </div>
@@ -148,11 +163,14 @@ function TopSuppliers({
         Top proveedores
       </div>
       {suppliers.length === 0 ? (
-        <p className="py-8 text-center text-sm text-default-400">Sin datos de proveedores</p>
+        <p className="py-8 text-center text-sm text-default-400">
+          Sin datos de proveedores
+        </p>
       ) : (
         <div className="space-y-3">
           {suppliers.map((s, i) => {
             const pct = Math.round((s.total / max) * 100);
+
             return (
               <div key={s.supplierId} className="group">
                 <div className="flex items-center justify-between mb-1.5">
@@ -160,7 +178,9 @@ function TopSuppliers({
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-default-100 text-[10px] font-bold text-default-500">
                       {i + 1}
                     </span>
-                    <span className="text-sm font-semibold text-foreground truncate">{s.name}</span>
+                    <span className="text-sm font-semibold text-foreground truncate">
+                      {s.name}
+                    </span>
                   </div>
                   <span className="text-xs font-bold font-mono text-default-500 ml-3 shrink-0">
                     {formatCurrency(s.total, currency)}
@@ -181,19 +201,38 @@ function TopSuppliers({
   );
 }
 
-function StatusBreakdown({
-  breakdown,
-}: {
-  breakdown: Record<string, number>;
-}) {
+function StatusBreakdown({ breakdown }: { breakdown: Record<string, number> }) {
   const STATUS_CONFIG = [
-    { key: "RECEIVED", label: "Recibidas", color: "bg-emerald-500", bar: "bg-emerald-500" },
-    { key: "CONFIRMED", label: "Confirmadas", color: "bg-blue-500", bar: "bg-blue-500" },
-    { key: "DRAFT", label: "Borrador", color: "bg-amber-400", bar: "bg-amber-400" },
-    { key: "CANCELLED", label: "Canceladas", color: "bg-red-500", bar: "bg-red-500" },
+    {
+      key: "RECEIVED",
+      label: "Recibidas",
+      color: "bg-emerald-500",
+      bar: "bg-emerald-500",
+    },
+    {
+      key: "CONFIRMED",
+      label: "Confirmadas",
+      color: "bg-blue-500",
+      bar: "bg-blue-500",
+    },
+    {
+      key: "DRAFT",
+      label: "Borrador",
+      color: "bg-amber-400",
+      bar: "bg-amber-400",
+    },
+    {
+      key: "CANCELLED",
+      label: "Canceladas",
+      color: "bg-red-500",
+      bar: "bg-red-500",
+    },
   ];
 
-  const total = STATUS_CONFIG.reduce((sum, s) => sum + (breakdown[s.key] || 0), 0);
+  const total = STATUS_CONFIG.reduce(
+    (sum, s) => sum + (breakdown[s.key] || 0),
+    0,
+  );
 
   return (
     <div className="rounded-2xl border border-divider/15 bg-gradient-to-br from-content1 to-content2/40 p-5">
@@ -206,7 +245,9 @@ function StatusBreakdown({
         <div className="mb-4 flex h-2.5 overflow-hidden rounded-full bg-default-100">
           {STATUS_CONFIG.map((s) => {
             const pct = Math.round(((breakdown[s.key] || 0) / total) * 100);
+
             if (pct === 0) return null;
+
             return (
               <div
                 key={s.key}
@@ -222,6 +263,7 @@ function StatusBreakdown({
         {STATUS_CONFIG.map((s) => {
           const count = breakdown[s.key] || 0;
           const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+
           return (
             <div key={s.key} className="flex items-center justify-between py-1">
               <div className="flex items-center gap-2.5">
@@ -229,9 +271,13 @@ function StatusBreakdown({
                 <span className="text-sm text-default-500">{s.label}</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <span className="text-sm font-bold text-foreground">{count}</span>
+                <span className="text-sm font-bold text-foreground">
+                  {count}
+                </span>
                 {total > 0 && (
-                  <span className="text-[11px] font-mono text-default-400 min-w-[36px] text-right">{pct}%</span>
+                  <span className="text-[11px] font-mono text-default-400 min-w-[36px] text-right">
+                    {pct}%
+                  </span>
                 )}
               </div>
             </div>
@@ -251,16 +297,23 @@ export default function PurchasesDashboard() {
     return <FinancialSkeleton />;
   }
 
-  const spendDiff = data.lastMonthSpend > 0
-    ? ((data.thisMonthSpend - data.lastMonthSpend) / data.lastMonthSpend) * 100
-    : null;
+  const spendDiff =
+    data.lastMonthSpend > 0
+      ? ((data.thisMonthSpend - data.lastMonthSpend) / data.lastMonthSpend) *
+        100
+      : null;
 
-  const spendTrend = spendDiff === null
-    ? undefined
-    : {
-        direction: (Math.abs(spendDiff) < 1 ? "neutral" : spendDiff > 0 ? "up" : "down") as "up" | "down" | "neutral",
-        label: `${spendDiff > 0 ? "+" : ""}${spendDiff.toFixed(1)}% vs mes anterior`,
-      };
+  const spendTrend =
+    spendDiff === null
+      ? undefined
+      : {
+          direction: (Math.abs(spendDiff) < 1
+            ? "neutral"
+            : spendDiff > 0
+              ? "up"
+              : "down") as "up" | "down" | "neutral",
+          label: `${spendDiff > 0 ? "+" : ""}${spendDiff.toFixed(1)}% vs mes anterior`,
+        };
 
   return (
     <div className="mx-auto max-w-2xl space-y-5 lg:max-w-4xl">
@@ -269,56 +322,68 @@ export default function PurchasesDashboard() {
           <TrendingUp size={18} />
         </div>
         <div>
-          <h1 className="text-xl font-bold text-foreground">Dashboard de Compras</h1>
-          <p className="text-sm text-default-500">Resumen de costos e inventario</p>
+          <h1 className="text-xl font-bold text-foreground">
+            Dashboard de Compras
+          </h1>
+          <p className="text-sm text-default-500">
+            Resumen de costos e inventario
+          </p>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <KpiCard
-          label="Gasto este mes"
-          value={formatCurrency(data.thisMonthSpend, currency)}
-          sub={`Mes anterior: ${formatCurrency(data.lastMonthSpend, currency)}`}
-          icon={ShoppingCart}
-          trend={spendTrend}
           accent
+          icon={ShoppingCart}
+          label="Gasto este mes"
+          sub={`Mes anterior: ${formatCurrency(data.lastMonthSpend, currency)}`}
+          trend={spendTrend}
+          value={formatCurrency(data.thisMonthSpend, currency)}
         />
         <KpiCard
-          label="Pendientes"
-          value={String(data.pendingCount)}
-          sub="órdenes confirmadas"
           icon={Package}
+          label="Pendientes"
+          sub="órdenes confirmadas"
+          value={String(data.pendingCount)}
         />
         <KpiCard
-          label="Valor inventario"
-          value={formatCurrency(data.inventoryValue, currency)}
-          sub="stock × costo referencia"
           icon={Wallet}
+          label="Valor inventario"
+          sub="stock × costo referencia"
+          value={formatCurrency(data.inventoryValue, currency)}
         />
         <KpiCard
-          label="Stock bajo"
-          value={String(data.lowStockCount)}
-          sub="insumos bajo mínimo"
-          icon={TriangleAlert}
           accent={data.lowStockCount > 0}
           className={data.lowStockCount > 0 ? "border-amber-400/30" : ""}
+          icon={TriangleAlert}
+          label="Stock bajo"
+          sub="insumos bajo mínimo"
+          value={String(data.lowStockCount)}
         />
-        <Link to="/supplier-account" className="block">
+        <Link className="block" to="/supplier-account">
           <KpiCard
-            label="Cuentas por pagar"
-            value={formatCurrency(data.totalPayables, currency)}
-            sub="saldo deudor proveedores"
-            icon={CreditCard}
             accent={data.totalPayables > 0}
-            className={data.totalPayables > 0 ? "border-danger/30 hover:border-danger/50" : "hover:border-primary/30"}
+            className={
+              data.totalPayables > 0
+                ? "border-danger/30 hover:border-danger/50"
+                : "hover:border-primary/30"
+            }
+            icon={CreditCard}
+            label="Cuentas por pagar"
+            sub="saldo deudor proveedores"
+            value={formatCurrency(data.totalPayables, currency)}
           />
         </Link>
       </div>
 
-      <TrendChart labels={data.trend.labels} totals={data.trend.totals} currency={currency} />
+      <TrendChart
+        currency={currency}
+        labels={data.trend.labels}
+        totals={data.trend.totals}
+      />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <TopSuppliers suppliers={data.topSuppliers} currency={currency} />
+        <TopSuppliers currency={currency} suppliers={data.topSuppliers} />
         <StatusBreakdown breakdown={data.statusBreakdown} />
       </div>
     </div>

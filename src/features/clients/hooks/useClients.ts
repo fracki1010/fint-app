@@ -4,7 +4,6 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-
 import api from "@shared/api/axios";
 import {
   Client,
@@ -238,9 +237,15 @@ export function useAllocatePayment(clientId?: string) {
     onSuccess: () => {
       // Invalidate client account queries
       if (clientId) {
-        queryClient.invalidateQueries({ queryKey: ["client", clientId, "account"] });
-        queryClient.invalidateQueries({ queryKey: ["client", clientId, "balance"] });
-        queryClient.invalidateQueries({ queryKey: ["client", clientId, "pending-charges"] });
+        queryClient.invalidateQueries({
+          queryKey: ["client", clientId, "account"],
+        });
+        queryClient.invalidateQueries({
+          queryKey: ["client", clientId, "balance"],
+        });
+        queryClient.invalidateQueries({
+          queryKey: ["client", clientId, "pending-charges"],
+        });
         queryClient.invalidateQueries({ queryKey: ["client", clientId] });
       }
     },

@@ -35,7 +35,10 @@ export default function SaleSuccessScreen({
 
   // One short tap on devices that support it; silent everywhere else.
   useEffect(() => {
-    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+    if (
+      typeof navigator !== "undefined" &&
+      typeof navigator.vibrate === "function"
+    ) {
       navigator.vibrate(30);
     }
   }, []);
@@ -43,7 +46,11 @@ export default function SaleSuccessScreen({
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-background px-6 pb-24 text-center">
       <div className="sale-check-ring mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-success/15">
-        <svg aria-hidden="true" className="h-11 w-11 text-success" viewBox="0 0 48 48">
+        <svg
+          aria-hidden="true"
+          className="h-11 w-11 text-success"
+          viewBox="0 0 48 48"
+        >
           <path
             className="sale-check-mark"
             d="M14 25 L21 32 L34 18"
@@ -84,15 +91,15 @@ export default function SaleSuccessScreen({
       <div className="sale-fade-up mt-6 flex gap-3">
         <button
           className="rounded-2xl bg-primary px-6 py-3 text-sm font-bold text-white shadow-lg shadow-primary/25 transition active:scale-95"
-          onClick={onNewSale}
           type="button"
+          onClick={onNewSale}
         >
           Nueva venta
         </button>
         <button
           className="rounded-2xl border border-divider px-6 py-3 text-sm font-semibold text-default-600 transition active:scale-95"
-          onClick={onGoHome}
           type="button"
+          onClick={onGoHome}
         >
           Volver al inicio
         </button>

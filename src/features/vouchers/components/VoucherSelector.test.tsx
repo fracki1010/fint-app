@@ -1,8 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
+
 import { VoucherSelector } from "./VoucherSelector";
-import { VoucherType } from "../types/voucher";
-import * as voucherUtils from "../utils/voucherUtils";
 
 // Mock the tooltip component
 vi.mock("@heroui/tooltip", () => ({
@@ -19,10 +18,10 @@ describe("VoucherSelector", () => {
   it("renders all three voucher type checkboxes", () => {
     render(
       <VoucherSelector
+        paymentStatus="Pendiente"
         selectedTypes={[]}
         onChange={mockOnChange}
-        paymentStatus="Pendiente"
-      />
+      />,
     );
 
     expect(screen.getByText("Factura")).toBeInTheDocument();
@@ -33,55 +32,74 @@ describe("VoucherSelector", () => {
   it("renders with correct labels and descriptions", () => {
     render(
       <VoucherSelector
+        paymentStatus="Pendiente"
         selectedTypes={[]}
         onChange={mockOnChange}
-        paymentStatus="Pendiente"
-      />
+      />,
     );
 
     expect(screen.getByText("Generar comprobantes")).toBeInTheDocument();
-    expect(screen.getByText("Documento fiscal con datos completos del cliente y negocio")).toBeInTheDocument();
-    expect(screen.getByText("Comprobante de entrega con cantidades (sin precios)")).toBeInTheDocument();
-    expect(screen.getByText("Comprobante de pago - solo para órdenes pagadas")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Documento fiscal con datos completos del cliente y negocio",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Comprobante de entrega con cantidades (sin precios)"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Comprobante de pago - solo para órdenes pagadas"),
+    ).toBeInTheDocument();
   });
 
   it("disables receipt checkbox when order is not paid", () => {
     render(
       <VoucherSelector
+        paymentStatus="Pendiente"
         selectedTypes={[]}
         onChange={mockOnChange}
-        paymentStatus="Pendiente"
-      />
+      />,
     );
 
-    const receiptElement = screen.getByText("Recibo").closest("[class*='cursor-not-allowed']");
+    const receiptElement = screen
+      .getByText("Recibo")
+      .closest("[class*='cursor-not-allowed']");
+
     expect(receiptElement).toBeInTheDocument();
-    expect(screen.getByText("Solo disponible para órdenes pagadas")).toBeInTheDocument();
+    expect(
+      screen.getByText("Solo disponible para órdenes pagadas"),
+    ).toBeInTheDocument();
   });
 
   it("enables receipt checkbox when order is paid", () => {
     render(
       <VoucherSelector
+        paymentStatus="Pagado"
         selectedTypes={[]}
         onChange={mockOnChange}
-        paymentStatus="Pagado"
-      />
+      />,
     );
 
-    const receiptWarning = screen.queryByText("Solo disponible para órdenes pagadas");
+    const receiptWarning = screen.queryByText(
+      "Solo disponible para órdenes pagadas",
+    );
+
     expect(receiptWarning).not.toBeInTheDocument();
   });
 
   it("calls onChange when clicking on a voucher type", () => {
     render(
       <VoucherSelector
+        paymentStatus="Pendiente"
         selectedTypes={[]}
         onChange={mockOnChange}
-        paymentStatus="Pendiente"
-      />
+      />,
     );
 
-    const invoiceCheckbox = screen.getByText("Factura").closest("[class*='cursor-pointer']");
+    const invoiceCheckbox = screen
+      .getByText("Factura")
+      .closest("[class*='cursor-pointer']");
+
     fireEvent.click(invoiceCheckbox!);
 
     expect(mockOnChange).toHaveBeenCalledWith(["invoice"]);
@@ -90,14 +108,17 @@ describe("VoucherSelector", () => {
   it("calls onChange with selected types when toggling", () => {
     const { rerender } = render(
       <VoucherSelector
+        paymentStatus="Pagado"
         selectedTypes={["invoice"]}
         onChange={mockOnChange}
-        paymentStatus="Pagado"
-      />
+      />,
     );
 
     // Click on delivery_note to add it
-    const deliveryNoteCheckbox = screen.getByText("Remito").closest("[class*='cursor-pointer']");
+    const deliveryNoteCheckbox = screen
+      .getByText("Remito")
+      .closest("[class*='cursor-pointer']");
+
     fireEvent.click(deliveryNoteCheckbox!);
 
     expect(mockOnChange).toHaveBeenCalledWith(["invoice", "delivery_note"]);
@@ -105,15 +126,18 @@ describe("VoucherSelector", () => {
     // Rerender with updated selection
     rerender(
       <VoucherSelector
+        paymentStatus="Pagado"
         selectedTypes={["invoice", "delivery_note"]}
         onChange={mockOnChange}
-        paymentStatus="Pagado"
-      />
+      />,
     );
 
     // Click on invoice to remove it
     mockOnChange.mockClear();
-    const invoiceCheckbox = screen.getByText("Factura").closest("[class*='cursor-pointer']");
+    const invoiceCheckbox = screen
+      .getByText("Factura")
+      .closest("[class*='cursor-pointer']");
+
     fireEvent.click(invoiceCheckbox!);
 
     expect(mockOnChange).toHaveBeenCalledWith(["delivery_note"]);
@@ -122,13 +146,16 @@ describe("VoucherSelector", () => {
   it("does not call onChange when clicking disabled receipt for unpaid order", () => {
     render(
       <VoucherSelector
+        paymentStatus="Pendiente"
         selectedTypes={[]}
         onChange={mockOnChange}
-        paymentStatus="Pendiente"
-      />
+      />,
     );
 
-    const receiptCheckbox = screen.getByText("Recibo").closest("[class*='cursor-not-allowed']");
+    const receiptCheckbox = screen
+      .getByText("Recibo")
+      .closest("[class*='cursor-not-allowed']");
+
     fireEvent.click(receiptCheckbox!);
 
     expect(mockOnChange).not.toHaveBeenCalled();
@@ -137,17 +164,19 @@ describe("VoucherSelector", () => {
   it("disables all checkboxes when disabled prop is true", () => {
     render(
       <VoucherSelector
+        disabled={true}
+        paymentStatus="Pagado"
         selectedTypes={[]}
         onChange={mockOnChange}
-        paymentStatus="Pagado"
-        disabled={true}
-      />
+      />,
     );
 
     // All checkboxes should have disabled styling
     const checkboxes = screen.getAllByText(/Factura|Remito|Recibo/);
+
     checkboxes.forEach((checkbox) => {
       const parent = checkbox.closest("[class*='cursor-not-allowed']");
+
       expect(parent).toBeInTheDocument();
     });
   });
@@ -155,10 +184,10 @@ describe("VoucherSelector", () => {
   it("shows selected count in header", () => {
     render(
       <VoucherSelector
+        paymentStatus="Pagado"
         selectedTypes={["invoice", "delivery_note"]}
         onChange={mockOnChange}
-        paymentStatus="Pagado"
-      />
+      />,
     );
 
     expect(screen.getByText("2 seleccionado(s)")).toBeInTheDocument();
@@ -167,10 +196,10 @@ describe("VoucherSelector", () => {
   it("shows selected badge on selected items", () => {
     render(
       <VoucherSelector
+        paymentStatus="Pagado"
         selectedTypes={["invoice"]}
         onChange={mockOnChange}
-        paymentStatus="Pagado"
-      />
+      />,
     );
 
     expect(screen.getByText("Seleccionado")).toBeInTheDocument();
@@ -179,25 +208,30 @@ describe("VoucherSelector", () => {
   it("shows empty state message when no vouchers selected", () => {
     render(
       <VoucherSelector
+        paymentStatus="Pagado"
         selectedTypes={[]}
         onChange={mockOnChange}
-        paymentStatus="Pagado"
-      />
+      />,
     );
 
-    expect(screen.getByText("No se generarán comprobantes para esta venta")).toBeInTheDocument();
+    expect(
+      screen.getByText("No se generarán comprobantes para esta venta"),
+    ).toBeInTheDocument();
   });
 
   it("allows selecting receipt when payment status is Pagado", () => {
     render(
       <VoucherSelector
+        paymentStatus="Pagado"
         selectedTypes={[]}
         onChange={mockOnChange}
-        paymentStatus="Pagado"
-      />
+      />,
     );
 
-    const receiptCheckbox = screen.getByText("Recibo").closest("[class*='cursor-pointer']");
+    const receiptCheckbox = screen
+      .getByText("Recibo")
+      .closest("[class*='cursor-pointer']");
+
     fireEvent.click(receiptCheckbox!);
 
     expect(mockOnChange).toHaveBeenCalledWith(["receipt"]);
@@ -206,20 +240,20 @@ describe("VoucherSelector", () => {
   it("syncs local state when props change", () => {
     const { rerender } = render(
       <VoucherSelector
+        paymentStatus="Pagado"
         selectedTypes={["invoice"]}
         onChange={mockOnChange}
-        paymentStatus="Pagado"
-      />
+      />,
     );
 
     expect(screen.getByText("1 seleccionado(s)")).toBeInTheDocument();
 
     rerender(
       <VoucherSelector
+        paymentStatus="Pagado"
         selectedTypes={["invoice", "delivery_note", "receipt"]}
         onChange={mockOnChange}
-        paymentStatus="Pagado"
-      />
+      />,
     );
 
     expect(screen.getByText("3 seleccionado(s)")).toBeInTheDocument();
@@ -228,11 +262,11 @@ describe("VoucherSelector", () => {
   it("applies custom className", () => {
     const { container } = render(
       <VoucherSelector
+        className="custom-class"
+        paymentStatus="Pagado"
         selectedTypes={[]}
         onChange={mockOnChange}
-        paymentStatus="Pagado"
-        className="custom-class"
-      />
+      />,
     );
 
     expect(container.firstChild).toHaveClass("custom-class");

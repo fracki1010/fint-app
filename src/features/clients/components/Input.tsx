@@ -33,17 +33,20 @@ export function Input({
       )}
       <div className="relative">
         {Icon && (
-          <Icon size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-default-400" />
+          <Icon
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-default-400"
+            size={16}
+          />
         )}
         <input
-          type={type}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          disabled={disabled}
           className={`corp-input w-full ${Icon ? "pl-11" : "px-4"} py-3 text-sm transition-all duration-200 ${
             error ? "border-danger/50 focus:border-danger" : ""
           }`}
+          disabled={disabled}
+          placeholder={placeholder}
+          type={type}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
         />
       </div>
       {error && <p className="mt-1.5 text-xs text-danger">{error}</p>}

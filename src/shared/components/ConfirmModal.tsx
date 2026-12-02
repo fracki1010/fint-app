@@ -1,5 +1,11 @@
 import { Button } from "@heroui/button";
-import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter } from "@heroui/modal";
+import {
+  Modal,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+} from "@heroui/modal";
 
 interface ConfirmModalProps {
   open: boolean;
@@ -25,20 +31,26 @@ export function ConfirmModal({
   loading = false,
 }: ConfirmModalProps) {
   return (
-    <Modal isOpen={open} onClose={onCancel} placement="center">
+    <Modal isOpen={open} placement="center" onClose={onCancel}>
       <ModalContent>
         <ModalHeader className="text-base font-bold">{title}</ModalHeader>
         <ModalBody>
           <p className="text-sm text-default-500">{message}</p>
         </ModalBody>
         <ModalFooter>
-          <Button variant="flat" onPress={onCancel} isDisabled={loading}>
+          <Button isDisabled={loading} variant="flat" onPress={onCancel}>
             {cancelLabel}
           </Button>
           <Button
-            color={variant === "danger" ? "danger" : variant === "warning" ? "warning" : "primary"}
-            onPress={onConfirm}
+            color={
+              variant === "danger"
+                ? "danger"
+                : variant === "warning"
+                  ? "warning"
+                  : "primary"
+            }
             isLoading={loading}
+            onPress={onConfirm}
           >
             {confirmLabel}
           </Button>

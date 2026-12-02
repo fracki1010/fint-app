@@ -1,12 +1,12 @@
 import { SkeletonPanel } from "@shared/components/skeleton/primitives";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { 
-  Wallet, 
-  AlertCircle, 
+import {
+  Wallet,
+  AlertCircle,
   ChevronRight,
   Clock,
-  AlertTriangle
+  AlertTriangle,
 } from "lucide-react";
 import { ReceivablesSummary } from "@shared/types";
 import { formatCurrency, formatCompactCurrency } from "@shared/utils/currency";
@@ -25,7 +25,11 @@ const AGING_BUCKET_COLORS: Record<string, string> = {
   "90+": "bg-red-900",
 };
 
-export function ReceivablesSummaryCard({ data, currency, loading }: ReceivablesSummaryCardProps) {
+export function ReceivablesSummaryCard({
+  data,
+  currency,
+  loading,
+}: ReceivablesSummaryCardProps) {
   const [showDetails, setShowDetails] = useState(false);
 
   if (loading) {
@@ -43,7 +47,9 @@ export function ReceivablesSummaryCard({ data, currency, loading }: ReceivablesS
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-content2/50">
             <Wallet className="text-default-400" size={28} />
           </div>
-          <p className="mt-3 text-sm text-default-500">No hay datos disponibles</p>
+          <p className="mt-3 text-sm text-default-500">
+            No hay datos disponibles
+          </p>
         </div>
       </div>
     );
@@ -75,9 +81,9 @@ export function ReceivablesSummaryCard({ data, currency, loading }: ReceivablesS
             </span>
           )}
         </div>
-        <Link 
-          to="/client-account"
+        <Link
           className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+          to="/client-account"
         >
           Ver cuentas
           <ChevronRight size={14} />
@@ -86,9 +92,11 @@ export function ReceivablesSummaryCard({ data, currency, loading }: ReceivablesS
 
       {/* Main Amount */}
       <div className="mb-4 flex items-center gap-3">
-        <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${
-          hasOverdue ? "bg-warning/10" : "bg-success/10"
-        }`}>
+        <div
+          className={`flex h-12 w-12 items-center justify-center rounded-2xl ${
+            hasOverdue ? "bg-warning/10" : "bg-success/10"
+          }`}
+        >
           {hasOverdue ? (
             <AlertCircle className="text-warning" size={24} />
           ) : (
@@ -109,7 +117,9 @@ export function ReceivablesSummaryCard({ data, currency, loading }: ReceivablesS
       {summary.totalReceivables > 0 && (
         <div className="mb-4">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs text-default-500">Distribución por antigüedad</span>
+            <span className="text-xs text-default-500">
+              Distribución por antigüedad
+            </span>
             {hasOverdue && (
               <span className="text-xs font-semibold text-danger">
                 {formatCurrency(summary.overdueAmount, currency)} vencido
@@ -119,6 +129,7 @@ export function ReceivablesSummaryCard({ data, currency, loading }: ReceivablesS
           <div className="h-3 w-full overflow-hidden rounded-full bg-content2 flex">
             {Object.entries(bucketPercentages).map(([bucket, percentage]) => {
               if (percentage <= 0) return null;
+
               return (
                 <div
                   key={bucket}
@@ -135,7 +146,9 @@ export function ReceivablesSummaryCard({ data, currency, loading }: ReceivablesS
               .filter(([, value]) => value > 0)
               .map(([bucket, value]) => (
                 <div key={bucket} className="flex items-center gap-1">
-                  <div className={`h-2 w-2 rounded-full ${AGING_BUCKET_COLORS[bucket]}`} />
+                  <div
+                    className={`h-2 w-2 rounded-full ${AGING_BUCKET_COLORS[bucket]}`}
+                  />
                   <span className="text-[10px] text-default-500">
                     {bucket === "current" ? "Al día" : bucket}:
                   </span>
@@ -149,16 +162,20 @@ export function ReceivablesSummaryCard({ data, currency, loading }: ReceivablesS
       )}
 
       {/* Expandable Details */}
-      {((topOverdueClients && topOverdueClients.length > 0) || (creditAlerts && creditAlerts.length > 0)) && (
+      {((topOverdueClients && topOverdueClients.length > 0) ||
+        (creditAlerts && creditAlerts.length > 0)) && (
         <>
           <button
-            onClick={() => setShowDetails(!showDetails)}
             className="flex w-full items-center justify-between rounded-xl bg-content2/50 px-3 py-2 text-xs font-semibold text-default-600 hover:bg-content2 transition"
+            onClick={() => setShowDetails(!showDetails)}
           >
             <span>Detalles</span>
             <span className="flex items-center gap-1">
               {showDetails ? "Ocultar" : "Ver más"}
-              <ChevronRight size={14} className={`transition-transform ${showDetails ? "rotate-90" : ""}`} />
+              <ChevronRight
+                className={`transition-transform ${showDetails ? "rotate-90" : ""}`}
+                size={14}
+              />
             </span>
           </button>
 
@@ -173,7 +190,7 @@ export function ReceivablesSummaryCard({ data, currency, loading }: ReceivablesS
                   </h4>
                   <div className="space-y-1">
                     {topOverdueClients.slice(0, 3).map((client) => (
-                      <div 
+                      <div
                         key={client.clientId}
                         className="flex items-center justify-between rounded-lg bg-content2/30 px-3 py-2"
                       >
@@ -182,11 +199,15 @@ export function ReceivablesSummaryCard({ data, currency, loading }: ReceivablesS
                             {client.clientName}
                           </p>
                           <p className="text-[10px] text-default-500">
-                            {client.daysOverdue} días · {client.overdueCount} facturas
+                            {client.daysOverdue} días · {client.overdueCount}{" "}
+                            facturas
                           </p>
                         </div>
                         <span className="text-sm font-bold text-danger">
-                          {formatCompactCurrency(client.overdueAmount, currency)}
+                          {formatCompactCurrency(
+                            client.overdueAmount,
+                            currency,
+                          )}
                         </span>
                       </div>
                     ))}
@@ -203,7 +224,7 @@ export function ReceivablesSummaryCard({ data, currency, loading }: ReceivablesS
                   </h4>
                   <div className="space-y-1">
                     {creditAlerts.slice(0, 3).map((alert) => (
-                      <div 
+                      <div
                         key={alert.clientId}
                         className="flex items-center justify-between rounded-lg bg-danger/5 px-3 py-2"
                       >
@@ -212,13 +233,21 @@ export function ReceivablesSummaryCard({ data, currency, loading }: ReceivablesS
                             {alert.clientName}
                           </p>
                           <p className="text-[10px] text-default-500">
-                            {alert.utilizationPercentage.toFixed(0)}% de límite usado
+                            {alert.utilizationPercentage.toFixed(0)}% de límite
+                            usado
                           </p>
                         </div>
-                        <span className={`text-sm font-bold ${
-                          alert.status === "over_limit" ? "text-danger" : "text-warning"
-                        }`}>
-                          {formatCompactCurrency(alert.currentBalance, currency)}
+                        <span
+                          className={`text-sm font-bold ${
+                            alert.status === "over_limit"
+                              ? "text-danger"
+                              : "text-warning"
+                          }`}
+                        >
+                          {formatCompactCurrency(
+                            alert.currentBalance,
+                            currency,
+                          )}
                         </span>
                       </div>
                     ))}

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
 
@@ -27,7 +27,10 @@ vi.mock("@features/sales/hooks/useCreatePaymentPreference", () => ({
 }));
 
 import { useSettings } from "@features/settings/hooks/useSettings";
-import { useTenantPlan, useActivateComplements } from "@features/superadmin/hooks/useTenantPlan";
+import {
+  useTenantPlan,
+  useActivateComplements,
+} from "@features/superadmin/hooks/useTenantPlan";
 import { useCreatePaymentPreference } from "@features/sales/hooks/useCreatePaymentPreference";
 
 import CompanyPage from "./CompanyPage";
@@ -36,6 +39,7 @@ const createWrapper = () => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
+
   return ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
@@ -46,7 +50,14 @@ describe("CompanyPage", () => {
     vi.clearAllMocks();
 
     (useSettings as any).mockReturnValue({
-      settings: { storeName: "Test Store", taxId: "", fiscalCondition: "", address: "", phone: "", email: "" },
+      settings: {
+        storeName: "Test Store",
+        taxId: "",
+        fiscalCondition: "",
+        address: "",
+        phone: "",
+        email: "",
+      },
       loading: false,
       error: null,
       updateSettings: vi.fn(),
@@ -64,8 +75,18 @@ describe("CompanyPage", () => {
         trialEndsAt: null,
       },
       availableComplements: [
-        { id: "expansion", name: "Expansión de Límites", price: 100, features: ["unlimited_products"] },
-        { id: "team_10", name: "Team 10", price: 100, features: ["team_management"] },
+        {
+          id: "expansion",
+          name: "Expansión de Límites",
+          price: 100,
+          features: ["unlimited_products"],
+        },
+        {
+          id: "team_10",
+          name: "Team 10",
+          price: 100,
+          features: ["team_management"],
+        },
       ],
       loading: false,
       error: null,
@@ -85,7 +106,9 @@ describe("CompanyPage", () => {
   it("renders Edición estándar card and the complements section", () => {
     render(<CompanyPage />, { wrapper: createWrapper() });
 
-    expect(screen.getAllByText("Edición estándar").length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getAllByText("Edición estándar").length,
+    ).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("Complementos")).toBeTruthy();
     // Component shows only active complements; this fixture has none.
     expect(screen.getByText("No tenés complementos activos.")).toBeTruthy();
@@ -123,10 +146,17 @@ describe("CompanyPage", () => {
         usage: { currentUsers: 1, currentProducts: 0, ordersThisMonth: 0 },
         usagePercentages: { users: 100, products: 0, orders: 0 },
         billing: { email: "", paymentStatus: "pending" },
-        trialEndsAt: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(),
+        trialEndsAt: new Date(
+          Date.now() + 5 * 24 * 60 * 60 * 1000,
+        ).toISOString(),
       },
       availableComplements: [
-        { id: "expansion", name: "Expansión de Límites", price: 100, features: ["unlimited_products"] },
+        {
+          id: "expansion",
+          name: "Expansión de Límites",
+          price: 100,
+          features: ["unlimited_products"],
+        },
       ],
       loading: false,
       error: null,
@@ -149,6 +179,7 @@ describe("CompanyPage", () => {
 
     // Loader should be present in plan section
     const loaders = document.querySelectorAll("svg");
+
     expect(loaders.length).toBeGreaterThan(0);
   });
 });
