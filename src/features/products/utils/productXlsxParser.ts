@@ -163,6 +163,10 @@ export function groupProductRows(rows: XlsxProductRow[]): GroupedProduct[] {
   return result;
 }
 
+export function downloadProductTemplate(): void {
+  XLSX.writeFile(generateProductTemplate(), "plantilla_productos.xlsx");
+}
+
 export function generateProductTemplate(): XLSX.WorkBook {
   const wb = XLSX.utils.book_new();
   const data = [

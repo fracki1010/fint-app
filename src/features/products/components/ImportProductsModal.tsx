@@ -1,3 +1,5 @@
+import type { GroupedProduct } from "../utils/productXlsxParser";
+
 import { useState, useRef } from "react";
 import {
   Upload,
@@ -15,16 +17,9 @@ import {
   ModalBody,
   ModalFooter,
 } from "@heroui/modal";
-import * as XLSX from "xlsx";
 import { useAppToast } from "@features/notifications/components/AppToast";
 
 import { useProductImport } from "../hooks/useProductImport";
-import {
-  parseProductXlsx,
-  groupProductRows,
-  generateProductTemplate,
-  GroupedProduct,
-} from "../utils/productXlsxParser";
 
 interface ImportProductsModalProps {
   open: boolean;
@@ -55,6 +50,10 @@ export default function ImportProductsModal({
 
     if (!file) return;
     try {
+      // Loaded on demand so the xlsx library stays out of the Products chunk.
+      const { parseProductXlsx, groupProductRows } = await import(
+        "../utils/productXlsxParser"
+      );
       const { rows, errors: parseErrors } = await parseProductXlsx(file);
 
       if (parseErrors.length > 0) {
@@ -128,10 +127,12 @@ export default function ImportProductsModal({
     }
   };
 
-  const handleDownloadTemplate = () => {
-    const wb = generateProductTemplate();
+  const handleDownloadTemplate = async () => {
+    const { downloadProductTemplate } = await import(
+      "../utils/productXlsxParser"
+    );
 
-    XLSX.writeFile(wb, "plantilla_productos.xlsx");
+    downloadProductTemplate();
   };
 
   const totalProducts = groups.length;
