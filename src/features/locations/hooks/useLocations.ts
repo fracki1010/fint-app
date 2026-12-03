@@ -84,12 +84,7 @@ export function useTransferStock() {
   return useMutation({
     mutationFn: async (input: TransferInput) =>
       (await api.post("/locations/transfers", input)).data,
-    // A return from a sucursal can mark its sales paid or shrink them, so the sales lists go stale too.
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["locations"] }),
-        queryClient.invalidateQueries({ queryKey: ["orders-infinite"] }),
-        queryClient.invalidateQueries({ queryKey: ["orders"] }),
-      ]),
+    // A transfer only moves stock between places; orders and payments are not touched.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["locations"] }),
   });
 }

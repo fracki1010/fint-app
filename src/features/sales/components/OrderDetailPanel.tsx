@@ -187,7 +187,7 @@ export function OrderDetailPanel({
     typeof sellingOrder?.location === "string"
       ? sellingOrder.location
       : sellingOrder?.location?._id;
-  // Sales made at a sucursal are settled through the transfer that brings their products back, not here.
+  // Sales made at a sucursal are shown with their list price for reference.
   const isBranchSale =
     !!selectedOrder &&
     locations.some((l) => l._id === sellerLocationId && l.kind === "sucursal");
@@ -339,6 +339,12 @@ export function OrderDetailPanel({
                 <p className="mt-0.5 text-xs text-default-400">
                   {getClientPhone(selectedOrder.client)}
                 </p>
+                {typeof selectedOrder.seller === "object" &&
+                  selectedOrder.seller?.fullName && (
+                    <p className="mt-1 text-xs text-default-500">
+                      Vendido por {selectedOrder.seller.fullName}
+                    </p>
+                  )}
               </div>
               {!hideMoney && (
                 <div className="rounded-2xl border border-divider/10 bg-content2/50 p-4">

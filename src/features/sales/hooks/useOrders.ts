@@ -55,6 +55,8 @@ export interface Order {
         fiscalAddress?: string;
         priceList?: "retail" | "wholesale" | "distributor";
       };
+  // Who made the sale (set for sucursal sellers; populated with the name).
+  seller?: string | { _id: string; fullName?: string } | null;
   items: OrderItem[];
   totalAmount: number;
   status: "Pendiente" | "Pagado" | "Entregado" | "Confirmada" | "Cancelada";

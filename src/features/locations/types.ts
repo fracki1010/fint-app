@@ -31,18 +31,9 @@ export interface CreateLocationInput {
   address?: string;
 }
 
-export type TransferPaymentMethod =
-  | "cash"
-  | "card"
-  | "transfer"
-  | "mercadopago";
-
 export interface TransferInput {
   fromLocationId: string;
   toLocationId: string;
   productId: string;
   quantity: number;
-  // Only sent when the origin is a sucursal: were the products sold there already paid, and with what.
-  paid?: boolean;
-  paymentMethod?: TransferPaymentMethod;
 }

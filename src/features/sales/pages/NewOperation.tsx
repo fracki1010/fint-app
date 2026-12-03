@@ -16,6 +16,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useClients } from "@features/clients/hooks/useClients";
 import { useAuth } from "@features/auth/hooks/useAuth";
 import { useProducts } from "@features/products/hooks/useProducts";
+import { resolveProductPrice } from "@features/products/utils/priceResolver";
 import { useOrders } from "@features/sales/hooks/useOrders";
 import { useSettings } from "@features/settings/hooks/useSettings";
 import { useProductLookupManual } from "@features/products/hooks/useProductLookup";
@@ -46,8 +47,6 @@ interface CartItem {
   product: Product;
   presentation?: Presentation;
   quantity: number;
-  // Sucursal only: the seller types the sale price per line.
-  unitPrice?: number;
 }
 
 const PAYMENT_METHODS: PaymentMethod[] = [
@@ -151,10 +150,10 @@ export default function NewOperationPage() {
     );
   }, [products, productSearch]);
 
-  // Sucursal never sees catalog prices: it types the price it charges on each line.
+  // Sucursal sells at our retail catalog price, the same one the server applies to its sales.
   const itemUnitPrice = (item: CartItem): number =>
     isSucursal
-      ? (item.unitPrice ?? 0)
+      ? (item.presentation?.price ?? resolveProductPrice(item.product, "retail"))
       : (item.presentation?.price ?? item.product.price ?? 0);
 
   const subtotal = cart.reduce(
@@ -162,30 +161,12 @@ export default function NewOperationPage() {
     0,
   );
 
-  const updateUnitPrice = (
-    productId: string,
-    presentationId: string | undefined,
-    value: string,
-  ) => {
-    const parsed = Number(value);
-    const unitPrice =
-      value === "" || !Number.isFinite(parsed) || parsed < 0 ? 0 : parsed;
-
-    setCart((prev) =>
-      prev.map((item) =>
-        item.product._id === productId &&
-        item.presentation?._id === presentationId
-          ? { ...item, unitPrice }
-          : item,
-      ),
-    );
-  };
 
   const hasMissingPrice =
     isSucursal && cart.some((item) => itemUnitPrice(item) <= 0);
 
   const currency = settings?.currency || "USD";
-  // Sucursal sells at the price it types, so no tax is added on top of it.
+  // Sucursal sells at our catalog price, so no tax is added on top of it.
   const taxRate = isSucursal ? 0 : (settings?.taxRate || 0) / 100;
   const tax = subtotal * taxRate;
   const total = subtotal + tax;
@@ -233,7 +214,7 @@ export default function NewOperationPage() {
 
       return [
         ...prev,
-        { product, presentation, quantity: 1, unitPrice: undefined },
+        { product, presentation, quantity: 1 },
       ];
     });
     setProductSearch("");
@@ -723,39 +704,11 @@ export default function NewOperationPage() {
                               </span>
                             )}
                           </h4>
-                          {isSucursal ? (
-                            <div className="mt-1.5 space-y-1.5">
-                              <label className="flex items-center gap-2 text-xs text-default-500">
-                                Precio c/u
-                                <input
-                                  aria-label={`Precio de venta de ${item.product.name}`}
-                                  className="h-8 w-28 rounded-lg border border-divider/60 bg-content2/60 px-2 text-sm font-semibold tabular-nums text-foreground outline-none focus:border-primary"
-                                  inputMode="decimal"
-                                  min={0}
-                                  placeholder="0"
-                                  type="number"
-                                  value={item.unitPrice ?? ""}
-                                  onChange={(e) =>
-                                    updateUnitPrice(
-                                      item.product._id,
-                                      item.presentation?._id,
-                                      e.target.value,
-                                    )
-                                  }
-                                />
-                              </label>
-                              <p className="text-xs text-default-500">
-                                {available}{" "}
-                                {available === 1 ? "disponible" : "disponibles"}
-                              </p>
-                            </div>
-                          ) : (
-                            <p className="pt-0.5 text-xs text-default-500">
-                              {formatCompactCurrency(itemPrice, currency)} c/u ·{" "}
-                              {available}{" "}
-                              {available === 1 ? "disponible" : "disponibles"}
-                            </p>
-                          )}
+                          <p className="pt-0.5 text-xs text-default-500">
+                            {formatCompactCurrency(itemPrice, currency)} c/u ·{" "}
+                            {available}{" "}
+                            {available === 1 ? "disponible" : "disponibles"}
+                          </p>
                         </div>
 
                         <div className="flex items-center gap-1 rounded-xl border border-divider/60 bg-content2/60 p-1">

@@ -129,7 +129,6 @@ export default function QuickSalePage() {
     stockErrors,
     priceTier,
     updateItemTier,
-    updateItemPrice,
     creditCheck,
     createOrder,
     isCreating,
@@ -138,7 +137,7 @@ export default function QuickSalePage() {
   } = useQuickSale({
     clientId,
     priceTier: effectivePriceTier,
-    freePrice: isSucursal,
+    sucursalSale: isSucursal,
   });
 
   const { searchProducts } = useProductLookupManual();
@@ -812,8 +811,7 @@ export default function QuickSalePage() {
                     (available > 0 &&
                       available <= (item.product.minStock || 5) &&
                       item.quantity >= available * 0.8);
-                  const itemPrice =
-                    item.unitPrice ?? calcItemPrice(item, priceTier);
+                  const itemPrice = calcItemPrice(item, priceTier);
 
                   return (
                     <CartItem
@@ -824,7 +822,6 @@ export default function QuickSalePage() {
                       isWarning={isWarning}
                       item={item}
                       itemPrice={itemPrice}
-                      onPriceChange={isSucursal ? updateItemPrice : undefined}
                       onRemove={removeItem}
                       onTierChange={isSucursal ? undefined : updateItemTier}
                       onUpdateQuantity={updateQuantity}
@@ -850,8 +847,7 @@ export default function QuickSalePage() {
           ) : (
             <div className="space-y-3">
               {items.map((item) => {
-                const itemPrice =
-                  item.unitPrice ?? calcItemPrice(item, priceTier);
+                const itemPrice = calcItemPrice(item, priceTier);
 
                 return (
                   <div

@@ -23,12 +23,6 @@ interface CartItemProps {
     tier: PriceTier,
     presentationId?: string,
   ) => void;
-  // When set (sucursal), the seller types the unit price instead of seeing the catalog price.
-  onPriceChange?: (
-    productId: string,
-    value: string,
-    presentationId?: string,
-  ) => void;
 }
 
 const TIER_ORDER: PriceTier[] = [
@@ -65,7 +59,6 @@ function CartItemRaw({
   onUpdateQuantity,
   onRemove,
   onTierChange,
-  onPriceChange,
 }: CartItemProps) {
   const [showTierModal, setShowTierModal] = useState(false);
   const lowStock = available > 0 && available <= (item.product.minStock || 5);
@@ -114,31 +107,9 @@ function CartItemRaw({
                 <ChevronDown className="opacity-60" size={10} />
               </button>
             )}
-            {onPriceChange ? (
-              <label className="flex items-center gap-2 text-xs text-default-500">
-                Precio c/u
-                <input
-                  aria-label={`Precio de venta de ${item.product.name}`}
-                  className="h-8 w-28 rounded-lg border border-divider/60 bg-content1/60 px-2 text-sm font-semibold tabular-nums text-foreground outline-none focus:border-primary"
-                  inputMode="decimal"
-                  min={0}
-                  placeholder="0"
-                  type="number"
-                  value={item.unitPrice ?? ""}
-                  onChange={(e) =>
-                    onPriceChange(
-                      item.product._id,
-                      e.target.value,
-                      item.presentation?._id,
-                    )
-                  }
-                />
-              </label>
-            ) : (
-              <span className="text-xs text-default-500">
-                {formatCurrency(itemPrice, currency)} c/u
-              </span>
-            )}
+            <span className="text-xs text-default-500">
+              {formatCurrency(itemPrice, currency)} c/u
+            </span>
           </div>
 
           <p

@@ -22,8 +22,8 @@ interface UseQuickSaleOptions {
   clientId: string;
   priceTier?: PriceTier;
   checkCreditLimit?: boolean;
-  // Sucursal: the seller types each unit price; no catalog price and no tax.
-  freePrice?: boolean;
+  // Sucursal: sold at our catalog price, no tax, payment recorded later by the owner.
+  sucursalSale?: boolean;
 }
 
 interface BuildQuickSalePayloadOptions {
@@ -54,7 +54,6 @@ export function buildQuickSalePayload({
       quantity: item.quantity,
       // Use presentation price scaled by tier, or resolve product tier price
       price:
-        item.unitPrice ??
         (item.presentation?.price
           ? item.presentation.price *
             (resolveProductPrice(item.product, "retail") > 0
@@ -83,7 +82,7 @@ export function useQuickSale({
   clientId,
   priceTier = "retail",
   checkCreditLimit = true,
-  freePrice = false,
+  sucursalSale = false,
 }: UseQuickSaleOptions) {
   const [items, setItems] = useState<QuickSaleItem[]>([]);
   const [splits, setSplits] = useState<PaymentSplit[]>([]);
@@ -105,7 +104,7 @@ export function useQuickSale({
   });
 
   const currency = settings?.currency || "USD";
-  const taxRate = freePrice ? 0 : (settings?.taxRate || 0) / 100;
+  const taxRate = sucursalSale ? 0 : (settings?.taxRate || 0) / 100;
 
   const addItem = useCallback(
     (
@@ -144,32 +143,13 @@ export function useQuickSale({
             presentation,
             quantity: 1,
             priceTier: effectiveTier,
-            ...(freePrice ? { unitPrice: 0 } : {}),
           },
         ];
       });
 
       return added;
     },
-    [priceTier, freePrice],
-  );
-
-  const updateItemPrice = useCallback(
-    (productId: string, value: string, presentationId?: string) => {
-      const parsed = Number(value);
-      const unitPrice =
-        value === "" || !Number.isFinite(parsed) || parsed < 0 ? 0 : parsed;
-
-      setItems((current) =>
-        current.map((item) =>
-          item.product._id === productId &&
-          item.presentation?._id === presentationId
-            ? { ...item, unitPrice }
-            : item,
-        ),
-      );
-    },
-    [],
+    [priceTier],
   );
 
   const updateQuantity = useCallback(
@@ -246,8 +226,7 @@ export function useQuickSale({
       items.reduce(
         (sum, item) =>
           sum +
-          (item.unitPrice ??
-            item.presentation?.price ??
+          (item.presentation?.price ??
             resolveProductPrice(item.product, item.priceTier || priceTier)) *
             item.quantity,
         0,
@@ -255,8 +234,14 @@ export function useQuickSale({
     [items, priceTier],
   );
 
+  // A sucursal sale needs a catalog price on every line; the server refuses it otherwise.
   const hasMissingPrice =
-    freePrice && items.some((item) => (item.unitPrice ?? 0) <= 0);
+    sucursalSale &&
+    items.some(
+      (item) =>
+        (item.presentation?.price ??
+          resolveProductPrice(item.product, item.priceTier || priceTier)) <= 0,
+    );
 
   const tax = useMemo(() => subtotal * taxRate, [subtotal, taxRate]);
   const total = useMemo(() => subtotal + tax, [subtotal, tax]);
@@ -283,7 +268,7 @@ export function useQuickSale({
         priceTier,
       });
       // Sucursal only sells: the owner records the payment and comprobantes later.
-      const body = freePrice
+      const body = sucursalSale
         ? {
             ...orderData,
             paymentStatus: "Pendiente",
@@ -334,7 +319,7 @@ export function useQuickSale({
     !hasMissingPrice &&
     stockErrors.length === 0 &&
     !creditCheck.isBlocked &&
-    (freePrice || (remaining <= 0 && splits.length > 0));
+    (sucursalSale || (remaining <= 0 && splits.length > 0));
 
   return {
     items,
@@ -342,7 +327,6 @@ export function useQuickSale({
     updateQuantity,
     removeItem,
     updateItemTier,
-    updateItemPrice,
     hasMissingPrice,
     clearCart,
     subtotal,
