@@ -438,6 +438,7 @@ export default function MobileLayout() {
         {/* ── Notifications (bottom sheet on mobile, slide-over on desktop) ── */}
         <div
           className={`fixed inset-0 z-[60] transition-opacity duration-300 ${showNotifications ? "bg-black/30 backdrop-blur-[2px]" : "pointer-events-none opacity-0"}`}
+          role="presentation"
           onClick={() => setShowNotifications(false)}
         />
         {/* Desktop: slide-over from left */}
@@ -485,6 +486,7 @@ export default function MobileLayout() {
           className={`fixed inset-0 z-[60] bg-black/70 transition-opacity duration-300 lg:hidden ${
             drawer.isOpen ? "" : "pointer-events-none opacity-0"
           }`}
+          role="presentation"
           style={{ opacity: drawer.progress * 0.9 }}
           onClick={closeDrawer}
         />

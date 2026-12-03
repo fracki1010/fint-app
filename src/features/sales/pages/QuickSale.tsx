@@ -453,6 +453,7 @@ export default function QuickSalePage() {
                       className="border-b border-divider/60 last:border-0"
                     >
                       <div
+                        aria-disabled={hasPresentations || baseOutOfStock}
                         className={`flex w-full items-center justify-between px-4 py-3 ${
                           hasPresentations
                             ? "pointer-events-none"
@@ -460,6 +461,15 @@ export default function QuickSalePage() {
                               ? "cursor-not-allowed opacity-50"
                               : "cursor-pointer hover:bg-content2/60"
                         }`}
+                        role="button"
+                        tabIndex={hasPresentations || baseOutOfStock ? -1 : 0}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            if (!hasPresentations && !baseOutOfStock)
+                              addProductToCart(p);
+                          }
+                        }}
                         onMouseDown={() => {
                           if (!hasPresentations && !baseOutOfStock)
                             addProductToCart(p);
@@ -701,6 +711,7 @@ export default function QuickSalePage() {
                   size={15}
                 />
                 <input
+                  // eslint-disable-next-line jsx-a11y/no-autofocus -- intentional: the POS customer search takes focus when opened
                   autoFocus
                   className="corp-input w-full rounded-xl py-2.5 pl-9 pr-3 text-sm"
                   placeholder="Buscar cliente..."

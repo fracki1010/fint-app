@@ -864,6 +864,7 @@ export default function SalesPage() {
         {ListPanel}
         <div
           className={`fixed inset-0 z-40 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-300 ${orderId ? "bg-black/30 backdrop-blur-[2px]" : "pointer-events-none opacity-0"}`}
+          role="presentation"
           onClick={() => navigate("/sales")}
         />
         <div
@@ -932,29 +933,33 @@ function FilterGroup({
 
   return (
     <div ref={ref} className="relative">
-      <button
+      <div
         className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition ${
           value
             ? "bg-primary/10 text-primary border border-primary/20"
             : "bg-content2/60 text-default-500 hover:bg-content2 border border-transparent"
         }`}
-        onClick={() => setOpen(!open)}
       >
-        {value || label}
-        {value ? (
-          <span
+        <button
+          aria-expanded={open}
+          className="flex items-center gap-1"
+          type="button"
+          onClick={() => setOpen(!open)}
+        >
+          {value || label}
+          {!value && <ChevronDown size={12} />}
+        </button>
+        {value && (
+          <button
+            aria-label="Limpiar selección"
             className="ml-1 text-[10px]"
-            onClick={(e) => {
-              e.stopPropagation();
-              onClear();
-            }}
+            type="button"
+            onClick={onClear}
           >
             ×
-          </span>
-        ) : (
-          <ChevronDown size={12} />
+          </button>
         )}
-      </button>
+      </div>
       {open && (
         <div className="absolute left-0 top-full z-50 mt-1 min-w-[140px] rounded-xl border border-divider/20 bg-content1 p-1.5 shadow-xl">
           {children}

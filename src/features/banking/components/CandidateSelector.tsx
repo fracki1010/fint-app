@@ -250,12 +250,21 @@ export default function CandidateSelector({
                 return (
                   <div
                     key={candidate.id}
+                    aria-pressed={isSelected}
                     className={`flex items-center gap-4 p-3 rounded-lg border cursor-pointer transition-colors ${
                       isSelected
                         ? "border-primary bg-primary/5 ring-2 ring-primary/20"
                         : "border-default-200 hover:border-default-300 hover:bg-default-50"
                     }`}
+                    role="button"
+                    tabIndex={0}
                     onClick={() => setSelectedCandidateId(candidate.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedCandidateId(candidate.id);
+                      }
+                    }}
                   >
                     {/* Radio indicator */}
                     <div

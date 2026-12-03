@@ -908,6 +908,7 @@ function EntryDetailModal({
     <div className="fixed inset-0 z-[80] flex items-center justify-center">
       <div
         className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
+        role="presentation"
         onClick={onClose}
       />
 
@@ -1088,6 +1089,7 @@ function PaymentModal({
     <div className="fixed inset-0 z-[80] flex items-center justify-center">
       <div
         className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
+        role="presentation"
         onClick={onClose}
       />
       <div className="relative z-10 w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto rounded-3xl border border-white/10 bg-content1 shadow-2xl">

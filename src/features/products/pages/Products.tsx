@@ -865,6 +865,7 @@ export default function ProductsPage() {
         {/* Backdrop */}
         <div
           className={`fixed inset-0 z-40 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-300 ${productId ? "bg-black/30 backdrop-blur-[2px]" : "pointer-events-none opacity-0"}`}
+          role="presentation"
           onClick={() => navigate("/products")}
         />
 

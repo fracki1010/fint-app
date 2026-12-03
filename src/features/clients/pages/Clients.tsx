@@ -839,13 +839,12 @@ export default function ClientsPage() {
                 return (
                   <button
                     key={client._id}
-                    aria-selected={isSelected}
+                    aria-current={isSelected ? "true" : undefined}
                     className={`group w-full rounded-2xl border px-4 py-3.5 text-left transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-200 ${
                       isSelected
                         ? "border-primary/30 bg-primary/5 shadow-sm shadow-primary/10"
                         : "border-white/[0.06] bg-content2/30 hover:border-primary/20 hover:bg-content2/50"
                     }`}
-                    role="listitem"
                     onClick={() => navigate(`/clients/${client._id}`)}
                   >
                     <div className="flex items-center gap-3">
@@ -990,6 +989,7 @@ export default function ClientsPage() {
                 ? "bg-black/30 backdrop-blur-sm"
                 : "pointer-events-none opacity-0"
             }`}
+            role="presentation"
             onClick={() => navigate("/clients")}
           />
           <div

@@ -39,6 +39,7 @@ export default function BarcodeInput({
       <input
         ref={inputRef as React.Ref<HTMLInputElement>}
         autoComplete="off"
+        // eslint-disable-next-line jsx-a11y/no-autofocus -- intentional: the scanner field must keep focus to read codes
         autoFocus={isActive}
         className="corp-input w-full rounded-2xl py-3 pl-9 pr-4 text-sm text-foreground placeholder:text-default-400"
         placeholder={

@@ -69,6 +69,7 @@ export function VoucherSelector({
 
           const checkboxContent = (
             <div
+              aria-disabled={isTypeDisabled}
               className={`flex items-start gap-3 rounded-2xl border p-3 transition ${
                 isTypeDisabled
                   ? "cursor-not-allowed border-divider/30 bg-content2/30 opacity-60"
@@ -76,7 +77,15 @@ export function VoucherSelector({
                     ? "cursor-pointer border-primary/40 bg-primary/5"
                     : "cursor-pointer border-divider/60 bg-content2/20 hover:border-primary/20 hover:bg-content2/40"
               }`}
+              role="button"
+              tabIndex={isTypeDisabled ? -1 : 0}
               onClick={() => !isTypeDisabled && handleToggle(type)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  if (!isTypeDisabled) handleToggle(type);
+                }
+              }}
             >
               <div
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${

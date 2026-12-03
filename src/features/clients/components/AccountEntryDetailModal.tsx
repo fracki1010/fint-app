@@ -100,6 +100,7 @@ export function AccountEntryDetailModal({
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
+        role="presentation"
         onClick={onClose}
       />
 

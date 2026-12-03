@@ -103,6 +103,7 @@ function Dialog({
     <div className="fixed inset-0 z-[70] flex items-center justify-center">
       <div
         className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
+        role="presentation"
         onClick={onClose}
       />
       <div className="modal-surface relative z-10 w-full max-w-md rounded-2xl">

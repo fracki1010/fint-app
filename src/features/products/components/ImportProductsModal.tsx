@@ -162,7 +162,15 @@ export default function ImportProductsModal({
               </p>
               <div
                 className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-divider/40 bg-content2/20 p-8 hover:border-primary/40 hover:bg-primary/5 transition-all"
+                role="button"
+                tabIndex={0}
                 onClick={() => fileRef.current?.click()}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    fileRef.current?.click();
+                  }
+                }}
               >
                 <Upload className="text-default-400 mb-3" size={32} />
                 <p className="text-sm font-semibold text-foreground">

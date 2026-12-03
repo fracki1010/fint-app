@@ -223,10 +223,12 @@ function CartItemRaw({
       {showTierModal && onTierChange && (
         <div
           className="fixed inset-0 z-[200] flex items-center justify-center bg-black/30 p-4"
+          role="presentation"
           onClick={() => setShowTierModal(false)}
         >
           <div
             className="w-full max-w-xs rounded-2xl border border-divider/10 bg-content1 p-5 shadow-2xl"
+            role="presentation"
             onClick={(e) => e.stopPropagation()}
           >
             <p className="mb-1 text-sm font-bold text-foreground">

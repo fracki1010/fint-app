@@ -157,7 +157,7 @@ export default function PaymentOrdersPage() {
         <div className="text-center py-12 text-default-500">
           <FileText className="mx-auto mb-3 text-default-300" size={32} />
           <p>No hay órdenes de pago</p>
-          <p className="text-xs mt-1">Creá una desde "Nueva Orden"</p>
+          <p className="text-xs mt-1">Creá una desde &quot;Nueva Orden&quot;</p>
         </div>
       ) : (
         <div className="space-y-2 lg:space-y-3">

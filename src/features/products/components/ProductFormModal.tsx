@@ -653,8 +653,8 @@ export function ProductFormModal({
                     Creá una unidad alternativa primero
                   </p>
                   <p className="mt-1 text-xs text-default-400">
-                    Andá a la pestaña "U. Alternativas" y agregá al menos un
-                    formato
+                    Andá a la pestaña &quot;U. Alternativas&quot; y agregá al
+                    menos un formato
                   </p>
                 </div>
               ) : (

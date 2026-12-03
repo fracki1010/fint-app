@@ -550,6 +550,7 @@ function SupplierDrawer({
               ? "bg-black/30 backdrop-blur-[2px]"
               : "pointer-events-none opacity-0"
           }`}
+          role="presentation"
           onClick={onClose}
         />
         {/* Panel */}

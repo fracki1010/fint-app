@@ -50,6 +50,7 @@ export default function SuperAdminLayout({ children }: SuperAdminLayoutProps) {
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm lg:hidden"
+          role="presentation"
           onClick={() => setSidebarOpen(false)}
         />
       )}

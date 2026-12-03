@@ -192,10 +192,18 @@ export function CsvImportWizard({
                       ? "border-success bg-success/5"
                       : "border-default-300 hover:border-primary hover:bg-default-50"
                 }`}
+                role="button"
+                tabIndex={0}
                 onClick={() => fileInputRef.current?.click()}
                 onDragLeave={handleDragLeave}
                 onDragOver={handleDragOver}
                 onDrop={handleDrop}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
               >
                 {file ? (
                   <div className="flex flex-col items-center gap-2">

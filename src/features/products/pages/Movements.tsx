@@ -801,7 +801,15 @@ export default function MovementsPage() {
                 <div
                   key={movement._id}
                   className="rounded-2xl border border-divider/20 bg-content2/20 p-4 transition-colors hover:bg-content2/40 cursor-pointer"
+                  role="button"
+                  tabIndex={0}
                   onClick={() => navigate(`/movements/${movement._id}`)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      navigate(`/movements/${movement._id}`);
+                    }
+                  }}
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-3">
