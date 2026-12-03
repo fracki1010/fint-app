@@ -861,11 +861,15 @@ export function ProductFormModal({
                   <div className="space-y-4">
                     {/* Nombre */}
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-semibold text-default-500">
+                      <label
+                        className="text-[11px] font-semibold text-default-500"
+                        htmlFor={`pres-name-${idx}`}
+                      >
                         Nombre *
                       </label>
                       <input
                         className="corp-input w-full rounded-xl border-divider/25 bg-content1 px-3.5 py-2.5 text-sm"
+                        id={`pres-name-${idx}`}
                         placeholder="Ej: Bolsa 20kg"
                         value={pres.name}
                         onChange={(e) =>
@@ -877,11 +881,15 @@ export function ProductFormModal({
                     {/* Contenido y precio de venta */}
                     <div className="grid grid-cols-2 gap-3 [&_input]:min-w-0">
                       <div className="space-y-1.5">
-                        <label className="text-[11px] font-semibold text-default-500">
+                        <label
+                          className="text-[11px] font-semibold text-default-500"
+                          htmlFor={`pres-content-${idx}`}
+                        >
                           Contenido
                         </label>
                         <input
                           className="corp-input w-full rounded-xl border-divider/25 bg-content1 px-3.5 py-2.5 text-sm"
+                          id={`pres-content-${idx}`}
                           min="0.001"
                           placeholder="Ej: 20"
                           step="0.001"
@@ -900,11 +908,15 @@ export function ProductFormModal({
                         </p>
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-[11px] font-semibold text-default-500">
+                        <label
+                          className="text-[11px] font-semibold text-default-500"
+                          htmlFor={`pres-price-${idx}`}
+                        >
                           Precio de venta
                         </label>
                         <input
                           className="corp-input w-full rounded-xl border-divider/25 bg-content1 px-3.5 py-2.5 text-sm"
+                          id={`pres-price-${idx}`}
                           min="0"
                           placeholder="Ej: 50000"
                           step="0.01"
@@ -963,12 +975,16 @@ export function ProductFormModal({
                       <div className="mt-4 space-y-4 [&_input]:min-w-0">
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                           <div className="space-y-1.5">
-                            <label className="text-[11px] font-semibold text-default-500">
+                            <label
+                              className="text-[11px] font-semibold text-default-500"
+                              htmlFor={`pres-sku-${idx}`}
+                            >
                               SKU
                             </label>
                             <div className="flex gap-2">
                               <input
                                 className="corp-input w-full rounded-xl border-divider/25 bg-content1 px-3.5 py-2.5 text-sm flex-1 font-mono"
+                                id={`pres-sku-${idx}`}
                                 placeholder="Auto-generado"
                                 value={pres.sku}
                                 onChange={(e) =>
@@ -1031,11 +1047,15 @@ export function ProductFormModal({
                               )}
                           </div>
                           <div className="space-y-1.5">
-                            <label className="text-[11px] font-semibold text-default-500">
+                            <label
+                              className="text-[11px] font-semibold text-default-500"
+                              htmlFor={`pres-cost-${idx}`}
+                            >
                               Costo de este formato
                             </label>
                             <input
                               className="corp-input w-full rounded-xl border-divider/25 bg-content1 px-3.5 py-2.5 text-sm"
+                              id={`pres-cost-${idx}`}
                               min="0"
                               placeholder="Ej: 35000"
                               step="0.01"
@@ -1052,12 +1072,16 @@ export function ProductFormModal({
                           </div>
                         </div>
                         <div className="space-y-1.5">
-                          <label className="text-[11px] font-semibold text-default-500">
+                          <label
+                            className="text-[11px] font-semibold text-default-500"
+                            htmlFor={`pres-barcode-${idx}`}
+                          >
                             Código de barras
                           </label>
                           <div className="flex gap-2">
                             <input
                               className="corp-input w-full rounded-xl border-divider/25 bg-content1 px-3.5 py-2.5 text-sm flex-1"
+                              id={`pres-barcode-${idx}`}
                               placeholder="Escaneá o escribí el código"
                               value={pres.barcode}
                               onChange={(e) =>

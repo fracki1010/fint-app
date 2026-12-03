@@ -55,11 +55,15 @@ export function OpenClosingModal({
           </p>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                className="block text-sm font-medium text-gray-700 mb-1"
+                htmlFor="open-closing-modal-58"
+              >
                 Efectivo inicial ($)
               </label>
               <Input
                 disabled={isOpening}
+                id="open-closing-modal-58"
                 name="initialCash"
                 placeholder="0.00"
                 type="number"
@@ -70,11 +74,15 @@ export function OpenClosingModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                className="block text-sm font-medium text-gray-700 mb-1"
+                htmlFor="open-closing-modal-73"
+              >
                 Notas (opcional)
               </label>
               <Input
                 disabled={isOpening}
+                id="open-closing-modal-73"
                 placeholder="Ej: Turno mañana, feriado, etc."
                 value={notes}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>

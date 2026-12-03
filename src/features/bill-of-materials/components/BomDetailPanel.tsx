@@ -98,11 +98,15 @@ function ProduceView({
       >
         {/* Batch quantity */}
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-semibold text-default-500">
+          <label
+            className="text-xs font-semibold text-default-500"
+            htmlFor="bom-detail-panel-101"
+          >
             CANTIDAD DE LOTES
           </label>
           <input
             className={inputCls}
+            id="bom-detail-panel-101"
             min="1"
             step="1"
             type="number"
@@ -168,11 +172,15 @@ function ProduceView({
 
         {/* Notes */}
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-semibold text-default-500">
+          <label
+            className="text-xs font-semibold text-default-500"
+            htmlFor="bom-detail-panel-171"
+          >
             NOTAS (opcional)
           </label>
           <input
             className={inputCls}
+            id="bom-detail-panel-171"
             placeholder="Observaciones de esta producción..."
             type="text"
             value={notes}

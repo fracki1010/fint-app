@@ -169,12 +169,16 @@ export function AccountEntryFilters({
           {/* Date Range */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-default-500">
+              <label
+                className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-default-500"
+                htmlFor="account-entry-filters-172"
+              >
                 <Calendar size={12} />
                 Desde
               </label>
               <input
                 className="w-full rounded-xl border border-white/10 bg-content1 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                id="account-entry-filters-172"
                 type="date"
                 value={localFilters.dateFrom}
                 onBlur={handleApply}
@@ -182,12 +186,16 @@ export function AccountEntryFilters({
               />
             </div>
             <div>
-              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-default-500">
+              <label
+                className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-default-500"
+                htmlFor="account-entry-filters-185"
+              >
                 <Calendar size={12} />
                 Hasta
               </label>
               <input
                 className="w-full rounded-xl border border-white/10 bg-content1 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                id="account-entry-filters-185"
                 type="date"
                 value={localFilters.dateTo}
                 onBlur={handleApply}
@@ -232,11 +240,15 @@ export function AccountEntryFilters({
 
           {/* Payment Method */}
           <div>
-            <label className="mb-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-default-500">
+            <label
+              className="mb-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-default-500"
+              htmlFor="account-entry-filters-235"
+            >
               Método de Pago
             </label>
             <input
               className="w-full rounded-xl border border-white/10 bg-content1 px-3 py-2 text-sm text-foreground placeholder:text-default-400 focus:outline-none focus:ring-2 focus:ring-primary/40"
+              id="account-entry-filters-235"
               placeholder="Ej: Transferencia, Efectivo..."
               type="text"
               value={localFilters.paymentMethod}
@@ -247,13 +259,17 @@ export function AccountEntryFilters({
 
           {/* Sort */}
           <div>
-            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-default-500">
+            <label
+              className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-default-500"
+              htmlFor="account-entries-sort"
+            >
               <ArrowDownUp size={12} />
               Ordenar por
             </label>
             <div className="flex gap-2">
               <select
                 className="flex-1 rounded-xl border border-white/10 bg-content1 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                id="account-entries-sort"
                 value={localFilters.sortBy}
                 onBlur={handleApply}
                 onChange={(e) =>

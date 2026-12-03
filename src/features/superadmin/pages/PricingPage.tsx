@@ -227,11 +227,15 @@ export default function PricingPage() {
                 {/* Expanded: description editor */}
                 {isOpen && (
                   <div className="border-t border-divider/20 px-5 py-4 space-y-3 bg-content2/20">
-                    <label className="text-xs font-bold uppercase tracking-widest text-default-500">
+                    <label
+                      className="text-xs font-bold uppercase tracking-widest text-default-500"
+                      htmlFor={`complement-description-${id}`}
+                    >
                       Descripción (visible para el cliente)
                     </label>
                     <textarea
                       className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground placeholder:text-default-400 focus:border-primary focus:outline-none resize-y"
+                      id={`complement-description-${id}`}
                       placeholder="Escribí una descripción que ayude al cliente a entender este complemento..."
                       rows={4}
                       value={descriptions[id] || ""}

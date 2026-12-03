@@ -181,7 +181,10 @@ export default function QuotesPage() {
           <div className="financial-card !p-4">
             <div className="flex flex-wrap items-end gap-4">
               <div className="min-w-[180px] flex-1">
-                <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-default-500">
+                <label
+                  className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-default-500"
+                  htmlFor="quotes-184"
+                >
                   Estado
                 </label>
                 <Select
@@ -192,6 +195,7 @@ export default function QuotesPage() {
                     value: "text-foreground",
                     popoverContent: "bg-content1 text-foreground",
                   }}
+                  id="quotes-184"
                   selectedKeys={[statusFilter]}
                   variant="bordered"
                   onSelectionChange={(keys) => {
@@ -208,12 +212,16 @@ export default function QuotesPage() {
               </div>
 
               <div className="min-w-[160px]">
-                <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-default-500">
+                <label
+                  className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-default-500"
+                  htmlFor="quotes-211"
+                >
                   <Calendar className="inline mr-1" size={12} />
                   Desde
                 </label>
                 <input
                   className="corp-input w-full rounded-xl px-3 py-2.5 text-sm"
+                  id="quotes-211"
                   type="date"
                   value={dateFrom}
                   onChange={(e) => {
@@ -224,12 +232,16 @@ export default function QuotesPage() {
               </div>
 
               <div className="min-w-[160px]">
-                <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-default-500">
+                <label
+                  className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-default-500"
+                  htmlFor="quotes-227"
+                >
                   <Calendar className="inline mr-1" size={12} />
                   Hasta
                 </label>
                 <input
                   className="corp-input w-full rounded-xl px-3 py-2.5 text-sm"
+                  id="quotes-227"
                   type="date"
                   value={dateTo}
                   onChange={(e) => {
@@ -240,12 +252,16 @@ export default function QuotesPage() {
               </div>
 
               <div className="min-w-[200px] flex-1">
-                <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-default-500">
+                <label
+                  className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-default-500"
+                  htmlFor="quotes-243"
+                >
                   <Search className="inline mr-1" size={12} />
                   Cliente
                 </label>
                 <input
                   className="corp-input w-full rounded-xl px-3 py-2.5 text-sm"
+                  id="quotes-243"
                   placeholder="Buscar cliente..."
                   type="text"
                   value={searchQuery}

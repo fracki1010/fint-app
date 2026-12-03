@@ -301,7 +301,10 @@ export default function ReceiveModal({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-default-500">
+                      <label
+                        className="text-[11px] font-semibold text-default-500"
+                        htmlFor={`diff-reason-${idx}`}
+                      >
                         Motivo
                       </label>
                       <Select
@@ -314,6 +317,7 @@ export default function ReceiveModal({
                           popoverContent: "bg-content1 text-foreground",
                           listbox: "bg-content1 text-foreground",
                         }}
+                        id={`diff-reason-${idx}`}
                         selectedKeys={[item.differenceReason]}
                         variant="bordered"
                         onSelectionChange={(keys) => {
@@ -328,11 +332,15 @@ export default function ReceiveModal({
                       </Select>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-default-500">
+                      <label
+                        className="text-[11px] font-semibold text-default-500"
+                        htmlFor={`diff-note-${idx}`}
+                      >
                         Observación
                       </label>
                       <input
                         className="corp-input w-full rounded-lg px-3 py-2.5 text-sm"
+                        id={`diff-note-${idx}`}
                         placeholder="Ej: 5 bolsas llegaron rotas"
                         value={item.notes}
                         onChange={(e) =>
@@ -347,11 +355,15 @@ export default function ReceiveModal({
               {/* Costo unitario */}
               <div className="flex items-center gap-3">
                 <div className="flex-1 space-y-1">
-                  <label className="text-[11px] font-semibold text-default-500">
+                  <label
+                    className="text-[11px] font-semibold text-default-500"
+                    htmlFor={`unit-cost-${idx}`}
+                  >
                     Costo unitario
                   </label>
                   <input
                     className="corp-input w-full rounded-lg px-3 py-2.5 text-sm"
+                    id={`unit-cost-${idx}`}
                     min="0"
                     step="0.01"
                     type="number"

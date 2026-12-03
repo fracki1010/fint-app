@@ -284,11 +284,15 @@ export function CloseClosingModal({
 
             {/* Notes */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                className="block text-sm font-medium text-gray-700 mb-1"
+                htmlFor="close-closing-modal-287"
+              >
                 Notas del cierre (opcional)
               </label>
               <Input
                 disabled={isClosing}
+                id="close-closing-modal-287"
                 placeholder="Ej: Faltante por error de cambio, etc."
                 value={notes}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>

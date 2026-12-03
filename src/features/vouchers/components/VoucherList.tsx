@@ -220,10 +220,14 @@ export function VoucherList({
               . Esta acción no se puede deshacer.
             </p>
             <div className="mt-4">
-              <label className="mb-1.5 block text-xs font-semibold text-default-600">
+              <label
+                className="mb-1.5 block text-xs font-semibold text-default-600"
+                htmlFor="voucher-list-223"
+              >
                 Motivo de anulación <span className="text-danger">*</span>
               </label>
               <Input
+                id="voucher-list-223"
                 placeholder="Ej: Error en datos del cliente, CUIT incorrecto..."
                 value={voidReason}
                 onChange={(e) => setVoidReason(e.target.value)}

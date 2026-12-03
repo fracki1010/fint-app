@@ -141,11 +141,15 @@ export function ProductTierPriceInput({
         </div>
         {activePres.length > 0 && (
           <div className="flex items-center gap-2">
-            <label className="shrink-0 text-[9px] font-semibold text-default-400 uppercase tracking-wider">
+            <label
+              className="shrink-0 text-[9px] font-semibold text-default-400 uppercase tracking-wider"
+              htmlFor="product-tier-price-input-144"
+            >
               Cargar desde:
             </label>
             <select
               className="rounded-lg border border-divider/30 bg-content1 px-2.5 py-1.5 text-[11px] font-semibold text-foreground"
+              id="product-tier-price-input-144"
               value={selectedPresIdx !== null ? selectedPresIdx : ""}
               onChange={(e) =>
                 setSelectedPresIdx(

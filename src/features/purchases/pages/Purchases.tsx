@@ -383,7 +383,7 @@ function CreatePurchaseModal({
             />
           </label>
 
-          <label className="block">
+          <label className="block" htmlFor="purchase-payment-condition">
             <span className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-default-500">
               <CreditCard size={13} /> Condición de Pago
             </span>
@@ -395,6 +395,7 @@ function CreatePurchaseModal({
                 value: "text-foreground",
                 popoverContent: "bg-content1 text-foreground",
               }}
+              id="purchase-payment-condition"
               selectedKeys={[form.paymentCondition]}
               variant="bordered"
               onSelectionChange={(keys) =>

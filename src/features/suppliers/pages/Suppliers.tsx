@@ -73,45 +73,61 @@ function SupplierForm({
     <form className="space-y-3" onSubmit={handleSubmit}>
       <div className="grid grid-cols-2 gap-3">
         <div className="col-span-2">
-          <label className="text-xs font-semibold text-default-400">
+          <label
+            className="text-xs font-semibold text-default-400"
+            htmlFor="suppliers-76"
+          >
             Nombre de contacto <span className="text-danger">*</span>
           </label>
           <input
             required
             className="mt-1 w-full rounded-xl border border-white/10 bg-default-100 px-3 py-2 text-sm text-foreground placeholder:text-default-300 focus:outline-none focus:ring-2 focus:ring-primary/40"
+            id="suppliers-76"
             placeholder="Juan García"
             value={form.name}
             onChange={(e) => set("name", e.target.value)}
           />
         </div>
         <div className="col-span-2">
-          <label className="text-xs font-semibold text-default-400">
+          <label
+            className="text-xs font-semibold text-default-400"
+            htmlFor="suppliers-88"
+          >
             Razón social / Empresa
           </label>
           <input
             className="mt-1 w-full rounded-xl border border-white/10 bg-default-100 px-3 py-2 text-sm text-foreground placeholder:text-default-300 focus:outline-none focus:ring-2 focus:ring-primary/40"
+            id="suppliers-88"
             placeholder="Distribuidora SA"
             value={form.company}
             onChange={(e) => set("company", e.target.value)}
           />
         </div>
         <div>
-          <label className="text-xs font-semibold text-default-400">
+          <label
+            className="text-xs font-semibold text-default-400"
+            htmlFor="suppliers-99"
+          >
             CUIT / RUT
           </label>
           <input
             className="mt-1 w-full rounded-xl border border-white/10 bg-default-100 px-3 py-2 text-sm text-foreground placeholder:text-default-300 focus:outline-none focus:ring-2 focus:ring-primary/40"
+            id="suppliers-99"
             placeholder="20-12345678-9"
             value={form.taxId}
             onChange={(e) => set("taxId", e.target.value)}
           />
         </div>
         <div>
-          <label className="text-xs font-semibold text-default-400">
+          <label
+            className="text-xs font-semibold text-default-400"
+            htmlFor="suppliers-110"
+          >
             Teléfono
           </label>
           <input
             className="mt-1 w-full rounded-xl border border-white/10 bg-default-100 px-3 py-2 text-sm text-foreground placeholder:text-default-300 focus:outline-none focus:ring-2 focus:ring-primary/40"
+            id="suppliers-110"
             placeholder="+54 9 11 1234-5678"
             type="tel"
             value={form.phone}
@@ -119,11 +135,15 @@ function SupplierForm({
           />
         </div>
         <div className="col-span-2">
-          <label className="text-xs font-semibold text-default-400">
+          <label
+            className="text-xs font-semibold text-default-400"
+            htmlFor="suppliers-122"
+          >
             Email
           </label>
           <input
             className="mt-1 w-full rounded-xl border border-white/10 bg-default-100 px-3 py-2 text-sm text-foreground placeholder:text-default-300 focus:outline-none focus:ring-2 focus:ring-primary/40"
+            id="suppliers-122"
             placeholder="proveedor@empresa.com"
             type="email"
             value={form.email}
@@ -131,22 +151,30 @@ function SupplierForm({
           />
         </div>
         <div className="col-span-2">
-          <label className="text-xs font-semibold text-default-400">
+          <label
+            className="text-xs font-semibold text-default-400"
+            htmlFor="suppliers-134"
+          >
             Dirección
           </label>
           <input
             className="mt-1 w-full rounded-xl border border-white/10 bg-default-100 px-3 py-2 text-sm text-foreground placeholder:text-default-300 focus:outline-none focus:ring-2 focus:ring-primary/40"
+            id="suppliers-134"
             placeholder="Av. Corrientes 1234, CABA"
             value={form.address}
             onChange={(e) => set("address", e.target.value)}
           />
         </div>
         <div className="col-span-2">
-          <label className="text-xs font-semibold text-default-400">
+          <label
+            className="text-xs font-semibold text-default-400"
+            htmlFor="suppliers-145"
+          >
             Notas
           </label>
           <textarea
             className="mt-1 w-full rounded-xl border border-white/10 bg-default-100 px-3 py-2 text-sm text-foreground placeholder:text-default-300 focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none"
+            id="suppliers-145"
             placeholder="Condiciones de pago, observaciones..."
             rows={2}
             value={form.notes}

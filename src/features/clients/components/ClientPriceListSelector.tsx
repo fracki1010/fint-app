@@ -48,10 +48,13 @@ export function ClientPriceListSelector({
 
   return (
     <div className="space-y-3">
-      <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-default-400">
+      <span
+        className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-default-400"
+        id="price-list-label"
+      >
         <Tags size={14} />
         Lista de precios
-      </label>
+      </span>
 
       <div className="space-y-2 rounded-2xl border border-divider/30 bg-content1/30 p-4">
         <p className="text-sm text-default-500 mb-3">
@@ -59,7 +62,11 @@ export function ClientPriceListSelector({
           defecto.
         </p>
 
-        <div className="grid grid-cols-1 gap-2">
+        <div
+          aria-labelledby="price-list-label"
+          className="grid grid-cols-1 gap-2"
+          role="group"
+        >
           {TIER_ORDER.map((tier) => {
             const tierConf = config[tier];
 

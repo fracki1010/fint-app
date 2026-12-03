@@ -206,12 +206,16 @@ export function BomForm({
       >
         {/* Name */}
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-semibold text-default-500">
+          <label
+            className="text-xs font-semibold text-default-500"
+            htmlFor="bom-form-modal-209"
+          >
             NOMBRE *
           </label>
           <input
             required
             className={inputCls}
+            id="bom-form-modal-209"
             placeholder="Ej: Torta de chocolate"
             value={form.name}
             onChange={(e) => set("name", e.target.value)}
@@ -221,13 +225,17 @@ export function BomForm({
         {/* Product + Yield */}
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-semibold text-default-500">
+            <label
+              className="text-xs font-semibold text-default-500"
+              htmlFor="bom-form-modal-228"
+            >
               PRODUCTO FINAL
             </label>
             <Autocomplete
               aria-label="Producto final"
               classNames={{ base: "w-full", listboxWrapper: "bg-content1" }}
               defaultItems={finishedProducts}
+              id="bom-form-modal-228"
               inputValue={selectedProduct?.name || ""}
               placeholder="Buscar producto terminado..."
               size="sm"
@@ -279,12 +287,16 @@ export function BomForm({
             )}
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-semibold text-default-500">
+            <label
+              className="text-xs font-semibold text-default-500"
+              htmlFor="bom-yield-quantity"
+            >
               RINDE
             </label>
             <div className="flex items-center gap-2">
               <input
                 className="flex-1 rounded-xl border border-white/10 bg-content2 px-3 py-2 text-sm text-foreground font-mono text-right focus:outline-none focus:ring-2 focus:ring-primary/40"
+                id="bom-yield-quantity"
                 min="0"
                 step="0.01"
                 type="number"
@@ -320,11 +332,18 @@ export function BomForm({
         </div>
 
         {/* Ingredients */}
-        <div className="flex flex-col gap-2">
+        <div
+          aria-labelledby="bom-ingredients-label"
+          className="flex flex-col gap-2"
+          role="group"
+        >
           <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold text-default-500">
+            <span
+              className="text-xs font-semibold text-default-500"
+              id="bom-ingredients-label"
+            >
               INGREDIENTES *
-            </label>
+            </span>
             <button
               className="flex items-center gap-1 rounded-lg bg-primary/10 px-2 py-1 text-xs font-bold text-primary transition hover:bg-primary/20"
               type="button"
@@ -443,11 +462,15 @@ export function BomForm({
 
         {/* Notes */}
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-semibold text-default-500">
+          <label
+            className="text-xs font-semibold text-default-500"
+            htmlFor="bom-form-modal-446"
+          >
             NOTAS
           </label>
           <textarea
             className={`${inputCls} resize-none`}
+            id="bom-form-modal-446"
             placeholder="Instrucciones, temperatura, tiempo..."
             rows={3}
             value={form.notes}

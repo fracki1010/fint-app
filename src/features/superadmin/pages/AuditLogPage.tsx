@@ -92,11 +92,15 @@ export default function AuditLogPage() {
           <div className="rounded-2xl border border-divider bg-content1 p-4">
             <div className="flex flex-wrap items-end gap-4">
               <div className="min-w-[180px]">
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500">
+                <label
+                  className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500"
+                  htmlFor="audit-log-page-95"
+                >
                   Acción
                 </label>
                 <select
                   className="w-full rounded-xl border border-divider bg-background px-3 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+                  id="audit-log-page-95"
                   value={actionFilter}
                   onChange={(e) => {
                     setActionFilter(e.target.value);
@@ -112,11 +116,15 @@ export default function AuditLogPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500">
+                <label
+                  className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500"
+                  htmlFor="audit-log-page-115"
+                >
                   Desde
                 </label>
                 <input
                   className="rounded-xl border border-divider bg-background px-3 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+                  id="audit-log-page-115"
                   type="date"
                   value={dateFrom}
                   onChange={(e) => {
@@ -126,11 +134,15 @@ export default function AuditLogPage() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500">
+                <label
+                  className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500"
+                  htmlFor="audit-log-page-129"
+                >
                   Hasta
                 </label>
                 <input
                   className="rounded-xl border border-divider bg-background px-3 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+                  id="audit-log-page-129"
                   type="date"
                   value={dateTo}
                   onChange={(e) => {

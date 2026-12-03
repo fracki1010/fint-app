@@ -212,12 +212,16 @@ export default function TenantCreate() {
             </h2>
             <div className="mt-4 grid gap-4">
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500">
+                <label
+                  className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500"
+                  htmlFor="tenant-create-215"
+                >
                   Nombre del Negocio *
                 </label>
                 <input
                   required
                   className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground placeholder:text-default-500 focus:border-primary focus:outline-none"
+                  id="tenant-create-215"
                   placeholder="Ej: Kiosco El Barato"
                   type="text"
                   value={formData.businessName}
@@ -234,12 +238,16 @@ export default function TenantCreate() {
             <h2 className="text-lg font-bold text-foreground">Administrador</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500">
+                <label
+                  className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500"
+                  htmlFor="tenant-create-237"
+                >
                   Nombre Completo *
                 </label>
                 <input
                   required
                   className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground placeholder:text-default-500 focus:border-primary focus:outline-none"
+                  id="tenant-create-237"
                   placeholder="Juan Pérez"
                   type="text"
                   value={formData.adminName}
@@ -249,12 +257,16 @@ export default function TenantCreate() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500">
+                <label
+                  className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500"
+                  htmlFor="tenant-create-252"
+                >
                   Email *
                 </label>
                 <input
                   required
                   className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground placeholder:text-default-500 focus:border-primary focus:outline-none"
+                  id="tenant-create-252"
                   placeholder="admin@negocio.com"
                   type="email"
                   value={formData.adminEmail}
@@ -264,11 +276,15 @@ export default function TenantCreate() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500">
+                <label
+                  className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500"
+                  htmlFor="tenant-create-267"
+                >
                   Teléfono
                 </label>
                 <input
                   className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground placeholder:text-default-500 focus:border-primary focus:outline-none"
+                  id="tenant-create-267"
                   placeholder="+5491123456789"
                   type="tel"
                   value={formData.adminPhone}
@@ -388,10 +404,14 @@ export default function TenantCreate() {
           <div className="rounded-2xl border border-divider bg-content1 p-6">
             <h2 className="text-lg font-bold text-foreground">Opciones</h2>
             <div className="mt-4 space-y-4">
-              <label className="flex items-center gap-3">
+              <label
+                className="flex items-center gap-3"
+                htmlFor="send-welcome-email"
+              >
                 <input
                   checked={formData.sendWelcomeEmail}
                   className="h-5 w-5 rounded border-divider bg-background text-primary focus:ring-primary"
+                  id="send-welcome-email"
                   type="checkbox"
                   onChange={(e) =>
                     setFormData({
@@ -400,23 +420,26 @@ export default function TenantCreate() {
                     })
                   }
                 />
-                <div>
-                  <p className="text-sm font-semibold text-foreground">
-                    Enviar email de bienvenida
-                  </p>
-                  <p className="text-xs text-default-400">
-                    El cliente recibirá un email con sus credenciales
-                  </p>
-                </div>
+
+                <span className="block text-sm font-semibold text-foreground">
+                  Enviar email de bienvenida
+                </span>
+                <span className="block text-xs text-default-400">
+                  El cliente recibirá un email con sus credenciales
+                </span>
               </label>
 
               {formData.sendWelcomeEmail && (
                 <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500">
+                  <label
+                    className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500"
+                    htmlFor="tenant-create-415"
+                  >
                     Email de Soporte (Remitente)
                   </label>
                   <input
                     className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground placeholder:text-default-500 focus:border-primary focus:outline-none"
+                    id="tenant-create-415"
                     placeholder="soporte@mi-dominio.com"
                     type="email"
                     value={formData.supportEmail}
@@ -432,11 +455,15 @@ export default function TenantCreate() {
               )}
 
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500">
+                <label
+                  className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500"
+                  htmlFor="tenant-create-435"
+                >
                   Notas Internas
                 </label>
                 <textarea
                   className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground placeholder:text-default-500 focus:border-primary focus:outline-none"
+                  id="tenant-create-435"
                   placeholder="Notas para referencia interna..."
                   rows={3}
                   value={formData.notes}

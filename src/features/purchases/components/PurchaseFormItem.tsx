@@ -130,7 +130,10 @@ export default function PurchaseFormItem({
 
       {item.productId && activePresentations.length > 0 && (
         <div className="mt-2">
-          <label className="mb-1 block text-[10px] font-bold uppercase tracking-[0.1em] text-default-400">
+          <label
+            className="mb-1 block text-[10px] font-bold uppercase tracking-[0.1em] text-default-400"
+            htmlFor="purchase-form-item-133"
+          >
             Presentación
           </label>
           <Select
@@ -142,6 +145,7 @@ export default function PurchaseFormItem({
               value: "text-foreground font-medium",
               popoverContent: "bg-content1 text-foreground",
             }}
+            id="purchase-form-item-133"
             placeholder="Seleccionar presentación..."
             selectedKeys={item.presentationId ? [item.presentationId] : []}
             size="sm"

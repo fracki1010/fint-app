@@ -346,11 +346,15 @@ export default function TenantDetail() {
             {editing ? (
               <div className="mt-4 space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500">
+                  <label
+                    className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500"
+                    htmlFor="tenant-detail-349"
+                  >
                     Plan
                   </label>
                   <select
                     className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground focus:border-primary focus:outline-none"
+                    id="tenant-detail-349"
                     value={editForm.plan}
                     onChange={(e) =>
                       setEditForm({ ...editForm, plan: e.target.value })
@@ -365,11 +369,15 @@ export default function TenantDetail() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500">
+                  <label
+                    className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500"
+                    htmlFor="tenant-detail-368"
+                  >
                     Estado
                   </label>
                   <select
                     className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground focus:border-primary focus:outline-none"
+                    id="tenant-detail-368"
                     value={editForm.status}
                     onChange={(e) =>
                       setEditForm({ ...editForm, status: e.target.value })
@@ -381,10 +389,17 @@ export default function TenantDetail() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-default-500">
+                  <span
+                    className="mb-2 block text-xs font-bold uppercase tracking-widest text-default-500"
+                    id="tenant-complements-label"
+                  >
                     Complementos
-                  </label>
-                  <div className="rounded-xl border border-divider bg-background p-3">
+                  </span>
+                  <div
+                    aria-labelledby="tenant-complements-label"
+                    className="rounded-xl border border-divider bg-background p-3"
+                    role="group"
+                  >
                     <p className="text-xs text-default-500 mb-2">
                       {editForm.complements.length === 0
                         ? "Sin complementos activos"

@@ -225,22 +225,30 @@ export default function TreasuryDashboard() {
       {/* Date Range Picker */}
       <div className="flex flex-wrap items-end gap-4">
         <div>
-          <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.12em] text-default-500">
+          <label
+            className="mb-1 block text-xs font-semibold uppercase tracking-[0.12em] text-default-500"
+            htmlFor="treasury-dashboard-228"
+          >
             Desde
           </label>
           <input
             className="rounded-xl border border-divider/60 bg-transparent px-4 py-2 text-sm text-foreground outline-none transition-colors focus:border-primary"
+            id="treasury-dashboard-228"
             type="month"
             value={fromInput}
             onChange={(e) => handleFromChange(e.target.value)}
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.12em] text-default-500">
+          <label
+            className="mb-1 block text-xs font-semibold uppercase tracking-[0.12em] text-default-500"
+            htmlFor="treasury-dashboard-239"
+          >
             Hasta
           </label>
           <input
             className="rounded-xl border border-divider/60 bg-transparent px-4 py-2 text-sm text-foreground outline-none transition-colors focus:border-primary"
+            id="treasury-dashboard-239"
             type="month"
             value={toInput}
             onChange={(e) => handleToChange(e.target.value)}

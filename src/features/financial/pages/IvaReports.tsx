@@ -272,22 +272,30 @@ function ReportTab({ tab }: { tab: Tab }) {
       {/* Date Range Picker */}
       <div className="flex flex-wrap items-end gap-4">
         <div>
-          <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.12em] text-default-500">
+          <label
+            className="mb-1 block text-xs font-semibold uppercase tracking-[0.12em] text-default-500"
+            htmlFor="iva-reports-275"
+          >
             Desde
           </label>
           <input
             className="rounded-xl border border-divider/60 bg-transparent px-4 py-2 text-sm text-foreground outline-none transition-colors focus:border-primary"
+            id="iva-reports-275"
             type="month"
             value={fromInput}
             onChange={(e) => handleFromChange(e.target.value)}
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.12em] text-default-500">
+          <label
+            className="mb-1 block text-xs font-semibold uppercase tracking-[0.12em] text-default-500"
+            htmlFor="iva-reports-286"
+          >
             Hasta
           </label>
           <input
             className="rounded-xl border border-divider/60 bg-transparent px-4 py-2 text-sm text-foreground outline-none transition-colors focus:border-primary"
+            id="iva-reports-286"
             type="month"
             value={toInput}
             onChange={(e) => handleToChange(e.target.value)}

@@ -171,12 +171,16 @@ function MemberForm({
     <form className="space-y-4" onSubmit={handleSubmit}>
       {role === "sucursal" && (
         <div>
-          <label className="mb-1.5 block text-sm font-semibold text-foreground">
+          <label
+            className="mb-1.5 block text-sm font-semibold text-foreground"
+            htmlFor="team-174"
+          >
             Sucursal <span className="text-danger">*</span>
           </label>
           <select
             required
             className="corp-input w-full"
+            id="team-174"
             value={locationId}
             onChange={(e) => setLocationId(e.target.value)}
           >
@@ -190,12 +194,16 @@ function MemberForm({
         </div>
       )}
       <div>
-        <label className="mb-1.5 block text-sm font-semibold text-foreground">
+        <label
+          className="mb-1.5 block text-sm font-semibold text-foreground"
+          htmlFor="team-193"
+        >
           Nombre completo <span className="text-danger">*</span>
         </label>
         <input
           required
           className="corp-input w-full"
+          id="team-193"
           placeholder="Juan García"
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
@@ -204,12 +212,16 @@ function MemberForm({
 
       {mode === "create" && (
         <div>
-          <label className="mb-1.5 block text-sm font-semibold text-foreground">
+          <label
+            className="mb-1.5 block text-sm font-semibold text-foreground"
+            htmlFor="team-207"
+          >
             Email <span className="text-danger">*</span>
           </label>
           <input
             required
             className="corp-input w-full"
+            id="team-207"
             placeholder="juan@empresa.com"
             type="email"
             value={email}
@@ -240,10 +252,17 @@ function MemberForm({
       </div>
 
       <div>
-        <label className="mb-1.5 block text-sm font-semibold text-foreground">
+        <span
+          className="mb-1.5 block text-sm font-semibold text-foreground"
+          id="team-role-label"
+        >
           Rol
-        </label>
-        <div className="mt-1 space-y-2">
+        </span>
+        <div
+          aria-labelledby="team-role-label"
+          className="mt-1 space-y-2"
+          role="group"
+        >
           {ROLES.map((r) => (
             <button
               key={r.value}

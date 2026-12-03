@@ -652,11 +652,15 @@ export default function SupplierAccountDetailPage() {
               {/* Filtro de monto */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-default-500">
+                  <label
+                    className="mb-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-default-500"
+                    htmlFor="supplier-account-detail-655"
+                  >
                     Monto mínimo
                   </label>
                   <input
                     className="w-full rounded-xl border border-white/10 bg-content1 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    id="supplier-account-detail-655"
                     placeholder="0.00"
                     type="number"
                     value={filters.minAmount}
@@ -669,11 +673,15 @@ export default function SupplierAccountDetailPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-default-500">
+                  <label
+                    className="mb-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-default-500"
+                    htmlFor="supplier-account-detail-672"
+                  >
                     Monto máximo
                   </label>
                   <input
                     className="w-full rounded-xl border border-white/10 bg-content1 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    id="supplier-account-detail-672"
                     placeholder="0.00"
                     type="number"
                     value={filters.maxAmount}
@@ -689,13 +697,17 @@ export default function SupplierAccountDetailPage() {
 
               {/* Filtro de búsqueda */}
               <div>
-                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-default-500">
+                <label
+                  className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-default-500"
+                  htmlFor="supplier-account-search"
+                >
                   <Search size={12} />
                   Buscar
                 </label>
                 <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-content1 px-3 py-2">
                   <input
                     className="flex-1 bg-transparent text-sm text-foreground placeholder:text-default-400 focus:outline-none"
+                    id="supplier-account-search"
                     placeholder="Referencia, notas o método de pago..."
                     type="text"
                     value={filters.search}
@@ -987,12 +999,16 @@ function PaymentModal({
 
         <form className="p-5 space-y-4" onSubmit={handleSubmit}>
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-default-500">
+            <label
+              className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-default-500"
+              htmlFor="supplier-account-detail-990"
+            >
               Fecha
             </label>
             <input
               required
               className="w-full rounded-xl border border-white/10 bg-content2 px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+              id="supplier-account-detail-990"
               type="date"
               value={form.date}
               onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
@@ -1018,11 +1034,15 @@ function PaymentModal({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-default-500">
+            <label
+              className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-default-500"
+              htmlFor="supplier-account-detail-1021"
+            >
               Método de Pago
             </label>
             <input
               className="w-full rounded-xl border border-white/10 bg-content2 px-3 py-2.5 text-sm text-foreground placeholder:text-default-400 focus:outline-none focus:ring-2 focus:ring-primary/40"
+              id="supplier-account-detail-1021"
               placeholder="Transferencia, efectivo..."
               type="text"
               value={form.paymentMethod}
@@ -1033,11 +1053,15 @@ function PaymentModal({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-default-500">
+            <label
+              className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-default-500"
+              htmlFor="supplier-account-detail-1036"
+            >
               Referencia
             </label>
             <input
               className="w-full rounded-xl border border-white/10 bg-content2 px-3 py-2.5 text-sm text-foreground placeholder:text-default-400 focus:outline-none focus:ring-2 focus:ring-primary/40"
+              id="supplier-account-detail-1036"
               placeholder="N° comprobante..."
               type="text"
               value={form.reference}
@@ -1048,11 +1072,15 @@ function PaymentModal({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-default-500">
+            <label
+              className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-default-500"
+              htmlFor="supplier-account-detail-1051"
+            >
               Notas
             </label>
             <textarea
               className="w-full resize-none rounded-xl border border-white/10 bg-content2 px-3 py-2.5 text-sm text-foreground placeholder:text-default-400 focus:outline-none focus:ring-2 focus:ring-primary/40"
+              id="supplier-account-detail-1051"
               placeholder="Observaciones..."
               rows={3}
               value={form.notes}

@@ -137,11 +137,15 @@ export default function PaymentOrderFormPage() {
       <div className="flex-1 space-y-5 overflow-y-auto">
         {/* Supplier */}
         <div>
-          <label className="text-xs font-bold uppercase text-default-500 mb-1.5 block">
+          <label
+            className="text-xs font-bold uppercase text-default-500 mb-1.5 block"
+            htmlFor="payment-order-form-140"
+          >
             Proveedor *
           </label>
           <Autocomplete
             aria-label="Proveedor"
+            id="payment-order-form-140"
             inputValue={supplierLabel}
             isLoading={suppliersLoading}
             items={suppliers}
@@ -174,11 +178,15 @@ export default function PaymentOrderFormPage() {
             onChange={(e) => setDate(e.target.value)}
           />
           <div>
-            <label className="text-xs font-bold uppercase text-default-500 mb-1.5 block">
+            <label
+              className="text-xs font-bold uppercase text-default-500 mb-1.5 block"
+              htmlFor="payment-order-form-177"
+            >
               Método
             </label>
             <select
               className="corp-input w-full rounded-xl px-3 py-2.5 text-sm"
+              id="payment-order-form-177"
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value)}
             >

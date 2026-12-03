@@ -69,11 +69,15 @@ export default function PaymentOrdersPage() {
       {isDesktop ? (
         <div className="flex flex-wrap gap-3 items-end">
           <div className="w-40">
-            <label className="text-[10px] font-bold uppercase text-default-500 mb-1 block">
+            <label
+              className="text-[10px] font-bold uppercase text-default-500 mb-1 block"
+              htmlFor="payment-orders-72"
+            >
               Estado
             </label>
             <select
               className="corp-input w-full rounded-xl px-3 py-2 text-sm"
+              id="payment-orders-72"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
             >
