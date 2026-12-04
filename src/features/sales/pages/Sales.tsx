@@ -413,7 +413,8 @@ export default function SalesPage() {
                 <Skeleton className="mt-2 h-7 w-16 rounded-md" />
               ) : (
                 <p className="mt-2 text-2xl font-bold tracking-tight text-foreground">
-                  {total || safeOrders.length}
+                  {/* Count what the list shows: the server total ignores the date filter. */}
+                  {filteredOrders.length}
                 </p>
               )}
             </div>
