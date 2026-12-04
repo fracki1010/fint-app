@@ -1,4 +1,5 @@
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { usePlanFeatures } from "@shared/hooks/usePlanFeatures";
 import {
   LayoutGrid,
   ReceiptText,
@@ -80,6 +81,11 @@ const financialNav = [
 export default function FinancialLayout() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { hasFeature } = usePlanFeatures();
+  // Treasury belongs to the "Bancos y Tesorería" complement, not to the financial panel.
+  const visibleNav = financialNav.filter(
+    (item) => item.path !== "/financial/treasury" || hasFeature("banking"),
+  );
 
   return (
     <div className="h-full overflow-x-hidden bg-background text-foreground">
@@ -114,7 +120,7 @@ export default function FinancialLayout() {
       </main>
 
       <nav className="sticky bottom-0 z-10 w-full border-t border-white/10 bg-[color:color-mix(in_srgb,var(--heroui-content1)_88%,transparent)] backdrop-blur-xl flex justify-around items-center pt-3 pb-6 px-2 z-50 shadow-[0_-18px_40px_rgba(20,12,8,0.20)] lg:hidden">
-        {financialNav.map((item) => {
+        {visibleNav.map((item) => {
           const Icon = item.icon;
           const isActive = location.pathname.startsWith(item.path);
 

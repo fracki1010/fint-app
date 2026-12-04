@@ -132,7 +132,7 @@ export default function MobileLayout() {
   const tesoreriaNav = isSucursal
     ? []
     : [
-        ...(hasFeature("financial_center")
+        ...(hasFeature("banking")
           ? [
               {
                 path: "/financial/treasury",

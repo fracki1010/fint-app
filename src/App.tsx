@@ -407,14 +407,22 @@ function App() {
               path="/financial/purchases"
             />
             <Route
-              element={<TreasuryDashboardPage />}
-              path="/financial/treasury"
-            />
-            <Route
               element={<CostCentersPage />}
               path="/financial/cost-centers"
             />
             <Route element={<IvaReportsPage />} path="/financial/iva-reports" />
+          </Route>
+          <Route
+            element={
+              <PlanGuard feature="banking">
+                <FinancialLayout />
+              </PlanGuard>
+            }
+          >
+            <Route
+              element={<TreasuryDashboardPage />}
+              path="/financial/treasury"
+            />
           </Route>
           <Route
             element={
