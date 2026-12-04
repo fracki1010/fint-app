@@ -94,9 +94,31 @@ export default function ProductPlacesStock(props: ProductPlacesStockProps) {
   return <PlacesStockContent {...props} />;
 }
 
+// Per-viewer convenience: the unit picked for this product stays on this device.
+const storageKey = (productId: string) => `fint.stockUnit.${productId}`;
+
+function readStoredUnit(productId: string): string | null {
+  try {
+    return window.localStorage.getItem(storageKey(productId));
+  } catch {
+    return null;
+  }
+}
+
 function PlacesStockContent({ productId }: ProductPlacesStockProps) {
   const { data, isLoading, error } = useProductLocationStock(productId);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(() =>
+    readStoredUnit(productId),
+  );
+
+  const handleSelect = (key: string) => {
+    setSelected(key);
+    try {
+      window.localStorage.setItem(storageKey(productId), key);
+    } catch {
+      // Storage can be blocked; the choice still works for this visit.
+    }
+  };
 
   if (isLoading) {
     return (
@@ -144,7 +166,11 @@ function PlacesStockContent({ productId }: ProductPlacesStockProps) {
         </p>
       </div>
 
-      <UnitPicker selected={display.key} units={units} onSelect={setSelected} />
+      <UnitPicker
+        selected={display.key}
+        units={units}
+        onSelect={handleSelect}
+      />
 
       {deposits.map((place) => {
         const view = placeView(place, unit, display, presentation);
