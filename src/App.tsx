@@ -34,6 +34,9 @@ const BillOfMaterialsPage = lazy(
 );
 const SuppliersPage = lazy(() => import("@features/suppliers/pages/Suppliers"));
 const TeamPage = lazy(() => import("@features/team/pages/Team"));
+const MemberProfilePage = lazy(
+  () => import("@features/team/pages/MemberProfile"),
+);
 const AdminDashboard = lazy(
   () => import("@features/admin/pages/AdminDashboard"),
 );
@@ -344,6 +347,16 @@ function App() {
               </PlanGuard>
             }
             path="/team"
+          />
+          <Route
+            element={
+              <PlanGuard feature="team_management">
+                <PlanGuard feature="multi_location">
+                  <MemberProfilePage />
+                </PlanGuard>
+              </PlanGuard>
+            }
+            path="/team/:memberId"
           />
           <Route
             element={

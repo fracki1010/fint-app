@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useLocations } from "@features/locations/hooks/useLocations";
 import { TeamSkeleton } from "@shared/components/skeleton/screens";
 import { useMemo, useState, useEffect } from "react";
@@ -433,6 +434,14 @@ function MemberPanel({
   const content =
     drawerMode === "edit" ? (
       <>
+        {member.role === "sucursal" && (
+          <Link
+            className="mb-4 flex w-full items-center justify-center rounded-xl border border-primary/30 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/10"
+            to={`/team/${member._id}`}
+          >
+            Ver perfil y comisiones
+          </Link>
+        )}
         <MemberForm
           initial={{
             fullName: member.fullName,
