@@ -266,15 +266,8 @@ export function useQuickSale({
         splits,
         priceTier,
       });
-      // Sucursal only sells: the owner records the payment and comprobantes later.
-      const body = sucursalSale
-        ? {
-            ...orderData,
-            paymentStatus: "Pendiente",
-            paymentMethod: "",
-            paymentSplits: [],
-          }
-        : { ...orderData, ...extraData };
+      // Sucursal sales record their full payment and delivery, but never comprobantes.
+      const body = sucursalSale ? orderData : { ...orderData, ...extraData };
       const response = await api.post("/orders", body);
 
       return response.data;
@@ -318,7 +311,8 @@ export function useQuickSale({
     !hasMissingPrice &&
     stockErrors.length === 0 &&
     !creditCheck.isBlocked &&
-    (sucursalSale || (remaining <= 0 && splits.length > 0));
+    remaining <= 0 &&
+    splits.length > 0;
 
   return {
     items,
