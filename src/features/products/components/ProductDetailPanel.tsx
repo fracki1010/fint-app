@@ -30,6 +30,7 @@ import { PriceTier } from "@shared/types";
 import { getTierDisplayName } from "../utils/priceResolver";
 
 import QuickStockAdjust from "./QuickStockAdjust";
+import ProductPlacesStock from "./ProductPlacesStock";
 
 const MOVEMENTS_PREVIEW_LIMIT = 8;
 
@@ -531,6 +532,9 @@ export function ProductDetailPanel({
                         })}
                     </div>
                   )}
+
+                {/* Stock by place: owner only, see ProductPlacesStock */}
+                <ProductPlacesStock productId={product._id} />
 
                 {/* General info */}
                 <div className="stat-card space-y-3">
