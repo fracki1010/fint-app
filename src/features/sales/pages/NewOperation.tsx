@@ -600,9 +600,12 @@ export default function NewOperationPage() {
                               {p.name}
                             </span>
                             <span className="block pt-0.5 text-xs text-default-500">
-                              SKU {p.sku || "no definido"}
+                              SKU {p.sku || "no definido"} · Stock{" "}
+                              {Math.max(0, Number(p.stock ?? 0))}{" "}
+                              {p.unitOfMeasure || "u."}
                               {!hasMultiplePresentations &&
-                                ` · Stock ${singleAvailable}`}
+                                singlePresentation &&
+                                ` · ${singleAvailable} ${singlePresentation.unitOfMeasure || "u."} disp.`}
                             </span>
                           </div>
                           {!isSucursal && (
