@@ -175,7 +175,7 @@ function MemberForm({
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
-      {role === "sucursal" && (
+      {mode === "create" && role === "sucursal" && (
         <div>
           <label
             className="mb-1.5 block text-sm font-semibold text-foreground"
