@@ -345,6 +345,16 @@ export function OrderDetailPanel({
                       Vendido por {selectedOrder.seller.fullName}
                     </p>
                   )}
+                {!hideMoney &&
+                  Number(selectedOrder.commissionPercent || 0) > 0 && (
+                    <p className="mt-0.5 text-xs text-default-500">
+                      Comisión {selectedOrder.commissionPercent}% ·{" "}
+                      {formatCurrency(
+                        Number(selectedOrder.commission || 0),
+                        currency,
+                      )}
+                    </p>
+                  )}
               </div>
               {!hideMoney && (
                 <div className="rounded-2xl border border-divider/10 bg-content2/50 p-4">

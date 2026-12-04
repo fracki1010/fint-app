@@ -57,6 +57,9 @@ export interface Order {
       };
   // Who made the sale (set for sucursal sellers; populated with the name).
   seller?: string | { _id: string; fullName?: string } | null;
+  // Snapshot at sale time (margin based). Only the owner receives these.
+  commission?: number;
+  commissionPercent?: number;
   items: OrderItem[];
   totalAmount: number;
   status: "Pendiente" | "Pagado" | "Entregado" | "Confirmada" | "Cancelada";
