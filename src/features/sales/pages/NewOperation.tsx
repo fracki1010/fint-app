@@ -153,14 +153,14 @@ export default function NewOperationPage() {
   // Sucursal sells at our retail catalog price, the same one the server applies to its sales.
   const itemUnitPrice = (item: CartItem): number =>
     isSucursal
-      ? (item.presentation?.price ?? resolveProductPrice(item.product, "retail"))
+      ? (item.presentation?.price ??
+        resolveProductPrice(item.product, "retail"))
       : (item.presentation?.price ?? item.product.price ?? 0);
 
   const subtotal = cart.reduce(
     (acc, item) => acc + itemUnitPrice(item) * item.quantity,
     0,
   );
-
 
   const hasMissingPrice =
     isSucursal && cart.some((item) => itemUnitPrice(item) <= 0);
@@ -212,10 +212,7 @@ export default function NewOperationPage() {
         );
       }
 
-      return [
-        ...prev,
-        { product, presentation, quantity: 1 },
-      ];
+      return [...prev, { product, presentation, quantity: 1 }];
     });
     setProductSearch("");
   };
