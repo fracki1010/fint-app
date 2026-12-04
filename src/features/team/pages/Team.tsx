@@ -147,6 +147,8 @@ function MemberForm({
   const [fullName, setFullName] = useState(initial?.fullName ?? "");
   const [email, setEmail] = useState(initial?.email ?? "");
   const [password, setPassword] = useState("");
+  // New members get an automatic password, emailed to them, unless the admin types one.
+  const [autoPassword, setAutoPassword] = useState(mode === "create");
   const [role, setRole] = useState<UserRole>(initial?.role ?? "lectura");
   const [locationId, setLocationId] = useState(initial?.locationId ?? "");
   const [commissionPercent, setCommissionPercent] = useState(
@@ -161,8 +163,9 @@ function MemberForm({
       await onSave({
         fullName,
         email,
-        password,
         role,
+        passwordType: autoPassword ? "auto" : "custom",
+        ...(!autoPassword && { password }),
         ...(role === "sucursal" && { locationId }),
       });
     } else {
@@ -210,6 +213,9 @@ function MemberForm({
         </label>
         <input
           required
+          autoCapitalize="words"
+          autoComplete="name"
+          autoCorrect="off"
           className="corp-input w-full"
           id="team-193"
           placeholder="Juan García"
@@ -228,9 +234,14 @@ function MemberForm({
           </label>
           <input
             required
+            autoCapitalize="none"
+            autoComplete="email"
+            autoCorrect="off"
             className="corp-input w-full"
             id="team-207"
+            inputMode="email"
             placeholder="juan@empresa.com"
+            spellCheck={false}
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -238,26 +249,53 @@ function MemberForm({
         </div>
       )}
 
-      <div>
-        <label className="mb-1.5 block text-sm font-semibold text-foreground">
-          {mode === "create" ? "Contraseña" : "Nueva contraseña"}{" "}
-          {mode === "create" && <span className="text-danger">*</span>}
-          {mode === "edit" && (
-            <span className="text-default-500">
-              (dejar vacío para no cambiar)
+      {mode === "create" && (
+        <div className="flex items-start gap-3 rounded-xl border border-default-200 bg-default-50 p-3">
+          <input
+            checked={autoPassword}
+            className="mt-0.5 h-4 w-4 accent-primary"
+            id="team-auto-password"
+            type="checkbox"
+            onChange={(e) => setAutoPassword(e.target.checked)}
+          />
+          <label className="cursor-pointer" htmlFor="team-auto-password">
+            <span className="block text-sm font-semibold text-foreground">
+              Generar contraseña y enviarla por mail
             </span>
-          )}
-        </label>
-        <input
-          className="corp-input w-full"
-          minLength={mode === "create" ? 6 : undefined}
-          placeholder={mode === "create" ? "Mínimo 6 caracteres" : "••••••"}
-          required={mode === "create"}
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-      </div>
+            <span className="block text-xs text-default-500">
+              La persona recibe su contraseña temporal en el email. Podés
+              cambiarla después.
+            </span>
+          </label>
+        </div>
+      )}
+
+      {!(mode === "create" && autoPassword) && (
+        <div>
+          <label className="mb-1.5 block text-sm font-semibold text-foreground">
+            {mode === "create" ? "Contraseña" : "Nueva contraseña"}{" "}
+            {mode === "create" && <span className="text-danger">*</span>}
+            {mode === "edit" && (
+              <span className="text-default-500">
+                (dejar vacío para no cambiar)
+              </span>
+            )}
+          </label>
+          <input
+            autoCapitalize="none"
+            autoComplete="new-password"
+            autoCorrect="off"
+            className="corp-input w-full"
+            minLength={mode === "create" ? 6 : undefined}
+            placeholder={mode === "create" ? "Mínimo 6 caracteres" : "••••••"}
+            required={mode === "create"}
+            spellCheck={false}
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
+      )}
 
       <div>
         <span
@@ -310,6 +348,7 @@ function MemberForm({
             required
             className="corp-input w-full"
             id="team-commission"
+            inputMode="decimal"
             max={100}
             min={0}
             step="any"

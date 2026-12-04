@@ -5,7 +5,9 @@ import { TeamMember, UserRole } from "@shared/types";
 export interface CreateTeamMemberPayload {
   fullName: string;
   email: string;
-  password: string;
+  // "auto": the server generates the password and emails it. "custom": the admin types it.
+  passwordType: "auto" | "custom";
+  password?: string;
   role: UserRole;
   locationId?: string;
 }
