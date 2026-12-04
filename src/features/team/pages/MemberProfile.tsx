@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, MapPin, Percent } from "lucide-react";
+import { ArrowLeft, MapPin, Pencil, Percent } from "lucide-react";
 import { useMemberCommissions } from "@features/team/hooks/useMemberCommissions";
+import { UpdateTeamMemberPayload, useTeam } from "@features/team/hooks/useTeam";
+import { DrawerMode, MemberPanel } from "@features/team/pages/Team";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { formatCurrency } from "@shared/utils/currency";
 import { getErrorMessage } from "@shared/utils/errors";
@@ -36,9 +38,53 @@ export default function MemberProfilePage() {
   const { profile, loading, error, registerPayment, isRegistering } =
     useMemberCommissions(memberId);
   const { showToast } = useAppToast();
+  const {
+    members,
+    updateMember,
+    isUpdating,
+    deactivateMember,
+    isDeactivating,
+  } = useTeam();
 
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [panelMode, setPanelMode] = useState<DrawerMode>("edit");
+
+  const teamMember = members.find((m) => m._id === memberId) ?? null;
+
+  const closePanel = () => {
+    setPanelOpen(false);
+    setPanelMode("edit");
+  };
+
+  const handleSaveMember = async (data: UpdateTeamMemberPayload) => {
+    if (!teamMember) return;
+    try {
+      await updateMember({ id: teamMember._id, data });
+      showToast({ variant: "success", message: "Miembro actualizado" });
+      closePanel();
+    } catch (err) {
+      showToast({
+        variant: "error",
+        message: getErrorMessage(err, "Error al actualizar"),
+      });
+    }
+  };
+
+  const handleDeactivateMember = async () => {
+    if (!teamMember) return;
+    try {
+      await deactivateMember(teamMember._id);
+      showToast({ variant: "success", message: "Usuario desactivado" });
+      closePanel();
+    } catch (err) {
+      showToast({
+        variant: "error",
+        message: getErrorMessage(err, "Error al desactivar"),
+      });
+    }
+  };
 
   if (loading) {
     return (
@@ -91,6 +137,17 @@ export default function MemberProfilePage() {
         <ArrowLeft size={14} /> Volver al equipo
       </Link>
 
+      <div className="flex justify-end">
+        <button
+          className="inline-flex items-center gap-2 rounded-xl border border-primary/30 px-3 py-2 text-sm font-semibold text-primary transition hover:bg-primary/10"
+          type="button"
+          onClick={() => setPanelOpen(true)}
+        >
+          <Pencil size={14} />
+          Editar
+        </button>
+      </div>
+
       <div>
         <h1 className="text-xl font-bold text-foreground">{member.fullName}</h1>
         <p className="text-xs text-default-500">{member.email}</p>
@@ -107,6 +164,17 @@ export default function MemberProfilePage() {
           {!member.isActive && <span className="text-danger">Inactivo</span>}
         </div>
       </div>
+
+      <MemberPanel
+        deactivating={isDeactivating}
+        drawerMode={panelMode}
+        member={panelOpen ? teamMember : null}
+        saving={isUpdating}
+        onClose={closePanel}
+        onDeactivate={handleDeactivateMember}
+        onSaveEdit={handleSaveMember}
+        onSetMode={setPanelMode}
+      />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <StatCard label="Ventas" value={String(summary.salesCount)} />

@@ -1,5 +1,6 @@
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useLocations } from "@features/locations/hooks/useLocations";
+import { usePlanFeatures } from "@shared/hooks/usePlanFeatures";
 import { TeamSkeleton } from "@shared/components/skeleton/screens";
 import { useMemo, useState, useEffect } from "react";
 import { Mail, Plus, Shield, UserCheck, UserX, X } from "lucide-react";
@@ -399,7 +400,7 @@ function MemberCard({
   );
 }
 
-type DrawerMode = "edit" | "confirmDeactivate";
+export type DrawerMode = "edit" | "confirmDeactivate";
 
 interface MemberPanelProps {
   member: TeamMember | null;
@@ -412,7 +413,8 @@ interface MemberPanelProps {
   deactivating: boolean;
 }
 
-function MemberPanel({
+// Edit and deactivate a member. Reused by the member profile, and by the list only when there is no profile.
+export function MemberPanel({
   member,
   drawerMode,
   onClose,
@@ -434,14 +436,6 @@ function MemberPanel({
   const content =
     drawerMode === "edit" ? (
       <>
-        {member.role === "sucursal" && (
-          <Link
-            className="mb-4 flex w-full items-center justify-center rounded-xl border border-primary/30 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/10"
-            to={`/team/${member._id}`}
-          >
-            Ver perfil y comisiones
-          </Link>
-        )}
         <MemberForm
           initial={{
             fullName: member.fullName,
@@ -601,6 +595,11 @@ export default function TeamPage() {
   } = useTeam();
   const { showToast } = useAppToast();
 
+  const navigate = useNavigate();
+  const { hasFeature } = usePlanFeatures();
+  // The profile needs the multi_location complement; without it the list keeps editing in place.
+  const canOpenProfile = hasFeature("multi_location");
+
   const [createOpen, setCreateOpen] = useState(false);
   const [selected, setSelected] = useState<TeamMember | null>(null);
   const [drawerMode, setDrawerMode] = useState<DrawerMode>("edit");
@@ -608,7 +607,13 @@ export default function TeamPage() {
   const active = useMemo(() => members.filter((m) => m.isActive), [members]);
   const inactive = useMemo(() => members.filter((m) => !m.isActive), [members]);
 
-  const openEdit = (m: TeamMember) => {
+  // Only sucursal sellers have a profile (commissions); other roles keep editing in place.
+  const openMember = (m: TeamMember) => {
+    if (canOpenProfile && m.role === "sucursal") {
+      navigate(`/team/${m._id}`);
+
+      return;
+    }
     setSelected(m);
     setDrawerMode("edit");
   };
@@ -692,7 +697,7 @@ export default function TeamPage() {
                   canManage={can.manageTeam && m._id !== user?._id}
                   isSelf={m._id === user?._id}
                   member={m}
-                  onClick={() => openEdit(m)}
+                  onClick={() => openMember(m)}
                 />
               ))}
             </div>
@@ -709,7 +714,7 @@ export default function TeamPage() {
                       canManage={can.manageTeam}
                       isSelf={false}
                       member={m}
-                      onClick={() => openEdit(m)}
+                      onClick={() => openMember(m)}
                     />
                   ))}
                 </div>
