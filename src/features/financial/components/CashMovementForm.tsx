@@ -69,7 +69,7 @@ export default function CashMovementForm({
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-default-400">
-            Tesorería
+            Caja
           </p>
           <h2 className="mt-1.5 text-xl font-bold tracking-[-0.02em] text-foreground">
             Nuevo movimiento

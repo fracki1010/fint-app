@@ -129,6 +129,8 @@ export default function MobileLayout() {
           : []),
       ];
 
+  // Without the bancos complement this section only holds cash movements, so it is called "Caja".
+  const tesoreriaLabel = hasFeature("banking") ? "Tesorería" : "Caja";
   const tesoreriaNav = isSucursal
     ? []
     : [
@@ -309,7 +311,7 @@ export default function MobileLayout() {
               icon={DollarSign}
               isActive={isActive}
               items={tesoreriaNav}
-              label="Tesorería"
+              label={tesoreriaLabel}
               navigate={navigate}
             />
           )}
@@ -651,7 +653,7 @@ export default function MobileLayout() {
               icon={DollarSign}
               isActive={isActive}
               items={tesoreriaNav}
-              label="Tesorería"
+              label={tesoreriaLabel}
               navigate={handleDrawerNav}
               variant="mobile"
             />
