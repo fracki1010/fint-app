@@ -306,17 +306,13 @@ export default function NewOperationPage() {
         totalAmount: total,
         status: settings?.defaultSalesStatus || "Pendiente",
         salesStatus: settings?.defaultSalesStatus || "Pendiente",
-        // Sucursal only sells: the owner records the payment and comprobantes later.
-        ...(isSucursal
-          ? { paymentStatus: "Pendiente" }
-          : {
-              paymentStatus:
-                paymentMethod === "cash"
-                  ? "Pagado"
-                  : settings?.defaultPaymentStatus || "Pendiente",
-              paymentMethod,
-              paymentSplits: [{ method: paymentMethod, amount: total }],
-            }),
+        // Sucursal records its payment like an admin; the server settles the status and never stores comprobantes.
+        paymentStatus:
+          paymentMethod === "cash"
+            ? "Pagado"
+            : settings?.defaultPaymentStatus || "Pendiente",
+        paymentMethod,
+        paymentSplits: [{ method: paymentMethod, amount: total }],
         deliveryStatus: settings?.defaultDeliveryStatus || "Pendiente",
         notes: notes || undefined,
         source: "Dashboard",
@@ -782,17 +778,15 @@ export default function NewOperationPage() {
           <section className="app-panel rounded-[28px] p-5 space-y-5">
             {cart.length > 0 ? (
               <>
+                {paymentMethodPicker}
                 {!isSucursal && (
-                  <>
-                    {paymentMethodPicker}
-                    <div className="border-t border-divider/70 pt-5">
-                      <VoucherSelector
-                        paymentStatus={voucherPaymentStatus}
-                        selectedTypes={selectedVoucherTypes}
-                        onChange={setSelectedVoucherTypes}
-                      />
-                    </div>
-                  </>
+                  <div className="border-t border-divider/70 pt-5">
+                    <VoucherSelector
+                      paymentStatus={voucherPaymentStatus}
+                      selectedTypes={selectedVoucherTypes}
+                      onChange={setSelectedVoucherTypes}
+                    />
+                  </div>
                 )}
               </>
             ) : (
