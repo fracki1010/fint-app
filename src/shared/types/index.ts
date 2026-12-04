@@ -462,6 +462,7 @@ export interface TeamMember {
   email: string;
   role: UserRole;
   roleLabel: string;
+  commissionPercent?: number;
   isActive: boolean;
   lastLoginAt?: string | null;
   createdAt?: string;

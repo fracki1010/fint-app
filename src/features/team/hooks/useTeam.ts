@@ -15,6 +15,7 @@ export interface UpdateTeamMemberPayload {
   role?: UserRole;
   isActive?: boolean;
   password?: string;
+  commissionPercent?: number;
 }
 
 export function useTeam(options?: { enabled?: boolean }) {

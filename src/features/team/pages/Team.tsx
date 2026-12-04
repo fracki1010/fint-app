@@ -127,7 +127,7 @@ type FormMode = "create" | "edit";
 
 interface MemberFormProps {
   mode: FormMode;
-  initial?: Partial<CreateTeamMemberPayload>;
+  initial?: Partial<CreateTeamMemberPayload & UpdateTeamMemberPayload>;
   saving: boolean;
   onSave: (
     data: CreateTeamMemberPayload | UpdateTeamMemberPayload,
@@ -147,6 +147,9 @@ function MemberForm({
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<UserRole>(initial?.role ?? "lectura");
   const [locationId, setLocationId] = useState(initial?.locationId ?? "");
+  const [commissionPercent, setCommissionPercent] = useState(
+    String(initial?.commissionPercent ?? 0),
+  );
   const { data: locations = [] } = useLocations();
   const branches = locations.filter((l) => l.kind === "sucursal");
 
@@ -164,6 +167,8 @@ function MemberForm({
       const update: UpdateTeamMemberPayload = { fullName, role };
 
       if (password) update.password = password;
+      if (role === "sucursal")
+        update.commissionPercent = Number(commissionPercent);
       await onSave(update);
     }
   };
@@ -291,6 +296,32 @@ function MemberForm({
         </div>
       </div>
 
+      {mode === "edit" && role === "sucursal" && (
+        <div>
+          <label
+            className="mb-1.5 block text-sm font-semibold text-foreground"
+            htmlFor="team-commission"
+          >
+            Comisión sobre el margen (%) <span className="text-danger">*</span>
+          </label>
+          <input
+            required
+            className="corp-input w-full"
+            id="team-commission"
+            max={100}
+            min={0}
+            step="any"
+            type="number"
+            value={commissionPercent}
+            onChange={(e) => setCommissionPercent(e.target.value)}
+          />
+          <p className="mt-1 text-xs text-default-500">
+            Se aplica a la ganancia (precio menos costo) de cada venta. Las
+            ventas anteriores no cambian.
+          </p>
+        </div>
+      )}
+
       <div className="flex gap-2 pt-2">
         <button
           className="flex-1 rounded-xl border border-default-200 bg-default-50 py-2.5 text-sm font-semibold text-foreground transition hover:bg-default-100"
@@ -403,7 +434,11 @@ function MemberPanel({
     drawerMode === "edit" ? (
       <>
         <MemberForm
-          initial={{ fullName: member.fullName, role: member.role }}
+          initial={{
+            fullName: member.fullName,
+            role: member.role,
+            commissionPercent: member.commissionPercent,
+          }}
           mode="edit"
           saving={saving}
           onCancel={onClose}
