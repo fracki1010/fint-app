@@ -100,15 +100,10 @@ export const COMPLEMENTS: Record<string, ComplementConfig> = {
   },
 };
 
+// Mirrors APP_BASE in fint-backend/src/config/complementConfig.js. The backend decides access.
 export const APP_BASE = {
   price: 8000,
-  features: [
-    "client_account",
-    "supplier_account",
-    "quotes",
-    "banking",
-    "financial_center",
-  ],
+  features: ["client_account", "cash_management"],
   limits: {
     maxUsers: 1,
     maxProducts: 200,
