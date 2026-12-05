@@ -22,6 +22,7 @@ import { useIsDesktop } from "@shared/hooks/useIsDesktop";
 import { useSettings } from "@features/settings/hooks/useSettings";
 import { useClients } from "@features/clients/hooks/useClients";
 import { useAuth } from "@features/auth/hooks/useAuth";
+import CashClosedBanner from "@features/sales/components/CashClosedBanner";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { getErrorMessage } from "@shared/utils/errors";
 import { formatCurrency } from "@shared/utils/currency";
@@ -354,6 +355,7 @@ export default function QuickSalePage() {
 
   return (
     <div className="relative flex min-h-dvh flex-col bg-background lg:grid lg:h-dvh lg:grid-cols-[minmax(0,1fr)_420px] lg:overflow-hidden">
+      <CashClosedBanner canOpen={!isSucursal} className="lg:col-span-2" />
       {isCreating && (
         <div className="fixed inset-0 z-[300] flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm">
           <Loader2 className="mb-4 animate-spin text-primary" size={48} />
