@@ -47,7 +47,7 @@ export async function checkForAppUpdate(): Promise<UpdateCheckResult> {
 
   if (!registration) return "unsupported";
 
-  await registration.update();
+  await withTimeout(registration.update(), 15_000);
 
   if (registration.installing) {
     await withTimeout(waitUntilSettled(registration.installing), 15_000);
