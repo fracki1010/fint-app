@@ -92,7 +92,10 @@ export default function NewOperationPage() {
     if (generic) setSelectedClient(generic);
   }, [isSucursal, clients, selectedClient]);
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
+  // Sucursal sales start unpaid (null = pendiente de cobro) until the seller records the payment.
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(
+    isSucursal ? null : "cash",
+  );
   const [notes, setNotes] = useState("");
   const [showScanner, setShowScanner] = useState(false);
   const [selectedVoucherTypes, setSelectedVoucherTypes] = useState<
@@ -312,8 +315,12 @@ export default function NewOperationPage() {
           paymentMethod === "cash"
             ? "Pagado"
             : settings?.defaultPaymentStatus || "Pendiente",
-        paymentMethod,
-        paymentSplits: [{ method: paymentMethod, amount: total }],
+        ...(paymentMethod
+          ? {
+              paymentMethod,
+              paymentSplits: [{ method: paymentMethod, amount: total }],
+            }
+          : { paymentSplits: [] }),
         deliveryStatus: settings?.defaultDeliveryStatus || "Pendiente",
         notes: notes || undefined,
         source: "Dashboard",
@@ -369,6 +376,20 @@ export default function NewOperationPage() {
     <div>
       <span className={LABEL_CLASS}>Método de pago</span>
       <div className="flex flex-wrap gap-2">
+        {isSucursal && (
+          <button
+            aria-pressed={paymentMethod === null}
+            className={`min-h-9 rounded-xl px-3.5 text-xs font-semibold transition ${
+              paymentMethod === null
+                ? "bg-primary text-primary-foreground shadow-md"
+                : "bg-content2/60 text-default-500 hover:bg-content2 hover:text-foreground"
+            }`}
+            type="button"
+            onClick={() => setPaymentMethod(null)}
+          >
+            Pendiente de cobro
+          </button>
+        )}
         {PAYMENT_METHODS.map((m) => (
           <button
             key={m}
@@ -400,7 +421,7 @@ export default function NewOperationPage() {
           setCart([]);
           setSelectedClient(null);
           setNotes("");
-          setPaymentMethod("cash");
+          setPaymentMethod(isSucursal ? null : "cash");
           setSoldOrder(null);
         }}
       />
