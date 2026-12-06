@@ -113,6 +113,7 @@ export default function ProductsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
+  const [groupFilter, setGroupFilter] = useState("");
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [formData, setFormData] = useState<ProductFormState>({
@@ -121,11 +122,19 @@ export default function ProductsPage() {
   });
   const [showImportModal, setShowImportModal] = useState(false);
 
-  const { products, total, totalPages, loading } = usePaginatedProducts({
-    page: currentPage,
-    limit: 10,
-    search: searchTerm,
-  });
+  // "all" and "low_stock" are fixed chips; any other chip is a category
+  const { products, total, totalPages, loading, categories } =
+    usePaginatedProducts({
+      page: currentPage,
+      limit: 10,
+      search: searchTerm,
+      category:
+        activeFilter !== "all" && activeFilter !== "low_stock"
+          ? activeFilter
+          : undefined,
+      lowStock: activeFilter === "low_stock",
+      group: groupFilter || undefined,
+    });
 
   const queryClient = useQueryClient();
 
@@ -186,20 +195,6 @@ export default function ProductsPage() {
   }, [showEditModal, selectedProduct]);
 
   const { groups: groupTotals } = useProductGroups();
-
-  const categories = useMemo(() => {
-    const cats = new Set(
-      safeProducts.flatMap((p) =>
-        p.categories && p.categories.length > 0
-          ? p.categories
-          : p.category
-            ? [p.category]
-            : [],
-      ),
-    );
-
-    return Array.from(cats);
-  }, [safeProducts]);
 
   const existingSkus = useMemo(
     () =>
@@ -541,15 +536,27 @@ export default function ProductsPage() {
       {groupTotals.length > 0 && (
         <div className="flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar">
           {groupTotals.map((g) => (
-            <div
+            <button
               key={g.group}
-              className="shrink-0 rounded-xl border border-divider/20 bg-content1 px-3 py-2 text-[11px] font-semibold text-default-600"
+              aria-pressed={groupFilter === g.group}
+              className={`shrink-0 rounded-xl border px-3 py-2 text-[11px] font-semibold transition ${
+                groupFilter === g.group
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-divider/20 bg-content1 text-default-600"
+              }`}
+              type="button"
+              onClick={() => {
+                setGroupFilter((current) =>
+                  current === g.group ? "" : g.group,
+                );
+                setCurrentPage(1);
+              }}
             >
               <span className="text-foreground">{g.group}</span>
               {" · "}
               {g.products} {g.products === 1 ? "sabor" : "sabores"} ·{" "}
               {g.totalStock} u.
-            </div>
+            </button>
           ))}
         </div>
       )}
@@ -570,7 +577,10 @@ export default function ProductsPage() {
                   : "bg-primary text-primary-foreground"
                 : "app-panel-soft text-default-600"
             }`}
-            onClick={() => setActiveFilter(key)}
+            onClick={() => {
+              setActiveFilter(key);
+              setCurrentPage(1);
+            }}
           >
             {label}
           </button>

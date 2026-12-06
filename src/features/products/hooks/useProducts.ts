@@ -24,6 +24,7 @@ export interface PaginatedProductsResponse {
   currentPage: number;
   total: number;
   hasNextPage: boolean;
+  categories?: string[];
 }
 
 function normalizePaginatedProductsResponse(
@@ -178,25 +179,44 @@ export function useInfiniteProducts(limit = 20) {
   };
 }
 
+// Filters are applied by the server, so pagination and totals match what the user sees.
 export function usePaginatedProducts({
   page = 1,
   limit = 10,
   search = "",
   type,
+  category,
+  group,
+  lowStock = false,
 }: {
   page?: number;
   limit?: number;
   search?: string;
   type?: string;
+  category?: string;
+  group?: string;
+  lowStock?: boolean;
 }) {
   const { data, isLoading, error } = useQuery({
-    queryKey: ["products-paginated", page, limit, search, type],
+    queryKey: [
+      "products-paginated",
+      page,
+      limit,
+      search,
+      type,
+      category,
+      group,
+      lowStock,
+    ],
     staleTime: 30_000,
     queryFn: async () => {
       const params: Record<string, string | number> = { page, limit };
 
       if (search.trim()) params.search = search.trim();
       if (type) params.type = type;
+      if (category) params.category = category;
+      if (group) params.group = group;
+      if (lowStock) params.lowStock = "true";
 
       const response = await api.get<PaginatedProductsResponse>("/products", {
         params,
@@ -214,6 +234,7 @@ export function usePaginatedProducts({
     total: typedData?.total || 0,
     totalPages: typedData?.totalPages || 1,
     currentPage: typedData?.currentPage || page,
+    categories: typedData?.categories || [],
     loading: isLoading,
     error: error?.message || null,
   } as {
@@ -221,6 +242,7 @@ export function usePaginatedProducts({
     total: number;
     totalPages: number;
     currentPage: number;
+    categories: string[];
     loading: boolean;
     error: string | null;
   };
