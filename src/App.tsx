@@ -165,6 +165,7 @@ const SUCURSAL_ALLOWED_PATHS = [
   "/new-operation",
   "/quick-sale",
   "/locations",
+  "/perfil",
 ];
 
 function RegularRouteGuard({ children }: { children: React.ReactNode }) {
