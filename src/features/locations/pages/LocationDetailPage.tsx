@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, MapPin, Package, Search } from "lucide-react";
+import {
+  ArrowLeft,
+  Boxes,
+  ChevronRight,
+  Layers,
+  MapPin,
+  Search,
+} from "lucide-react";
+import { useAuth } from "@features/auth/hooks/useAuth";
 import {
   useLocationStockPage,
   useLocations,
@@ -12,9 +20,12 @@ const SEARCH_DELAY_MS = 300;
 const KIND_LABELS = { deposito: "Depósito", sucursal: "Sucursal" } as const;
 
 // Stock of one place. Search and paging run on the server, so large catalogs stay light.
+// A sucursal can open each product; the owner keeps the full product panel elsewhere.
 export default function LocationDetailPage() {
   const { locationId = "" } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const canOpenProduct = user?.role === "sucursal";
 
   const { data: locations = [], isLoading: locationsLoading } = useLocations();
   const location = locations.find((l) => l._id === locationId) ?? null;
@@ -49,7 +60,7 @@ export default function LocationDetailPage() {
   const pageCount = data?.pages ?? 1;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-4 lg:px-6">
+    <div className="mx-auto max-w-4xl space-y-5 px-4 py-4 lg:px-6">
       <div className="flex items-center gap-3">
         <button
           aria-label="Volver a lugares"
@@ -59,51 +70,62 @@ export default function LocationDetailPage() {
         >
           <ArrowLeft size={16} />
         </button>
-        <div className="min-w-0">
-          <p className="section-kicker">Stock por lugar</p>
-          <h1 className="truncate text-xl font-bold text-foreground">
-            {location?.name ??
-              (locationsLoading ? "Cargando..." : "Lugar no encontrado")}
-          </h1>
-        </div>
+        <p className="section-kicker">Stock por lugar</p>
       </div>
 
-      {location && (
-        <div className="flex flex-wrap items-center gap-2 text-sm text-default-500">
-          <MapPin className="text-primary" size={14} />
-          <span>{KIND_LABELS[location.kind]}</span>
-          {location.address && <span>· {location.address}</span>}
+      <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5">
+        <div className="flex items-start gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+            <MapPin size={20} />
+          </div>
+          <div className="min-w-0">
+            <h1 className="truncate text-xl font-bold text-foreground">
+              {location?.name ??
+                (locationsLoading ? "Cargando..." : "Lugar no encontrado")}
+            </h1>
+            {location && (
+              <p className="mt-0.5 truncate text-sm text-default-500">
+                {KIND_LABELS[location.kind]}
+                {location.address && ` · ${location.address}`}
+              </p>
+            )}
+          </div>
         </div>
-      )}
+      </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl border border-default-200 bg-content1 p-4">
-          <p className="text-xs text-default-500">Productos con stock</p>
-          <p className="text-2xl font-bold text-foreground">
-            {data?.totalProducts ?? 0}
-          </p>
+        <div className="flex items-center gap-3 rounded-2xl border border-default-200 bg-content1 p-4">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-content2 text-primary">
+            <Layers size={16} />
+          </div>
+          <div>
+            <p className="text-xs text-default-500">Productos con stock</p>
+            <p className="text-xl font-bold text-foreground">
+              {data?.totalProducts ?? 0}
+            </p>
+          </div>
         </div>
-        <div className="rounded-2xl border border-default-200 bg-content1 p-4">
-          <p className="text-xs text-default-500">Unidades totales</p>
-          <p className="text-2xl font-bold text-foreground">
-            {data?.totalUnits ?? 0}
-          </p>
+        <div className="flex items-center gap-3 rounded-2xl border border-default-200 bg-content1 p-4">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-content2 text-primary">
+            <Boxes size={16} />
+          </div>
+          <div>
+            <p className="text-xs text-default-500">Unidades totales</p>
+            <p className="text-xl font-bold text-foreground">
+              {data?.totalUnits ?? 0}
+            </p>
+          </div>
         </div>
       </div>
 
-      <section className="rounded-2xl border border-default-200 bg-content1 p-5 space-y-4">
-        <div className="flex items-center gap-2">
-          <Package className="text-primary" size={16} />
-          <h2 className="text-sm font-bold text-foreground">Productos</h2>
-        </div>
-
+      <section className="space-y-3">
         <div className="relative">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-default-400"
             size={16}
           />
           <input
-            className="w-full rounded-xl border border-divider bg-background py-2 pl-9 pr-3 text-sm text-foreground focus:border-primary focus:outline-none"
+            className="w-full rounded-xl border border-divider bg-content1 py-2.5 pl-9 pr-3 text-sm text-foreground focus:border-primary focus:outline-none"
             placeholder="Buscar producto por nombre"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -117,37 +139,78 @@ export default function LocationDetailPage() {
         ) : stockLoading ? (
           <p className="text-sm text-default-500">Cargando stock...</p>
         ) : rows.length === 0 ? (
-          <p className="text-sm text-default-500">
+          <p className="rounded-2xl border border-dashed border-default-200 p-6 text-center text-sm text-default-500">
             {term
               ? "Ningún producto coincide con la búsqueda."
               : "No hay stock en este lugar."}
           </p>
         ) : (
           <div
-            className={
-              isFetching
-                ? "opacity-60 transition-opacity"
-                : "transition-opacity"
-            }
+            className={`space-y-2 transition-opacity ${isFetching ? "opacity-60" : ""}`}
           >
-            <ul className="divide-y divide-divider">
-              {rows.map((row) => (
-                <li
+            {rows.map((row) => {
+              const outOfStock = row.stock <= 0;
+              const content = (
+                <>
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-sm font-bold text-primary">
+                    {row.name.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-foreground">
+                      {row.name}
+                    </p>
+                    <span
+                      className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        outOfStock
+                          ? "bg-danger/10 text-danger"
+                          : "bg-success/10 text-success"
+                      }`}
+                    >
+                      {outOfStock ? "Sin stock" : "Disponible"}
+                    </span>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-base font-bold text-foreground">
+                      {row.stock}
+                    </p>
+                    <p className="text-[11px] text-default-500">
+                      {row.unitOfMeasure}
+                    </p>
+                  </div>
+                  {canOpenProduct && (
+                    <ChevronRight
+                      className="shrink-0 text-default-400"
+                      size={16}
+                    />
+                  )}
+                </>
+              );
+
+              const cardClass =
+                "flex w-full items-center gap-3 rounded-2xl border border-default-200 bg-content1 p-3 text-left";
+
+              return canOpenProduct ? (
+                <button
                   key={row.productId}
-                  className="flex items-center justify-between gap-3 py-3 text-sm"
+                  className={`${cardClass} transition hover:border-primary/40 hover:bg-content2 active:scale-[0.99]`}
+                  type="button"
+                  onClick={() =>
+                    navigate(
+                      `/locations/${locationId}/products/${row.productId}`,
+                    )
+                  }
                 >
-                  <span className="min-w-0 truncate text-foreground">
-                    {row.name}
-                  </span>
-                  <span className="shrink-0 font-semibold text-foreground">
-                    {row.stock} {row.unitOfMeasure}
-                  </span>
-                </li>
-              ))}
-            </ul>
+                  {content}
+                </button>
+              ) : (
+                <div key={row.productId} className={cardClass}>
+                  {content}
+                </div>
+              );
+            })}
 
             {pageCount > 1 && (
-              <div className="flex items-center justify-between gap-3 pt-4">
+              <div className="flex items-center justify-between gap-3 pt-2">
                 <button
                   className="rounded-xl border border-divider px-3 py-1.5 text-sm font-semibold text-foreground transition hover:bg-content2 disabled:opacity-40"
                   disabled={currentPage === 1}

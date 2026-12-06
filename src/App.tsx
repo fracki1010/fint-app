@@ -54,6 +54,9 @@ const LocationsPage = lazy(
 const LocationDetailPage = lazy(
   () => import("@features/locations/pages/LocationDetailPage"),
 );
+const LocationProductPage = lazy(
+  () => import("@features/locations/pages/LocationProductPage"),
+);
 const ClientAccountPage = lazy(
   () => import("@features/clients/pages/ClientAccount"),
 );
@@ -345,6 +348,14 @@ function App() {
               </PlanGuard>
             }
             path="/locations/:locationId"
+          />
+          <Route
+            element={
+              <PlanGuard feature="multi_location">
+                <LocationProductPage />
+              </PlanGuard>
+            }
+            path="/locations/:locationId/products/:productId"
           />
           <Route
             element={
