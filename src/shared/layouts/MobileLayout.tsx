@@ -376,19 +376,14 @@ export default function MobileLayout() {
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-xs font-bold text-primary">
               {userInitials}
             </div>
-            <button
-              className="min-w-0 flex-1 text-left"
-              title="Mi perfil"
-              type="button"
-              onClick={() => navigate("/perfil")}
-            >
+            <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-semibold text-foreground">
                 {user?.fullName || "Usuario"}
               </p>
               <p className="truncate text-[10px] text-default-400">
                 {roleLabel}
               </p>
-            </button>
+            </div>
             <button
               className="shrink-0 rounded-lg p-1.5 text-default-400 hover:bg-white/8 hover:text-danger transition"
               title="Cerrar sesión"
@@ -697,19 +692,14 @@ export default function MobileLayout() {
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">
               {userInitials}
             </div>
-            <button
-              className="min-w-0 flex-1 text-left"
-              title="Mi perfil"
-              type="button"
-              onClick={() => handleDrawerNav("/perfil")}
-            >
+            <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-semibold text-foreground">
                 {user?.fullName || "Usuario"}
               </p>
               <p className="truncate text-[10px] text-default-400">
                 {roleLabel}
               </p>
-            </button>
+            </div>
             <button
               className="shrink-0 rounded-full p-1.5 text-default-400 hover:bg-default/10 hover:text-danger transition"
               title="Cerrar sesión"

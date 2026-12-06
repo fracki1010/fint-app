@@ -12,6 +12,7 @@ import {
   X,
   Palette,
   Receipt,
+  Lock,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@heroui/button";
@@ -25,6 +26,7 @@ import { useAppToast } from "@features/notifications/components/AppToast";
 import { getErrorMessage } from "@shared/utils/errors";
 import VoucherConfigSection from "@features/vouchers/components/VoucherConfigSection";
 
+import AccountSecuritySection from "../components/AccountSecuritySection";
 import SettingsSection from "../components/SettingsSection";
 import GeneralSection from "../components/GeneralSection";
 import SalesSection from "../components/SalesSection";
@@ -40,13 +42,14 @@ type SettingsSectionKey =
   | "apariencia"
   | "integraciones"
   | "movimientos"
-  | "comprobantes";
+  | "comprobantes"
+  | "cuenta";
 
 export default function SettingsPage() {
   const navigate = useNavigate();
   const isDesktop = useIsDesktop();
   const { settings, loading, error, updateSettings } = useSettings();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const { showToast } = useAppToast();
   const {
     whatsappStatus,
@@ -244,6 +247,7 @@ export default function SettingsPage() {
     integraciones: "Integraciones",
     movimientos: "Movimientos",
     comprobantes: "Comprobantes",
+    cuenta: "Cuenta y seguridad",
   };
 
   const renderSectionContent = () => {
@@ -308,6 +312,8 @@ export default function SettingsPage() {
             handleInputChange={handleInputChange}
           />
         );
+      case "cuenta":
+        return <AccountSecuritySection />;
       default:
         return null;
     }
@@ -414,6 +420,14 @@ export default function SettingsPage() {
             title="Comprobantes"
             onClick={() => setActiveSection("comprobantes")}
           />
+
+          <SettingsSection
+            description="Contraseña y datos de acceso de tu usuario."
+            icon={<Lock size={18} />}
+            summary={user?.email || "Sin email"}
+            title="Cuenta y seguridad"
+            onClick={() => setActiveSection("cuenta")}
+          />
         </div>
       </main>
 
@@ -457,7 +471,7 @@ export default function SettingsPage() {
               {renderSectionContent()}
             </div>
 
-            {activeSection !== "movimientos" && (
+            {activeSection !== "movimientos" && activeSection !== "cuenta" && (
               <div className="mt-6">
                 <Button
                   fullWidth

@@ -20,7 +20,6 @@ const MovementDetailPage = lazy(
   () => import("@features/products/pages/MovementDetail"),
 );
 const SettingsPage = lazy(() => import("@features/settings/pages/Settings"));
-const ProfilePage = lazy(() => import("@features/auth/pages/Profile"));
 const NewOperationPage = lazy(
   () => import("@features/sales/pages/NewOperation"),
 );
@@ -380,7 +379,6 @@ function App() {
             path="/client-account/:clientId"
           />
           <Route element={<SettingsPage />} path="/settings" />
-          <Route element={<ProfilePage />} path="/perfil" />
           <Route
             element={
               <PlanGuard feature="financial_center">
