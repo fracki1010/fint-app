@@ -18,6 +18,7 @@ import {
   usePaginatedProducts,
   useProductDetail,
 } from "@features/products/hooks/useProducts";
+import { useProductGroups } from "@features/products/hooks/useProductGroups";
 import { useIsDesktop } from "@shared/hooks/useIsDesktop";
 import { useSettings } from "@features/settings/hooks/useSettings";
 import { Product, PriceTier } from "@shared/types";
@@ -160,6 +161,7 @@ export default function ProductsPage() {
         stock: selectedProduct.stock?.toString() || "0",
         minStock: selectedProduct.minStock?.toString() || "0",
         categoryInput: "",
+        group: selectedProduct.group || "",
         unitOfMeasure: selectedProduct.unitOfMeasure || "unidad",
         categories: selectedProduct.categories || [],
         type: selectedProduct.type || "finished",
@@ -182,6 +184,8 @@ export default function ProductsPage() {
       });
     }
   }, [showEditModal, selectedProduct]);
+
+  const { groups: groupTotals } = useProductGroups();
 
   const categories = useMemo(() => {
     const cats = new Set(
@@ -267,6 +271,8 @@ export default function ProductsPage() {
     minStock: Number(formData.minStock || 0),
     category: formData.categories[0] || undefined,
     categories: formData.categories,
+    // null clears the group on edit
+    group: formData.group.trim() || null,
     unitOfMeasure: formData.unitOfMeasure || "unidad",
     type: formData.type || undefined,
     presentations: formData.presentations.map((p) => ({
@@ -530,6 +536,23 @@ export default function ProductsPage() {
           )}
         </div>
       </div>
+
+      {/* Group totals: each flavor keeps its own stock, this sums the family */}
+      {groupTotals.length > 0 && (
+        <div className="flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar">
+          {groupTotals.map((g) => (
+            <div
+              key={g.group}
+              className="shrink-0 rounded-xl border border-divider/20 bg-content1 px-3 py-2 text-[11px] font-semibold text-default-600"
+            >
+              <span className="text-foreground">{g.group}</span>
+              {" · "}
+              {g.products} {g.products === 1 ? "sabor" : "sabores"} ·{" "}
+              {g.totalStock} u.
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Category filters */}
       <div className="flex gap-2 overflow-x-auto px-4 py-3 no-scrollbar">

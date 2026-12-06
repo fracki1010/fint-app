@@ -42,6 +42,7 @@ export type ProductFormState = {
   minStock: string;
   categories: string[];
   categoryInput: string;
+  group: string;
   unitOfMeasure: string;
   type: "raw_material" | "finished" | "both" | "";
   presentations: PresentationFormState[];
@@ -122,6 +123,7 @@ export const emptyForm: ProductFormState = {
   minStock: "0",
   categories: [],
   categoryInput: "",
+  group: "",
   unitOfMeasure: "unidad",
   type: "finished",
   presentations: [],
@@ -498,6 +500,20 @@ export function ProductFormModal({
                   )}
                 </label>
               </div>
+
+              {/* Grupo: family of flavors/variants, e.g. "Creatina 300 g" */}
+              <label className="mt-5 block">
+                <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.1em] text-default-500">
+                  Grupo (opcional)
+                </span>
+                <input
+                  className="corp-input w-full rounded-xl border-divider/25 bg-content1 px-4 py-2.5 text-sm"
+                  maxLength={80}
+                  placeholder="Ej: Creatina 300 g"
+                  value={formData.group}
+                  onChange={(e) => onChange("group", e.target.value)}
+                />
+              </label>
 
               {/* Categorías */}
               <div className="mt-5">

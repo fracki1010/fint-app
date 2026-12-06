@@ -11,8 +11,10 @@ export interface ProductDetailResponse {
   product: Product;
 }
 
-export interface ProductPayload extends Partial<Product> {
+export interface ProductPayload extends Omit<Partial<Product>, "group"> {
   categories?: string[];
+  // null clears the group when editing
+  group?: string | null;
   priceTiers?: PriceTiers;
 }
 

@@ -79,6 +79,8 @@ export interface Product {
   minStock?: number;
   category?: string;
   categories?: string[];
+  // Family of products that differ by flavor or variant. Each flavor keeps its own stock.
+  group?: string;
   unitOfMeasure?: string;
   type?: "raw_material" | "finished" | "both";
   purchaseUnit?: string;
