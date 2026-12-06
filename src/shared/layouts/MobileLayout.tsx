@@ -38,6 +38,7 @@ import {
   Plus,
 } from "lucide-react";
 import { useThemeStore } from "@shared/stores/themeStore";
+import ChangePasswordButton from "@features/auth/components/ChangePasswordButton";
 
 import logo from "@/assets/logo-ambar-7.svg";
 
@@ -384,6 +385,10 @@ export default function MobileLayout() {
                 {roleLabel}
               </p>
             </div>
+            <ChangePasswordButton
+              className="shrink-0 rounded-lg p-1.5 text-default-400 hover:bg-white/8 hover:text-foreground transition"
+              email={user?.email}
+            />
             <button
               className="shrink-0 rounded-lg p-1.5 text-default-400 hover:bg-white/8 hover:text-danger transition"
               title="Cerrar sesión"
@@ -700,6 +705,10 @@ export default function MobileLayout() {
                 {roleLabel}
               </p>
             </div>
+            <ChangePasswordButton
+              className="shrink-0 rounded-full p-1.5 text-default-400 hover:bg-default/10 hover:text-foreground transition"
+              email={user?.email}
+            />
             <button
               className="shrink-0 rounded-full p-1.5 text-default-400 hover:bg-default/10 hover:text-danger transition"
               title="Cerrar sesión"

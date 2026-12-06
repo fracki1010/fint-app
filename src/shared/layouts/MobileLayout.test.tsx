@@ -22,6 +22,9 @@ vi.mock("@shared/stores/themeStore", () => ({
 vi.mock("@features/notifications/hooks/useNotifications", () => ({
   useNotifications: vi.fn(),
 }));
+vi.mock("@features/notifications/components/AppToast", () => ({
+  useAppToast: () => ({ showToast: vi.fn() }),
+}));
 
 import { useAuth } from "@features/auth/hooks/useAuth";
 import { usePermissions } from "@features/auth/hooks/usePermissions";
