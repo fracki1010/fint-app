@@ -458,6 +458,12 @@ export type UserRole =
   | "lectura"
   | "sucursal";
 
+// A commission that replaces the member's general percent for one product.
+export interface ProductCommission {
+  productId: string;
+  percent: number;
+}
+
 export interface TeamMember {
   _id: string;
   fullName: string;
@@ -465,6 +471,7 @@ export interface TeamMember {
   role: UserRole;
   roleLabel: string;
   commissionPercent?: number;
+  productCommissions?: ProductCommission[];
   isActive: boolean;
   lastLoginAt?: string | null;
   createdAt?: string;

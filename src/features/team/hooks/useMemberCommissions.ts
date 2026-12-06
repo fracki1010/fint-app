@@ -14,7 +14,7 @@ export interface CommissionPaymentRow {
   amount: number;
   note: string;
   paidAt: string;
-  createdAt?: string;
+  day: string;
 }
 
 export interface MemberCommissionProfile {
@@ -28,7 +28,11 @@ export interface MemberCommissionProfile {
     location: { _id: string; name: string } | null;
   };
   summary: MemberCommissionSummary;
-  payments: CommissionPaymentRow[];
+}
+
+export interface CommissionPaymentFilters {
+  from?: string;
+  to?: string;
 }
 
 export function useMemberCommissions(memberId: string | undefined) {
@@ -56,7 +60,9 @@ export function useMemberCommissions(memberId: string | undefined) {
 
       return response.data;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    // Refreshes the summary and the payment history together.
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["team", memberId] }),
   });
 
   return {
@@ -65,5 +71,31 @@ export function useMemberCommissions(memberId: string | undefined) {
     error: query.error,
     registerPayment: paymentMutation.mutateAsync,
     isRegistering: paymentMutation.isPending,
+  };
+}
+
+// Payment history, filtered by the day each payment was made (YYYY-MM-DD, inclusive).
+export function useCommissionPayments(
+  memberId: string | undefined,
+  filters: CommissionPaymentFilters,
+) {
+  const query = useQuery({
+    queryKey: ["team", memberId, "commission-payments", filters],
+    enabled: !!memberId,
+    queryFn: async () => {
+      const response = await api.get<{
+        payments: CommissionPaymentRow[];
+        total: number;
+      }>(`/team/${memberId}/commission-payments`, { params: filters });
+
+      return response.data;
+    },
+  });
+
+  return {
+    payments: query.data?.payments ?? [],
+    total: query.data?.total ?? 0,
+    loading: query.isLoading,
+    error: query.error,
   };
 }

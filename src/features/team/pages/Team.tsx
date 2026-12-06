@@ -13,7 +13,8 @@ import {
 import { usePermissions } from "@features/auth/hooks/usePermissions";
 import { getInitials } from "@shared/utils/string";
 import { useAuth } from "@features/auth/hooks/useAuth";
-import { TeamMember, UserRole } from "@shared/types";
+import { ProductCommission, TeamMember, UserRole } from "@shared/types";
+import { useProducts } from "@features/products/hooks/useProducts";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { getErrorMessage } from "@shared/utils/errors";
 
@@ -154,7 +155,16 @@ function MemberForm({
   const [commissionPercent, setCommissionPercent] = useState(
     String(initial?.commissionPercent ?? 0),
   );
+  const [productRows, setProductRows] = useState<
+    { productId: string; percent: string }[]
+  >(() =>
+    (initial?.productCommissions ?? []).map((c: ProductCommission) => ({
+      productId: c.productId,
+      percent: String(c.percent),
+    })),
+  );
   const { data: locations = [] } = useLocations();
+  const { products } = useProducts({ enabled: mode === "edit" });
   const branches = locations.filter((l) => l.kind === "sucursal");
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -172,8 +182,15 @@ function MemberForm({
       const update: UpdateTeamMemberPayload = { fullName, role };
 
       if (password) update.password = password;
-      if (role === "sucursal")
+      if (role === "sucursal") {
         update.commissionPercent = Number(commissionPercent);
+        update.productCommissions = productRows
+          .filter((row) => row.productId)
+          .map((row) => ({
+            productId: row.productId,
+            percent: Number(row.percent),
+          }));
+      }
       await onSave(update);
     }
   };
@@ -360,6 +377,93 @@ function MemberForm({
             Se aplica a la ganancia (precio menos costo) de cada venta. Las
             ventas anteriores no cambian.
           </p>
+
+          <div className="mt-4 space-y-2">
+            <p className="text-sm font-semibold text-foreground">
+              Comisión por producto
+            </p>
+            <p className="text-xs text-default-500">
+              Reemplaza el porcentaje general solo para ese producto. Los demás
+              productos usan el general.
+            </p>
+            {productRows.map((row, index) => (
+              <div
+                key={index}
+                className="grid grid-cols-[1fr_6rem_auto] items-center gap-2"
+              >
+                <select
+                  required
+                  aria-label="Producto"
+                  className="corp-input w-full"
+                  value={row.productId}
+                  onChange={(e) =>
+                    setProductRows((rows) =>
+                      rows.map((r, i) =>
+                        i === index ? { ...r, productId: e.target.value } : r,
+                      ),
+                    )
+                  }
+                >
+                  <option value="">Elegí un producto</option>
+                  {products
+                    .filter(
+                      (p) =>
+                        p._id === row.productId ||
+                        !productRows.some(
+                          (other, i) =>
+                            i !== index && other.productId === p._id,
+                        ),
+                    )
+                    .map((p) => (
+                      <option key={p._id} value={p._id}>
+                        {p.name}
+                      </option>
+                    ))}
+                </select>
+                <input
+                  required
+                  aria-label="Porcentaje del producto"
+                  className="corp-input w-full"
+                  inputMode="decimal"
+                  max={100}
+                  min={0}
+                  step="any"
+                  type="number"
+                  value={row.percent}
+                  onChange={(e) =>
+                    setProductRows((rows) =>
+                      rows.map((r, i) =>
+                        i === index ? { ...r, percent: e.target.value } : r,
+                      ),
+                    )
+                  }
+                />
+                <button
+                  aria-label="Quitar producto"
+                  className="rounded-xl p-2 text-default-500 transition hover:bg-default-100"
+                  type="button"
+                  onClick={() =>
+                    setProductRows((rows) => rows.filter((_, i) => i !== index))
+                  }
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            ))}
+            <button
+              className="inline-flex items-center gap-1.5 rounded-xl border border-primary/30 px-3 py-2 text-xs font-semibold text-primary transition hover:bg-primary/10"
+              type="button"
+              onClick={() =>
+                setProductRows((rows) => [
+                  ...rows,
+                  { productId: "", percent: "" },
+                ])
+              }
+            >
+              <Plus size={14} />
+              Agregar producto
+            </button>
+          </div>
         </div>
       )}
 
@@ -480,6 +584,7 @@ export function MemberPanel({
             fullName: member.fullName,
             role: member.role,
             commissionPercent: member.commissionPercent,
+            productCommissions: member.productCommissions,
           }}
           mode="edit"
           saving={saving}

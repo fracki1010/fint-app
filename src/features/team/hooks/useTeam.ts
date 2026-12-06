@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@shared/api/axios";
-import { TeamMember, UserRole } from "@shared/types";
+import { ProductCommission, TeamMember, UserRole } from "@shared/types";
 
 export interface CreateTeamMemberPayload {
   fullName: string;
@@ -18,6 +18,7 @@ export interface UpdateTeamMemberPayload {
   isActive?: boolean;
   password?: string;
   commissionPercent?: number;
+  productCommissions?: ProductCommission[];
 }
 
 export function useTeam(options?: { enabled?: boolean }) {
