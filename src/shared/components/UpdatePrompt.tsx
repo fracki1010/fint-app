@@ -1,13 +1,6 @@
 import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import { registerSW } from "virtual:pwa-register";
-
-// Registered once at module load. With registerType "prompt" the new service
-// worker waits until updateSW(true) is called, so the user decides when to reload.
-const updateSW = registerSW({
-  immediate: true,
-  onNeedRefresh: () => window.dispatchEvent(new Event("app:update-available")),
-});
+import { updateSW } from "@shared/pwa/appUpdate";
 
 export default function UpdatePrompt() {
   const [needRefresh, setNeedRefresh] = useState(false);

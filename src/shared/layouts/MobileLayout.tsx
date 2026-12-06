@@ -6,6 +6,7 @@ import { usePermissions } from "@features/auth/hooks/usePermissions";
 import { usePlanFeatures } from "@shared/hooks/usePlanFeatures";
 import { useDrawerGesture } from "@shared/hooks/useDrawerGesture";
 import PlanLimitBanner from "@shared/components/PlanLimitBanner";
+import CheckUpdateButton from "@shared/components/CheckUpdateButton";
 import OfflineIndicator from "@shared/components/OfflineIndicator";
 import {
   LayoutGrid,
@@ -729,6 +730,7 @@ export default function MobileLayout() {
 
         {/* User footer — compact */}
         <div className="border-t border-divider/5 px-4 py-3">
+          <CheckUpdateButton />
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">
               {userInitials}
