@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@heroui/button";
 import { Input } from "@heroui/input";
 import { Card, CardBody } from "@heroui/card";
+import { Link as RouterLink } from "react-router-dom";
 import { Loader2, Lock } from "lucide-react";
 import { useAuth } from "@features/auth/hooks/useAuth";
 
@@ -69,6 +70,12 @@ export default function LoginPage() {
             >
               Ingresar
             </Button>
+            <RouterLink
+              className="mt-4 block text-center text-xs text-default-500 underline"
+              to="/recuperar-contrasena"
+            >
+              ¿Olvidaste tu contraseña?
+            </RouterLink>
             <p className="mt-4 text-xs text-default-500">
               El alta de cuentas la realiza el administrador.
             </p>

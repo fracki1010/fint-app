@@ -25,6 +25,9 @@ const NewOperationPage = lazy(
 );
 const LoginPage = lazy(() => import("@features/auth/pages/Login"));
 const ActivatePage = lazy(() => import("@features/auth/pages/Activate"));
+const ForgotPasswordPage = lazy(
+  () => import("@features/auth/pages/ForgotPassword"),
+);
 const PurchasesPage = lazy(() => import("@features/purchases/pages/Purchases"));
 const SupplierAccountPage = lazy(
   () => import("@features/purchases/pages/SupplierAccount"),
@@ -207,6 +210,7 @@ function App() {
         />
         {/* Public: the invited person sets their password from the WhatsApp link. */}
         <Route element={<ActivatePage />} path="/activar" />
+        <Route element={<ForgotPasswordPage />} path="/recuperar-contrasena" />
 
         {/* SuperAdmin Routes — separate from the regular app */}
         <Route

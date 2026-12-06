@@ -11,6 +11,7 @@ const MIN_PASSWORD_LENGTH = 6;
 export default function ActivatePage() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token") ?? "";
+  const isReset = searchParams.get("mode") === "reset";
 
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -56,7 +57,9 @@ export default function ActivatePage() {
             {done ? (
               <div className="flex flex-col items-center gap-4 text-center">
                 <CheckCircle2 className="h-12 w-12 text-success" />
-                <h1 className="text-xl font-semibold">Usuario activado</h1>
+                <h1 className="text-xl font-semibold">
+                  {isReset ? "Contraseña cambiada" : "Usuario activado"}
+                </h1>
                 <p className="text-default-500">
                   Ya podés iniciar sesión con tu email y la contraseña que
                   elegiste.
@@ -69,14 +72,18 @@ export default function ActivatePage() {
               <div className="flex flex-col gap-3 text-center">
                 <h1 className="text-xl font-semibold">Link inválido</h1>
                 <p className="text-default-500">
-                  Este link no tiene datos de activación. Pedí uno nuevo a quien
-                  te invitó.
+                  Este link no tiene datos de activación. Pedí uno nuevo{" "}
+                  {isReset
+                    ? "desde la pantalla de inicio de sesión."
+                    : "a quien te invitó."}
                 </p>
               </div>
             ) : (
               <>
                 <div className="flex flex-col gap-2">
-                  <h1 className="text-xl font-semibold">Activá tu usuario</h1>
+                  <h1 className="text-xl font-semibold">
+                    {isReset ? "Cambiá tu contraseña" : "Activá tu usuario"}
+                  </h1>
                   <p className="text-default-500">
                     Elegí la contraseña con la que vas a entrar a Fint Guard.
                   </p>
@@ -127,7 +134,11 @@ export default function ActivatePage() {
                   }
                   onPress={handleSubmit}
                 >
-                  {submitting ? "Activando..." : "Activar usuario"}
+                  {submitting
+                    ? "Guardando..."
+                    : isReset
+                      ? "Guardar contraseña"
+                      : "Activar usuario"}
                 </Button>
               </>
             )}
