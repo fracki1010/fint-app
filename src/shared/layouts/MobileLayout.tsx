@@ -621,6 +621,21 @@ export default function MobileLayout() {
             </p>
             <p className="text-[11px] text-default-500">Panel Operativo</p>
           </div>
+          <button
+            aria-label="Notificaciones"
+            className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-default-500 hover:bg-content2/80 hover:text-foreground active:scale-95 transition"
+            onClick={() => {
+              closeDrawer();
+              setShowNotifications(true);
+            }}
+          >
+            <Bell size={20} />
+            {unreadCount > 0 && (
+              <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-danger text-[8px] font-bold text-white ring-2 ring-background">
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </span>
+            )}
+          </button>
         </div>
 
         {/* Divider */}
