@@ -240,6 +240,12 @@ export default function MobileLayout() {
       ? location.pathname === "/"
       : location.pathname === path || location.pathname.startsWith(`${path}/`);
 
+  // Top bar (logo + bell) only on the tab-bar screens, not on detail pages.
+  const mainTabPaths = isSucursal
+    ? ["/sales", sucursalPlacePath]
+    : ["/", "/sales", "/new-operation", "/products"];
+  const isMainScreen = mainTabPaths.includes(location.pathname);
+
   const userInitials = user?.fullName
     ? user.fullName
         .split(" ")
@@ -419,29 +425,31 @@ export default function MobileLayout() {
                 : undefined,
           }}
         >
-          {/* Mobile top bar — hamburguesa, logo centrado, campana */}
-          <div className="sticky top-0 z-30 flex items-center justify-between border-b border-divider/10 bg-background/80 backdrop-blur-xl px-4 py-3 lg:hidden safe-top">
-            <div aria-hidden className="h-11 w-11" />
-            <div className="flex h-8 w-8 overflow-hidden rounded-lg">
-              <img
-                alt="Fint"
-                className="h-[42px] w-[42px] -m-[5px] object-cover"
-                src={logo}
-              />
+          {/* Mobile top bar — logo centrado, campana; solo en pantallas principales */}
+          {isMainScreen && (
+            <div className="sticky top-0 z-30 flex items-center justify-between border-b border-divider/10 bg-background/80 backdrop-blur-xl px-4 py-3 lg:hidden safe-top">
+              <div aria-hidden className="h-11 w-11" />
+              <div className="flex h-8 w-8 overflow-hidden rounded-lg">
+                <img
+                  alt="Fint"
+                  className="h-[42px] w-[42px] -m-[5px] object-cover"
+                  src={logo}
+                />
+              </div>
+              <button
+                aria-label="Notificaciones"
+                className="relative flex h-11 w-11 items-center justify-center rounded-xl text-default-500 hover:bg-content2/80 hover:text-foreground active:scale-95 transition"
+                onClick={() => setShowNotifications(true)}
+              >
+                <Bell size={20} />
+                {unreadCount > 0 && (
+                  <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-danger text-[8px] font-bold text-white ring-2 ring-background">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
+                )}
+              </button>
             </div>
-            <button
-              aria-label="Notificaciones"
-              className="relative flex h-11 w-11 items-center justify-center rounded-xl text-default-500 hover:bg-content2/80 hover:text-foreground active:scale-95 transition"
-              onClick={() => setShowNotifications(true)}
-            >
-              <Bell size={20} />
-              {unreadCount > 0 && (
-                <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-danger text-[8px] font-bold text-white ring-2 ring-background">
-                  {unreadCount > 9 ? "9+" : unreadCount}
-                </span>
-              )}
-            </button>
-          </div>
+          )}
           <div className="px-4 pt-2 lg:px-6 lg:pt-4">
             <PlanLimitBanner />
           </div>
