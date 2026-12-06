@@ -20,6 +20,7 @@ import { useIsDesktop } from "@shared/hooks/useIsDesktop";
 import { useSettings, Setting } from "@features/settings/hooks/useSettings";
 import { useWhatsApp } from "@features/sales/hooks/useWhatsApp";
 import { useAuth } from "@features/auth/hooks/useAuth";
+import ChangePasswordButton from "@features/auth/components/ChangePasswordButton";
 import { usePlanFeatures } from "@shared/hooks/usePlanFeatures";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { getErrorMessage } from "@shared/utils/errors";
@@ -46,7 +47,7 @@ export default function SettingsPage() {
   const navigate = useNavigate();
   const isDesktop = useIsDesktop();
   const { settings, loading, error, updateSettings } = useSettings();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const { showToast } = useAppToast();
   const {
     whatsappStatus,
@@ -330,6 +331,11 @@ export default function SettingsPage() {
           </div>
 
           <div className="flex items-center gap-3">
+            <ChangePasswordButton
+              className="inline-flex items-center gap-2 rounded-full bg-default/10 px-3 py-1.5 text-sm font-medium text-default-600 transition hover:bg-default/20"
+              email={user?.email}
+              label="Cambiar contraseña"
+            />
             <Button
               color="danger"
               radius="full"

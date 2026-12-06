@@ -7,12 +7,14 @@ import { getErrorMessage } from "@shared/utils/errors";
 type ChangePasswordButtonProps = {
   email?: string;
   className: string;
+  label?: string;
 };
 
 // Sends the logged-in user a one-time link by email to choose a new password.
 export default function ChangePasswordButton({
   email,
   className,
+  label,
 }: ChangePasswordButtonProps) {
   const { showToast } = useAppToast();
   const [submitting, setSubmitting] = useState(false);
@@ -52,6 +54,7 @@ export default function ChangePasswordButton({
       ) : (
         <Lock size={13} />
       )}
+      {label && <span>{label}</span>}
     </button>
   );
 }
