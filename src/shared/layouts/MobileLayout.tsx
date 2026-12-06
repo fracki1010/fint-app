@@ -190,8 +190,6 @@ export default function MobileLayout() {
         },
       ];
 
-  const accountNav = [{ path: "/perfil", label: "Mi perfil", icon: UserCog }];
-
   const adminNav = isSucursal
     ? []
     : [
@@ -335,12 +333,6 @@ export default function MobileLayout() {
             label="Administración"
             navigate={navigate}
           />
-          <NavSection
-            isActive={isActive}
-            items={accountNav}
-            label="Cuenta"
-            navigate={navigate}
-          />
         </nav>
 
         {/* User footer */}
@@ -384,14 +376,19 @@ export default function MobileLayout() {
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-xs font-bold text-primary">
               {userInitials}
             </div>
-            <div className="min-w-0 flex-1">
+            <button
+              className="min-w-0 flex-1 text-left"
+              title="Mi perfil"
+              type="button"
+              onClick={() => navigate("/perfil")}
+            >
               <p className="truncate text-xs font-semibold text-foreground">
                 {user?.fullName || "Usuario"}
               </p>
               <p className="truncate text-[10px] text-default-400">
                 {roleLabel}
               </p>
-            </div>
+            </button>
             <button
               className="shrink-0 rounded-lg p-1.5 text-default-400 hover:bg-white/8 hover:text-danger transition"
               title="Cerrar sesión"
@@ -692,13 +689,6 @@ export default function MobileLayout() {
             navigate={handleDrawerNav}
             variant="mobile"
           />
-          <NavSection
-            isActive={isActive}
-            items={accountNav}
-            label="Cuenta"
-            navigate={handleDrawerNav}
-            variant="mobile"
-          />
         </nav>
 
         {/* User footer — compact */}
@@ -707,14 +697,19 @@ export default function MobileLayout() {
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">
               {userInitials}
             </div>
-            <div className="min-w-0 flex-1">
+            <button
+              className="min-w-0 flex-1 text-left"
+              title="Mi perfil"
+              type="button"
+              onClick={() => handleDrawerNav("/perfil")}
+            >
               <p className="truncate text-xs font-semibold text-foreground">
                 {user?.fullName || "Usuario"}
               </p>
               <p className="truncate text-[10px] text-default-400">
                 {roleLabel}
               </p>
-            </div>
+            </button>
             <button
               className="shrink-0 rounded-full p-1.5 text-default-400 hover:bg-default/10 hover:text-danger transition"
               title="Cerrar sesión"
