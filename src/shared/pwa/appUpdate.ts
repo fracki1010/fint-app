@@ -24,6 +24,21 @@ function waitUntilSettled(worker: ServiceWorker): Promise<void> {
   });
 }
 
+// Rejects if a stalled install would otherwise keep the caller waiting forever.
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: number | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(
+      () => reject(new Error("update check timed out")),
+      ms,
+    );
+  });
+
+  return Promise.race([promise, timeout]).finally(() =>
+    window.clearTimeout(timer),
+  );
+}
+
 // Asks the browser to look for a new service worker right now, instead of waiting for its own schedule.
 export async function checkForAppUpdate(): Promise<UpdateCheckResult> {
   if (!("serviceWorker" in navigator)) return "unsupported";
@@ -35,7 +50,7 @@ export async function checkForAppUpdate(): Promise<UpdateCheckResult> {
   await registration.update();
 
   if (registration.installing) {
-    await waitUntilSettled(registration.installing);
+    await withTimeout(waitUntilSettled(registration.installing), 15_000);
   }
 
   if (registration.waiting) {
