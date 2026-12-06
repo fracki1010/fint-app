@@ -30,6 +30,12 @@ export default function LocationProductPage() {
     (p) => p.isActive !== false,
   );
   const unit = product?.unitOfMeasure || "unidad";
+  // Some products only price their presentations: show the lowest one then.
+  const salePrice =
+    product?.price ||
+    (presentations.length > 0
+      ? Math.min(...presentations.map((p) => p.price))
+      : 0);
 
   return (
     <div className="mx-auto max-w-2xl space-y-5 px-4 py-4 lg:px-6">
@@ -76,7 +82,7 @@ export default function LocationProductPage() {
                 <p className="text-xs">Precio de venta</p>
               </div>
               <p className="mt-2 text-2xl font-bold text-foreground">
-                {formatCurrency(product.price)}
+                {formatCurrency(salePrice)}
               </p>
             </div>
           </div>
