@@ -190,6 +190,11 @@ export default function MobileLayout() {
         },
       ];
 
+  // Sucursal has no Ajustes, so its account page lives here instead.
+  const accountNav = isSucursal
+    ? [{ path: "/perfil", label: "Mi perfil", icon: UserCog }]
+    : [];
+
   const adminNav = isSucursal
     ? []
     : [
@@ -331,6 +336,12 @@ export default function MobileLayout() {
             isActive={isActive}
             items={adminNav}
             label="Administración"
+            navigate={navigate}
+          />
+          <NavSection
+            isActive={isActive}
+            items={accountNav}
+            label="Cuenta"
             navigate={navigate}
           />
         </nav>
@@ -681,6 +692,13 @@ export default function MobileLayout() {
             isActive={isActive}
             items={adminNav}
             label="Administración"
+            navigate={handleDrawerNav}
+            variant="mobile"
+          />
+          <NavSection
+            isActive={isActive}
+            items={accountNav}
+            label="Cuenta"
             navigate={handleDrawerNav}
             variant="mobile"
           />
