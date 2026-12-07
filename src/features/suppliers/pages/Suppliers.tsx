@@ -579,7 +579,12 @@ function SupplierDrawer({
 
   // Mobile: bottom drawer
   return (
-    <Drawer isOpen={isOpen} placement="bottom" onClose={onClose}>
+    <Drawer
+      hideCloseButton
+      isOpen={isOpen}
+      placement="bottom"
+      onClose={onClose}
+    >
       <DrawerContent className="max-h-[90dvh] rounded-t-3xl bg-content1">
         <DrawerBody className="px-4 py-5 overflow-y-auto">
           <SupplierDrawerContent

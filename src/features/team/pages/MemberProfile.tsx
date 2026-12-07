@@ -11,6 +11,7 @@ import { UpdateTeamMemberPayload, useTeam } from "@features/team/hooks/useTeam";
 import { useProducts } from "@features/products/hooks/useProducts";
 import { CommissionPaymentDrawer } from "@features/team/components/CommissionPaymentDrawer";
 import { DrawerMode, MemberPanel } from "@features/team/pages/Team";
+import { Drawer, DrawerBody, DrawerContent } from "@heroui/drawer";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { formatCurrency } from "@shared/utils/currency";
 import { getErrorMessage } from "@shared/utils/errors";
@@ -233,6 +234,7 @@ export default function MemberProfilePage() {
 
   const [tab, setTab] = useState<ProfileTab>("summary");
   const [paymentOpen, setPaymentOpen] = useState(false);
+  const [ratesOpen, setRatesOpen] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [panelMode, setPanelMode] = useState<DrawerMode>("edit");
   const [newProductId, setNewProductId] = useState("");
@@ -417,69 +419,31 @@ export default function MemberProfilePage() {
         onSubmit={handlePayment}
       />
 
-      <div
-        className="flex gap-1 rounded-2xl border border-default-200 bg-content1 p-1"
-        role="tablist"
+      <Drawer
+        hideCloseButton
+        isOpen={ratesOpen}
+        placement="bottom"
+        onClose={() => setRatesOpen(false)}
       >
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            aria-selected={tab === t.id}
-            className={`flex-1 rounded-xl py-2 text-sm font-semibold transition ${tab === t.id ? "bg-primary text-primary-foreground" : "text-default-500 hover:bg-default-100"}`}
-            role="tab"
-            type="button"
-            onClick={() => setTab(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      {tab === "summary" && (
-        <div className="space-y-5">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-            <StatCard label="Ventas" value={String(summary.salesCount)} />
-            <StatCard
-              label="Total vendido"
-              value={formatCurrency(summary.totalSold)}
-            />
-            <StatCard
-              label="Comisión generada"
-              value={formatCurrency(summary.totalCommission)}
-            />
-            <StatCard
-              label="Pagado"
-              value={formatCurrency(summary.totalPaid)}
-            />
-            <StatCard
-              highlight
-              label="Saldo a pagar"
-              value={formatCurrency(summary.balance)}
-            />
-          </div>
-
-          <div className="space-y-3 rounded-2xl border border-default-200 bg-content1 p-4">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold text-foreground">
-                  Comisiones
-                </p>
-                <p className="text-xs text-default-500">
-                  General {member.commissionPercent}%
-                  {productRates.length > 0 &&
-                    ` · ${productRates.length} ${productRates.length === 1 ? "producto con tarifa propia" : "productos con tarifa propia"}`}
-                </p>
-              </div>
+        <DrawerContent className="max-h-[92dvh] rounded-t-3xl bg-content1">
+          <DrawerBody className="overflow-y-auto px-4 py-5">
+            <div className="mb-1 flex items-center justify-between">
+              <h2 className="text-base font-bold text-foreground">
+                Comisiones por producto
+              </h2>
               <button
-                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-50"
-                disabled={summary.balance <= 0}
+                aria-label="Cerrar"
+                className="rounded-xl p-1.5 text-default-500 transition hover:bg-default-100"
                 type="button"
-                onClick={() => setPaymentOpen(true)}
+                onClick={() => setRatesOpen(false)}
               >
-                <Wallet size={14} />
-                Registrar pago
+                <X size={18} />
               </button>
             </div>
+            <p className="mb-4 text-xs text-default-500">
+              General {member.commissionPercent}%. Los productos de abajo usan
+              su propio porcentaje.
+            </p>
             {productRates.length > 0 && (
               <ul className="divide-y divide-default-200 text-sm">
                 {productRates.map((r) => (
@@ -557,6 +521,81 @@ export default function MemberProfilePage() {
                 Ya asignaste todos los productos.
               </p>
             )}
+          </DrawerBody>
+        </DrawerContent>
+      </Drawer>
+
+      <div
+        className="flex gap-1 rounded-2xl border border-default-200 bg-content1 p-1"
+        role="tablist"
+      >
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            aria-selected={tab === t.id}
+            className={`flex-1 rounded-xl py-2 text-sm font-semibold transition ${tab === t.id ? "bg-primary text-primary-foreground" : "text-default-500 hover:bg-default-100"}`}
+            role="tab"
+            type="button"
+            onClick={() => setTab(t.id)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "summary" && (
+        <div className="space-y-5">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+            <StatCard label="Ventas" value={String(summary.salesCount)} />
+            <StatCard
+              label="Total vendido"
+              value={formatCurrency(summary.totalSold)}
+            />
+            <StatCard
+              label="Comisión generada"
+              value={formatCurrency(summary.totalCommission)}
+            />
+            <StatCard
+              label="Pagado"
+              value={formatCurrency(summary.totalPaid)}
+            />
+            <StatCard
+              highlight
+              label="Saldo a pagar"
+              value={formatCurrency(summary.balance)}
+            />
+          </div>
+
+          <div className="space-y-3 rounded-2xl border border-default-200 bg-content1 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-semibold text-foreground">
+                  Comisiones
+                </p>
+                <p className="text-xs text-default-500">
+                  General {member.commissionPercent}%
+                  {productRates.length > 0 &&
+                    ` · ${productRates.length} ${productRates.length === 1 ? "producto con tarifa propia" : "productos con tarifa propia"}`}
+                </p>
+              </div>
+              <button
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-50"
+                disabled={summary.balance <= 0}
+                type="button"
+                onClick={() => setPaymentOpen(true)}
+              >
+                <Wallet size={14} />
+                Registrar pago
+              </button>
+              <button
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-primary/30 px-3 py-2 text-sm font-semibold text-primary transition hover:bg-primary/10"
+                type="button"
+                onClick={() => setRatesOpen(true)}
+              >
+                <Percent size={14} />
+                Por producto
+              </button>
+            </div>
             {summary.balance <= 0 && (
               <p className="text-xs text-default-500">
                 No hay saldo pendiente.

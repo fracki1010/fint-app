@@ -40,7 +40,7 @@ export function CommissionPaymentDrawer({
   };
 
   return (
-    <Drawer isOpen={isOpen} placement="bottom" onClose={close}>
+    <Drawer hideCloseButton isOpen={isOpen} placement="bottom" onClose={close}>
       <DrawerContent className="max-h-[92dvh] rounded-t-3xl bg-content1">
         <DrawerBody className="overflow-y-auto px-4 py-5">
           <div className="mb-4 flex items-center justify-between">

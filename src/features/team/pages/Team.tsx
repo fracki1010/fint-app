@@ -649,7 +649,12 @@ export function MemberPanel({
   }
 
   return (
-    <Drawer isOpen={!!member} placement="bottom" onClose={onClose}>
+    <Drawer
+      hideCloseButton
+      isOpen={!!member}
+      placement="bottom"
+      onClose={onClose}
+    >
       <DrawerContent className="max-h-[92dvh] rounded-t-3xl bg-content1">
         <DrawerBody className="overflow-y-auto px-4 py-5">
           <div className="mb-4 flex items-center justify-between">
@@ -702,7 +707,12 @@ function InvitePanel({
   }
 
   return (
-    <Drawer isOpen={isOpen} placement="bottom" onClose={onClose}>
+    <Drawer
+      hideCloseButton
+      isOpen={isOpen}
+      placement="bottom"
+      onClose={onClose}
+    >
       <DrawerContent className="max-h-[92dvh] rounded-t-3xl bg-content1">
         <DrawerBody className="overflow-y-auto px-4 py-5">
           <div className="mb-4 flex items-center justify-between">
