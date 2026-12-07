@@ -49,7 +49,50 @@ function StatCard({
   );
 }
 
+type PaymentPreset = "all" | "today" | "yesterday" | "month" | "range";
+
+const PRESETS: { id: PaymentPreset; label: string }[] = [
+  { id: "all", label: "Todos" },
+  { id: "today", label: "Hoy" },
+  { id: "yesterday", label: "Ayer" },
+  { id: "month", label: "Este mes" },
+  { id: "range", label: "Rango" },
+];
+
+// Local calendar day as YYYY-MM-DD, the format the API filters by.
+const toDay = (date: Date) => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+
+  return `${y}-${m}-${d}`;
+};
+
+const presetRange = (preset: PaymentPreset): { from: string; to: string } => {
+  const today = new Date();
+
+  switch (preset) {
+    case "today":
+      return { from: toDay(today), to: toDay(today) };
+    case "yesterday": {
+      const yesterday = new Date(today);
+
+      yesterday.setDate(today.getDate() - 1);
+
+      return { from: toDay(yesterday), to: toDay(yesterday) };
+    }
+    case "month":
+      return {
+        from: toDay(new Date(today.getFullYear(), today.getMonth(), 1)),
+        to: toDay(today),
+      };
+    default:
+      return { from: "", to: "" };
+  }
+};
+
 function PaymentsHistory({ memberId }: { memberId: string }) {
+  const [preset, setPreset] = useState<PaymentPreset>("all");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const { payments, total, loading, error } = useCommissionPayments(memberId, {
@@ -58,52 +101,69 @@ function PaymentsHistory({ memberId }: { memberId: string }) {
   });
   const filtered = Boolean(from || to);
 
+  const choosePreset = (next: PaymentPreset) => {
+    setPreset(next);
+    if (next !== "range") {
+      const range = presetRange(next);
+
+      setFrom(range.from);
+      setTo(range.to);
+    }
+  };
+
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-default-200 bg-content1 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-        <div>
-          <label
-            className="mb-1.5 block text-xs font-semibold text-default-500"
-            htmlFor="payments-from"
-          >
-            Desde
-          </label>
-          <input
-            className="corp-input w-full"
-            id="payments-from"
-            max={to || undefined}
-            type="date"
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-          />
+      <div className="space-y-3 rounded-2xl border border-default-200 bg-content1 p-4">
+        <div aria-label="Período" className="flex flex-wrap gap-2" role="group">
+          {PRESETS.map((p) => (
+            <button
+              key={p.id}
+              aria-pressed={preset === p.id}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${preset === p.id ? "bg-primary text-primary-foreground" : "border border-default-200 text-default-500 hover:bg-default-100"}`}
+              type="button"
+              onClick={() => choosePreset(p.id)}
+            >
+              {p.label}
+            </button>
+          ))}
         </div>
-        <div>
-          <label
-            className="mb-1.5 block text-xs font-semibold text-default-500"
-            htmlFor="payments-to"
-          >
-            Hasta
-          </label>
-          <input
-            className="corp-input w-full"
-            id="payments-to"
-            min={from || undefined}
-            type="date"
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-          />
-        </div>
-        <button
-          className="rounded-xl border border-default-200 bg-default-50 px-3 py-2.5 text-sm font-semibold text-foreground transition hover:bg-default-100 disabled:opacity-50"
-          disabled={!filtered}
-          type="button"
-          onClick={() => {
-            setFrom("");
-            setTo("");
-          }}
-        >
-          Limpiar
-        </button>
+
+        {preset === "range" && (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label
+                className="mb-1.5 block text-xs font-semibold text-default-500"
+                htmlFor="payments-from"
+              >
+                Desde
+              </label>
+              <input
+                className="corp-input w-full"
+                id="payments-from"
+                max={to || undefined}
+                type="date"
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+              />
+            </div>
+            <div>
+              <label
+                className="mb-1.5 block text-xs font-semibold text-default-500"
+                htmlFor="payments-to"
+              >
+                Hasta
+              </label>
+              <input
+                className="corp-input w-full"
+                id="payments-to"
+                min={from || undefined}
+                type="date"
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="flex items-baseline justify-between px-1">
