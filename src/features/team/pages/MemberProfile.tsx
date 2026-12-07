@@ -567,7 +567,7 @@ export default function MemberProfilePage() {
           </div>
 
           <div className="space-y-3 rounded-2xl border border-default-200 bg-content1 p-4">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-semibold text-foreground">
                   Comisiones
