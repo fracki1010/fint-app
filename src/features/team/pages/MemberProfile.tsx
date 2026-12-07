@@ -1,6 +1,8 @@
+import type { ProductCommission } from "@shared/types";
+
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, MapPin, Pencil, Percent, Wallet } from "lucide-react";
+import { ArrowLeft, MapPin, Pencil, Percent, Wallet, X } from "lucide-react";
 import {
   useCommissionPayments,
   useMemberCommissions,
@@ -173,6 +175,8 @@ export default function MemberProfilePage() {
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [panelMode, setPanelMode] = useState<DrawerMode>("edit");
+  const [newProductId, setNewProductId] = useState("");
+  const [newPercent, setNewPercent] = useState("");
 
   const teamMember = members.find((m) => m._id === memberId) ?? null;
 
@@ -206,6 +210,40 @@ export default function MemberProfilePage() {
         variant: "error",
         message: getErrorMessage(err, "Error al desactivar"),
       });
+    }
+  };
+
+  // Saves the whole per-product list; returns false when the server refuses it.
+  const saveProductRates = async (next: ProductCommission[]) => {
+    if (!teamMember) return false;
+    try {
+      await updateMember({
+        id: teamMember._id,
+        data: { productCommissions: next },
+      });
+      showToast({ variant: "success", message: "Comisiones actualizadas" });
+
+      return true;
+    } catch (err) {
+      showToast({
+        variant: "error",
+        message: getErrorMessage(err, "No se pudieron guardar las comisiones"),
+      });
+
+      return false;
+    }
+  };
+
+  const handleAddRate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const saved = await saveProductRates([
+      ...currentRates,
+      { productId: newProductId, percent: Number(newPercent) },
+    ]);
+
+    if (saved) {
+      setNewProductId("");
+      setNewPercent("");
     }
   };
 
@@ -250,6 +288,12 @@ export default function MemberProfilePage() {
     name: products.find((p) => p._id === c.productId)?.name ?? "Producto",
     percent: c.percent,
   }));
+
+  const currentRates: ProductCommission[] = (
+    teamMember?.productCommissions ?? []
+  ).map((c) => ({ productId: c.productId, percent: c.percent }));
+  const assignedIds = new Set(currentRates.map((c) => c.productId));
+  const availableProducts = products.filter((p) => !assignedIds.has(p._id));
 
   const tabs: { id: ProfileTab; label: string }[] = [
     { id: "summary", label: "Resumen" },
@@ -381,15 +425,77 @@ export default function MemberProfilePage() {
                 {productRates.map((r) => (
                   <li
                     key={r.productId}
-                    className="flex items-center justify-between py-2"
+                    className="flex items-center justify-between gap-2 py-2"
                   >
                     <span className="truncate text-foreground">{r.name}</span>
-                    <span className="shrink-0 font-semibold text-foreground">
-                      {r.percent}%
-                    </span>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className="font-semibold text-foreground">
+                        {r.percent}%
+                      </span>
+                      <button
+                        aria-label={`Quitar ${r.name}`}
+                        className="rounded-lg p-1.5 text-default-500 transition hover:bg-default-100 disabled:opacity-50"
+                        disabled={isUpdating}
+                        type="button"
+                        onClick={() =>
+                          saveProductRates(
+                            currentRates.filter(
+                              (c) => c.productId !== r.productId,
+                            ),
+                          )
+                        }
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>
+            )}
+
+            <form
+              className="flex flex-col gap-2 sm:flex-row"
+              onSubmit={handleAddRate}
+            >
+              <select
+                required
+                aria-label="Producto"
+                className="corp-input w-full"
+                value={newProductId}
+                onChange={(e) => setNewProductId(e.target.value)}
+              >
+                <option value="">Elegí un producto</option>
+                {availableProducts.map((p) => (
+                  <option key={p._id} value={p._id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+              <input
+                required
+                aria-label="Porcentaje del producto"
+                className="corp-input w-full sm:w-28"
+                inputMode="decimal"
+                max={100}
+                min={0}
+                placeholder="%"
+                step="any"
+                type="number"
+                value={newPercent}
+                onChange={(e) => setNewPercent(e.target.value)}
+              />
+              <button
+                className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-50"
+                disabled={isUpdating || availableProducts.length === 0}
+                type="submit"
+              >
+                {isUpdating ? "Guardando..." : "Guardar"}
+              </button>
+            </form>
+            {availableProducts.length === 0 && (
+              <p className="text-xs text-default-500">
+                Ya asignaste todos los productos.
+              </p>
             )}
             {summary.balance <= 0 && (
               <p className="text-xs text-default-500">
