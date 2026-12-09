@@ -36,7 +36,7 @@ export default function ProductSearchSelect({
     const filtered = term
       ? products.filter(
           (p) =>
-            p.name.toLowerCase().includes(term) ||
+            (p.name ?? "").toLowerCase().includes(term) ||
             (p.sku ?? "").toLowerCase().includes(term),
         )
       : products;
