@@ -562,7 +562,7 @@ export default function ProductsPage() {
       )}
 
       {/* Category filters */}
-      <div className="flex gap-2 overflow-x-auto px-4 py-3 no-scrollbar">
+      <div className="flex gap-2 overflow-x-auto px-4 py-3 no-scrollbar lg:flex-wrap lg:overflow-visible">
         {[
           { key: "all", label: "Todos" },
           { key: "low_stock", label: "Críticos" },
