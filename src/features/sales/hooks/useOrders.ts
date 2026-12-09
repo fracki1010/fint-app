@@ -62,6 +62,8 @@ export interface Order {
   commissionPercent?: number;
   items: OrderItem[];
   totalAmount: number;
+  // Value returned so far through partial returns (sale price).
+  returnedAmount?: number;
   status: "Pendiente" | "Pagado" | "Entregado" | "Confirmada" | "Cancelada";
   salesStatus: SalesStatus;
   paymentStatus: PaymentStatus;

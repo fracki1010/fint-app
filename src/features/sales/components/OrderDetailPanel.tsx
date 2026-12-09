@@ -30,6 +30,11 @@ import { VoucherType } from "@shared/types";
 import { useProducts } from "@features/products/hooks/useProducts";
 import { useLocations } from "@features/locations/hooks/useLocations";
 import { resolveProductPrice } from "@features/products/utils/priceResolver";
+import { SalesReturnDrawer } from "@features/sales/components/SalesReturnDrawer";
+import {
+  useCreateSalesReturn,
+  useSalesReturns,
+} from "@features/sales/hooks/useSalesReturns";
 
 const MOVEMENTS_PREVIEW_LIMIT = 8;
 
@@ -76,6 +81,11 @@ export function OrderDetailPanel({
     refetch: refetchVouchers,
   } = useVouchers(orderId);
   const { generateVouchers, isGenerating } = useGenerateVouchers();
+
+  // Partial returns: admin and ventas only (the API rejects other roles), so sucursal never loads them.
+  const [returnDrawerOpen, setReturnDrawerOpen] = useState(false);
+  const { returns: salesReturns } = useSalesReturns(orderId, !hideMoney);
+  const { createReturn, isCreating: creatingReturn } = useCreateSalesReturn(orderId);
   const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [voucherTypesToGenerate, setVoucherTypesToGenerate] = useState<
     VoucherType[]
@@ -612,6 +622,43 @@ export function OrderDetailPanel({
                       Cancelar venta
                     </button>
                   )}
+
+                  {!hideMoney && !cancelled && delivery === "Entregada" && (
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        className="text-xs font-semibold text-primary"
+                        type="button"
+                        onClick={() => setReturnDrawerOpen(true)}
+                      >
+                        Devolver productos
+                      </button>
+                      {(selectedOrder.returnedAmount ?? 0) > 0 && (
+                        <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-semibold text-warning">
+                          Devolución parcial · {formatCurrency(selectedOrder.returnedAmount ?? 0, currency)}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  <SalesReturnDrawer
+                    isOpen={returnDrawerOpen}
+                    order={selectedOrder}
+                    returns={salesReturns}
+                    saving={creatingReturn}
+                    onClose={() => setReturnDrawerOpen(false)}
+                    onSubmit={async (payload) => {
+                      try {
+                        await createReturn(payload);
+                        showToast({ variant: "success", message: "Devolución registrada." });
+                        setReturnDrawerOpen(false);
+                      } catch (error) {
+                        showToast({
+                          variant: "error",
+                          message: getErrorMessage(error, "No se pudo registrar la devolución."),
+                        });
+                      }
+                    }}
+                  />
                 </div>
               );
             })()}
