@@ -122,17 +122,16 @@ export default function ProductsPage() {
   });
   const [showImportModal, setShowImportModal] = useState(false);
 
-  // "all" and "low_stock" are fixed chips; any other chip is a category
+  // "all", "low_stock" and "inactive" are fixed chips; any other chip is a category
+  const fixedChips = ["all", "low_stock", "inactive"];
   const { products, total, totalPages, loading, categories } =
     usePaginatedProducts({
       page: currentPage,
       limit: 10,
       search: searchTerm,
-      category:
-        activeFilter !== "all" && activeFilter !== "low_stock"
-          ? activeFilter
-          : undefined,
+      category: fixedChips.includes(activeFilter) ? undefined : activeFilter,
       lowStock: activeFilter === "low_stock",
+      status: activeFilter === "inactive" ? "inactive" : undefined,
       group: groupFilter || undefined,
     });
 
@@ -566,6 +565,7 @@ export default function ProductsPage() {
         {[
           { key: "all", label: "Todos" },
           { key: "low_stock", label: "Críticos" },
+          { key: "inactive", label: "Desactivados" },
           ...categories.map((cat) => ({ key: cat, label: cat })),
         ].map(({ key, label }) => (
           <button

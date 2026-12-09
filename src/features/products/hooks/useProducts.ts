@@ -188,6 +188,7 @@ export function usePaginatedProducts({
   category,
   group,
   lowStock = false,
+  status,
 }: {
   page?: number;
   limit?: number;
@@ -196,6 +197,7 @@ export function usePaginatedProducts({
   category?: string;
   group?: string;
   lowStock?: boolean;
+  status?: "inactive";
 }) {
   const { data, isLoading, error } = useQuery({
     queryKey: [
@@ -207,6 +209,7 @@ export function usePaginatedProducts({
       category,
       group,
       lowStock,
+      status,
     ],
     staleTime: 30_000,
     queryFn: async () => {
@@ -217,6 +220,7 @@ export function usePaginatedProducts({
       if (category) params.category = category;
       if (group) params.group = group;
       if (lowStock) params.lowStock = "true";
+      if (status) params.status = status;
 
       const response = await api.get<PaginatedProductsResponse>("/products", {
         params,
