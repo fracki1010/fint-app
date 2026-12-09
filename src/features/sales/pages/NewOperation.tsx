@@ -15,6 +15,7 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import { useClients } from "@features/clients/hooks/useClients";
 import { useAuth } from "@features/auth/hooks/useAuth";
+import { useLocations } from "@features/locations/hooks/useLocations";
 import CashClosedBanner from "@features/sales/components/CashClosedBanner";
 import { useProducts } from "@features/products/hooks/useProducts";
 import { resolveProductPrice } from "@features/products/utils/priceResolver";
@@ -79,6 +80,10 @@ export default function NewOperationPage() {
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const { user } = useAuth();
   const isSucursal = user?.role === "sucursal";
+  // An admin not tied to one place picks where the sale is made from; empty means the central deposit.
+  const canPickSalePlace = user?.role === "admin" && !user?.location;
+  const { data: places = [] } = useLocations();
+  const [salePlaceId, setSalePlaceId] = useState("");
   // Sucursal users sell only to Consumidor Final; the backend enforces the same rule.
   const chooseClient = (client: Client | null) => {
     if (isSucursal && client?.name !== "Consumidor Final") return;
@@ -324,6 +329,7 @@ export default function NewOperationPage() {
         deliveryStatus: settings?.defaultDeliveryStatus || "Pendiente",
         notes: notes || undefined,
         source: "Dashboard",
+        ...(canPickSalePlace && salePlaceId ? { location: salePlaceId } : {}),
         ...(isSucursal ? {} : { vouchersToGenerate: selectedVoucherTypes }),
       };
 
@@ -453,6 +459,32 @@ export default function NewOperationPage() {
 
       <div className="space-y-5 px-4 py-5 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6 lg:space-y-0 lg:px-0">
         <div className="space-y-5 lg:col-span-8">
+          {canPickSalePlace && places.some((p) => p.isActive) && (
+            <section className="app-panel rounded-[28px] p-5">
+              <div className={SECTION_HEADING_CLASS}>
+                <h2 className={SECTION_TITLE_CLASS}>Vender desde</h2>
+              </div>
+              <label className={LABEL_CLASS} htmlFor="sale-place">
+                Lugar de venta
+              </label>
+              <select
+                className="corp-input w-full rounded-2xl px-4 py-3 text-sm text-foreground"
+                id="sale-place"
+                value={salePlaceId}
+                onChange={(e) => setSalePlaceId(e.target.value)}
+              >
+                <option value="">Depósito central</option>
+                {places
+                  .filter((p) => p.isActive && p.kind === "sucursal")
+                  .map((p) => (
+                    <option key={p._id} value={p._id}>
+                      {p.name}
+                    </option>
+                  ))}
+              </select>
+            </section>
+          )}
+
           <section className="app-panel rounded-[28px] p-5">
             <div className={SECTION_HEADING_CLASS}>
               <User className="text-primary" size={20} strokeWidth={2.4} />
