@@ -16,6 +16,7 @@ import { PriceTier, PriceTiers } from "@shared/types";
 import BarcodeScanner from "@shared/components/scanner/BarcodeScanner";
 
 import { ProductTierPriceInput } from "./ProductTierPriceInput";
+import { useProductGroups } from "@features/products/hooks/useProductGroups";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -177,6 +178,7 @@ export function ProductFormModal({
   onRemovePresentation: (index: number) => void;
   tierConfig?: Record<PriceTier, { name: string; enabled: boolean }>;
 }) {
+  const { groups: existingGroupTotals } = useProductGroups();
   const formScrollRef = useRef<HTMLDivElement | null>(null);
   const [keyboardInset, setKeyboardInset] = useState(0);
   const [showBarcodeScanner, setShowBarcodeScanner] = useState(false);
@@ -512,7 +514,14 @@ export function ProductFormModal({
                   placeholder="Ej: Creatina 300 g"
                   value={formData.group}
                   onChange={(e) => onChange("group", e.target.value)}
+                  list="product-group-options"
+                  autoComplete="off"
                 />
+                <datalist id="product-group-options">
+                  {existingGroupTotals.map((entry) => (
+                    <option key={entry.group} value={entry.group} />
+                  ))}
+                </datalist>
               </label>
 
               {/* Categorías */}
