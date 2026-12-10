@@ -45,6 +45,8 @@ export interface Setting {
   defaultSalesStatus: "Pendiente" | "Confirmada" | "Cancelada";
   defaultPaymentStatus: "Pendiente" | "Parcial" | "Pagado";
   defaultDeliveryStatus: "Pendiente" | "Preparando" | "Entregada";
+  quickSaleSalesStatus?: "Pendiente" | "Confirmada" | "Cancelada";
+  quickSaleDeliveryStatus?: "Pendiente" | "Preparando" | "Entregada";
   priceTierConfig?: PriceTierConfig;
   blockOverCreditLimit?: boolean;
   // Voucher settings

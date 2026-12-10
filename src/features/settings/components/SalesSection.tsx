@@ -94,54 +94,98 @@ export default function SalesSection({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Select
-          label="Estado venta"
-          selectedKeys={[formData.defaultSalesStatus || "Pendiente"]}
-          variant="bordered"
-          onSelectionChange={(keys) =>
-            handleInputChange(
-              "defaultSalesStatus",
-              Array.from(keys)[0] as Setting["defaultSalesStatus"],
-            )
-          }
-        >
-          <SelectItem key="Pendiente">Pendiente</SelectItem>
-          <SelectItem key="Confirmada">Confirmada</SelectItem>
-          <SelectItem key="Cancelada">Cancelada</SelectItem>
-        </Select>
+      <div>
+        <p className="text-xs font-semibold text-default-500 mb-2">
+          Ventas normales
+        </p>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <Select
+            label="Estado venta"
+            selectedKeys={[formData.defaultSalesStatus || "Pendiente"]}
+            variant="bordered"
+            onSelectionChange={(keys) =>
+              handleInputChange(
+                "defaultSalesStatus",
+                Array.from(keys)[0] as Setting["defaultSalesStatus"],
+              )
+            }
+          >
+            <SelectItem key="Pendiente">Pendiente</SelectItem>
+            <SelectItem key="Confirmada">Confirmada</SelectItem>
+            <SelectItem key="Cancelada">Cancelada</SelectItem>
+          </Select>
 
-        <Select
-          label="Estado pago"
-          selectedKeys={[formData.defaultPaymentStatus || "Pendiente"]}
-          variant="bordered"
-          onSelectionChange={(keys) =>
-            handleInputChange(
-              "defaultPaymentStatus",
-              Array.from(keys)[0] as Setting["defaultPaymentStatus"],
-            )
-          }
-        >
-          <SelectItem key="Pendiente">Pendiente</SelectItem>
-          <SelectItem key="Parcial">Parcial</SelectItem>
-          <SelectItem key="Pagado">Pagado</SelectItem>
-        </Select>
+          <Select
+            label="Estado pago"
+            selectedKeys={[formData.defaultPaymentStatus || "Pendiente"]}
+            variant="bordered"
+            onSelectionChange={(keys) =>
+              handleInputChange(
+                "defaultPaymentStatus",
+                Array.from(keys)[0] as Setting["defaultPaymentStatus"],
+              )
+            }
+          >
+            <SelectItem key="Pendiente">Pendiente</SelectItem>
+            <SelectItem key="Parcial">Parcial</SelectItem>
+            <SelectItem key="Pagado">Pagado</SelectItem>
+          </Select>
 
-        <Select
-          label="Estado entrega"
-          selectedKeys={[formData.defaultDeliveryStatus || "Pendiente"]}
-          variant="bordered"
-          onSelectionChange={(keys) =>
-            handleInputChange(
-              "defaultDeliveryStatus",
-              Array.from(keys)[0] as Setting["defaultDeliveryStatus"],
-            )
-          }
-        >
-          <SelectItem key="Pendiente">Pendiente</SelectItem>
-          <SelectItem key="Preparando">Preparando</SelectItem>
-          <SelectItem key="Entregada">Entregada</SelectItem>
-        </Select>
+          <Select
+            label="Estado entrega"
+            selectedKeys={[formData.defaultDeliveryStatus || "Pendiente"]}
+            variant="bordered"
+            onSelectionChange={(keys) =>
+              handleInputChange(
+                "defaultDeliveryStatus",
+                Array.from(keys)[0] as Setting["defaultDeliveryStatus"],
+              )
+            }
+          >
+            <SelectItem key="Pendiente">Pendiente</SelectItem>
+            <SelectItem key="Preparando">Preparando</SelectItem>
+            <SelectItem key="Entregada">Entregada</SelectItem>
+          </Select>
+        </div>
+      </div>
+
+      <div>
+        <p className="text-xs font-semibold text-default-500 mb-2">
+          Ventas rápidas
+        </p>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Select
+            label="Estado venta"
+            selectedKeys={[formData.quickSaleSalesStatus || "Confirmada"]}
+            variant="bordered"
+            onSelectionChange={(keys) =>
+              handleInputChange(
+                "quickSaleSalesStatus",
+                Array.from(keys)[0] as Setting["quickSaleSalesStatus"],
+              )
+            }
+          >
+            <SelectItem key="Pendiente">Pendiente</SelectItem>
+            <SelectItem key="Confirmada">Confirmada</SelectItem>
+            <SelectItem key="Cancelada">Cancelada</SelectItem>
+          </Select>
+
+          <Select
+            label="Estado entrega"
+            selectedKeys={[formData.quickSaleDeliveryStatus || "Entregada"]}
+            variant="bordered"
+            onSelectionChange={(keys) =>
+              handleInputChange(
+                "quickSaleDeliveryStatus",
+                Array.from(keys)[0] as Setting["quickSaleDeliveryStatus"],
+              )
+            }
+          >
+            <SelectItem key="Pendiente">Pendiente</SelectItem>
+            <SelectItem key="Preparando">Preparando</SelectItem>
+            <SelectItem key="Entregada">Entregada</SelectItem>
+          </Select>
+        </div>
       </div>
 
       {/* Price Tier Configuration */}

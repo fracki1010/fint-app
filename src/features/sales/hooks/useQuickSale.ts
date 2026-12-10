@@ -32,6 +32,8 @@ interface BuildQuickSalePayloadOptions {
   total: number;
   splits: PaymentSplit[];
   priceTier?: PriceTier;
+  salesStatus?: "Pendiente" | "Confirmada" | "Cancelada";
+  deliveryStatus?: "Pendiente" | "Preparando" | "Entregada";
 }
 
 export function buildQuickSalePayload({
@@ -40,6 +42,8 @@ export function buildQuickSalePayload({
   total,
   splits,
   priceTier = "retail",
+  salesStatus = "Confirmada",
+  deliveryStatus = "Entregada",
 }: BuildQuickSalePayloadOptions) {
   const primaryMethod = splits[0]?.method || "cash";
   const totalCash = splits
@@ -63,12 +67,12 @@ export function buildQuickSalePayload({
       ...(item.presentation ? { presentationId: item.presentation._id } : {}),
     })),
     totalAmount: total,
-    status: "Confirmada",
-    salesStatus: "Confirmada",
+    status: salesStatus,
+    salesStatus,
     paymentStatus: "Pagado",
     paymentMethod: primaryMethod,
     paymentSplits: splits,
-    deliveryStatus: "Entregada",
+    deliveryStatus,
     source: "Dashboard",
     notes:
       totalCash > 0
@@ -265,6 +269,8 @@ export function useQuickSale({
         total,
         splits,
         priceTier,
+        salesStatus: settings?.quickSaleSalesStatus,
+        deliveryStatus: settings?.quickSaleDeliveryStatus,
       });
       // Sucursal sales record their full payment and delivery, but never comprobantes.
       const body = sucursalSale ? orderData : { ...orderData, ...extraData };

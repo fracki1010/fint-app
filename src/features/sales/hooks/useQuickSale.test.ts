@@ -226,4 +226,33 @@ describe("buildQuickSalePayload", () => {
 
     expect(payload.items[0].price).toBe(150); // Uses legacy price
   });
+
+  it("marca la venta rápida como confirmada y entregada por defecto", () => {
+    const product = buildProduct({ _id: "p-1", name: "Producto", price: 10 });
+    const payload = buildQuickSalePayload({
+      clientId: "client-1",
+      items: [{ product, quantity: 1 }],
+      total: 10,
+      splits: makeSplits("cash", 10),
+    });
+
+    expect(payload.salesStatus).toBe("Confirmada");
+    expect(payload.deliveryStatus).toBe("Entregada");
+  });
+
+  it("usa el estado de venta y entrega configurados para ventas rápidas", () => {
+    const product = buildProduct({ _id: "p-1", name: "Producto", price: 10 });
+    const payload = buildQuickSalePayload({
+      clientId: "client-1",
+      items: [{ product, quantity: 1 }],
+      total: 10,
+      splits: makeSplits("cash", 10),
+      salesStatus: "Pendiente",
+      deliveryStatus: "Pendiente",
+    });
+
+    expect(payload.salesStatus).toBe("Pendiente");
+    expect(payload.status).toBe("Pendiente");
+    expect(payload.deliveryStatus).toBe("Pendiente");
+  });
 });
