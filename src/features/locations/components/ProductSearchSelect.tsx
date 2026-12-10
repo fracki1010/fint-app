@@ -75,6 +75,13 @@ export default function ProductSearchSelect({
         }}
       />
 
+      {/* The input cuts long names; the full name wraps underneath it once a product is picked. */}
+      {!open && selected && (
+        <p className="mt-1 break-words text-sm font-semibold text-foreground">
+          {selected.name}
+        </p>
+      )}
+
       {open && (
         <ul className="absolute z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-divider bg-content1 shadow-lg">
           {matches.length === 0 ? (
@@ -93,7 +100,7 @@ export default function ProductSearchSelect({
                     pick(p);
                   }}
                 >
-                  <span className="truncate text-foreground">{p.name}</span>
+                  <span className="min-w-0 break-words text-foreground">{p.name}</span>
                   {p.available !== undefined && (
                     <span className="shrink-0 text-xs text-default-500">
                       {p.available} {p.unitOfMeasure ?? "unidad"}
