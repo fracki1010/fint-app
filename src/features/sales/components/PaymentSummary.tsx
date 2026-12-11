@@ -32,6 +32,8 @@ interface PaymentSummaryProps {
   onCheckout: () => void;
   isCreating: boolean;
   canFinalize: boolean;
+  // Why the sale cannot be charged yet; shown under the button.
+  blockReason?: string | null;
 }
 
 type PaymentCategory = "cash" | "card" | "transfer" | "other";
@@ -112,6 +114,7 @@ export default function PaymentSummary({
   onCheckout,
   isCreating,
   canFinalize,
+  blockReason,
 }: PaymentSummaryProps) {
   const [mode, setMode] = useState<"simple" | "doble">("simple");
   const [expanded, setExpanded] = useState(false);
@@ -144,7 +147,8 @@ export default function PaymentSummary({
       ) {
         setExpanded(!expanded);
       } else if (opts.length > 0) {
-        onSplitsChange([{ method: opts[0], amount: 0 }]);
+        // The sub-option is the payment: it must carry the full total, or the sale stays blocked.
+        onSplitsChange([{ method: opts[0], amount: total }]);
         setExpanded(true);
       } else {
         setExpanded(false);
@@ -495,11 +499,9 @@ export default function PaymentSummary({
       </div>
 
       {/* Say why the sale cannot be charged yet, instead of a silently disabled button */}
-      {!canFinalize && !isCreating && (
+      {!canFinalize && !isCreating && blockReason && (
         <p className="text-center text-xs font-semibold text-default-500">
-          {total > 0
-            ? "Ingresá el efectivo recibido para cobrar."
-            : "Agregá productos para cobrar."}
+          {blockReason}
         </p>
       )}
       <button

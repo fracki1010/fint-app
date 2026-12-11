@@ -1,7 +1,10 @@
 import type { PaymentSplit } from "@features/sales/components/PaymentSummary";
 
 import { describe, expect, it } from "vitest";
-import { buildQuickSalePayload } from "@features/sales/hooks/useQuickSale";
+import {
+  buildQuickSalePayload,
+  getFinalizeBlockReason,
+} from "@features/sales/hooks/useQuickSale";
 import {
   Product,
   Presentation,
@@ -254,5 +257,45 @@ describe("buildQuickSalePayload", () => {
     expect(payload.salesStatus).toBe("Pendiente");
     expect(payload.status).toBe("Pendiente");
     expect(payload.deliveryStatus).toBe("Pendiente");
+  });
+});
+
+describe("getFinalizeBlockReason", () => {
+  const ready = {
+    itemCount: 1,
+    hasMissingPrice: false,
+    stockErrors: [],
+    creditBlocked: false,
+    remaining: 0,
+    splitCount: 1,
+    currency: "ARS",
+  };
+
+  it("returns null when the sale can be charged", () => {
+    expect(getFinalizeBlockReason(ready)).toBeNull();
+  });
+
+  it("says what is missing when the payment does not cover the total", () => {
+    expect(getFinalizeBlockReason({ ...ready, remaining: 26000 })).toBe(
+      "Falta cobrar ARS 26000.00.",
+    );
+  });
+
+  it("names the product that lacks stock", () => {
+    expect(
+      getFinalizeBlockReason({
+        ...ready,
+        stockErrors: [{ productName: "AB" }],
+      }),
+    ).toBe("Sin stock suficiente: AB.");
+  });
+
+  it("explains a blocked credit limit and an empty cart", () => {
+    expect(getFinalizeBlockReason({ ...ready, creditBlocked: true })).toBe(
+      "El cliente supera su límite de crédito.",
+    );
+    expect(getFinalizeBlockReason({ ...ready, itemCount: 0 })).toBe(
+      "Agregá productos para cobrar.",
+    );
   });
 });

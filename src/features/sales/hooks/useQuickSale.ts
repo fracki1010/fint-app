@@ -81,6 +81,37 @@ export function buildQuickSalePayload({
   };
 }
 
+interface FinalizeBlockInput {
+  itemCount: number;
+  hasMissingPrice: boolean;
+  stockErrors: { productName: string }[];
+  creditBlocked: boolean;
+  remaining: number;
+  splitCount: number;
+  currency: string;
+}
+
+// The first reason the sale cannot be charged, or null when it can. The UI shows it so a disabled button never looks broken.
+export function getFinalizeBlockReason({
+  itemCount,
+  hasMissingPrice,
+  stockErrors,
+  creditBlocked,
+  remaining,
+  splitCount,
+  currency,
+}: FinalizeBlockInput): string | null {
+  if (itemCount === 0) return "Agregá productos para cobrar.";
+  if (hasMissingPrice) return "Hay productos sin precio.";
+  if (stockErrors.length > 0)
+    return `Sin stock suficiente: ${stockErrors[0].productName}.`;
+  if (creditBlocked) return "El cliente supera su límite de crédito.";
+  if (splitCount === 0) return "Elegí un método de pago.";
+  if (remaining > 0) return `Falta cobrar ${currency} ${remaining.toFixed(2)}.`;
+
+  return null;
+}
+
 export function useQuickSale({
   clientId,
   priceTier = "retail",
@@ -312,15 +343,19 @@ export function useQuickSale({
     };
   }, [creditStatus, total, settings?.blockOverCreditLimit]);
 
-  const canFinalize =
-    items.length > 0 &&
-    !hasMissingPrice &&
-    stockErrors.length === 0 &&
-    !creditCheck.isBlocked &&
-    remaining <= 0 &&
-    splits.length > 0;
+  const finalizeBlockReason = getFinalizeBlockReason({
+    itemCount: items.length,
+    hasMissingPrice,
+    stockErrors,
+    creditBlocked: creditCheck.isBlocked,
+    remaining,
+    splitCount: splits.length,
+    currency,
+  });
+  const canFinalize = finalizeBlockReason === null;
 
   return {
+    finalizeBlockReason,
     items,
     addItem,
     updateQuantity,

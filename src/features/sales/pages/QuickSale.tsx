@@ -134,6 +134,7 @@ export default function QuickSalePage() {
     createOrder,
     isCreating,
     canFinalize,
+    finalizeBlockReason,
     orderResult,
   } = useQuickSale({
     clientId,
@@ -903,6 +904,7 @@ export default function QuickSalePage() {
 
         <div className="sticky bottom-[4.5rem] z-10 space-y-3 border-t border-divider/60 bg-background/95 px-4 py-4 backdrop-blur-lg lg:static lg:bottom-auto lg:space-y-4 lg:bg-background/80 lg:px-6 lg:py-5 lg:backdrop-blur-none">
           <PaymentSummary
+            blockReason={finalizeBlockReason}
             canFinalize={canFinalize}
             currency={currency}
             isCreating={isCreating}
