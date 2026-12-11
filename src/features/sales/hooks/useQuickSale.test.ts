@@ -1,4 +1,7 @@
-import type { PaymentSplit } from "@features/sales/components/PaymentSummary";
+import {
+  normalizePaymentSplits,
+  type PaymentSplit,
+} from "@features/sales/components/PaymentSummary";
 
 import { describe, expect, it } from "vitest";
 import {
@@ -257,6 +260,67 @@ describe("buildQuickSalePayload", () => {
     expect(payload.salesStatus).toBe("Pendiente");
     expect(payload.status).toBe("Pendiente");
     expect(payload.deliveryStatus).toBe("Pendiente");
+  });
+});
+
+describe("payment amounts", () => {
+  it("a single method always pays the whole total", () => {
+    const next = normalizePaymentSplits(
+      [{ method: "transfer", amount: 3 }],
+      500,
+    );
+
+    expect(next).toEqual([{ method: "transfer", amount: 500 }]);
+  });
+
+  it("keeps the cash handed over, without charging it", () => {
+    const payload = buildQuickSalePayload({
+      clientId: "client-1",
+      items: [
+        {
+          product: buildProduct({ _id: "p-1", name: "P", price: 500 }),
+          quantity: 1,
+        },
+      ],
+      total: 500,
+      splits: normalizePaymentSplits(
+        [{ method: "cash", amount: 0, received: 1000 }],
+        500,
+      ),
+    });
+
+    expect(payload.paymentSplits).toEqual([{ method: "cash", amount: 500 }]);
+    expect(payload.notes).toBe("Pago rápido - Efectivo recibido: $1000");
+  });
+
+  it("with two methods, the first is typed and the second takes the rest", () => {
+    const next = normalizePaymentSplits(
+      [
+        { method: "cash", amount: 200 },
+        { method: "mercadopago", amount: 0 },
+      ],
+      500,
+    );
+
+    expect(next).toEqual([
+      { method: "cash", amount: 200 },
+      { method: "mercadopago", amount: 300 },
+    ]);
+  });
+
+  it("never lets the typed first amount exceed the total", () => {
+    const next = normalizePaymentSplits(
+      [
+        { method: "cash", amount: 900 },
+        { method: "card", amount: 0 },
+      ],
+      500,
+    );
+
+    expect(next).toEqual([
+      { method: "cash", amount: 500 },
+      { method: "card", amount: 0 },
+    ]);
   });
 });
 

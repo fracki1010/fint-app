@@ -48,7 +48,7 @@ export function buildQuickSalePayload({
   const primaryMethod = splits[0]?.method || "cash";
   const totalCash = splits
     .filter((s) => s.method === "cash")
-    .reduce((sum, s) => sum + (s.amount || 0), 0);
+    .reduce((sum, s) => sum + ((s.received ?? s.amount) || 0), 0);
 
   return {
     client: clientId,
@@ -71,7 +71,7 @@ export function buildQuickSalePayload({
     salesStatus,
     paymentStatus: "Pagado",
     paymentMethod: primaryMethod,
-    paymentSplits: splits,
+    paymentSplits: splits.map(({ method, amount }) => ({ method, amount })),
     deliveryStatus,
     source: "Dashboard",
     notes:

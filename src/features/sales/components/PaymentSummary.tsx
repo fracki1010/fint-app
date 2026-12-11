@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Loader2, Printer, X, ChevronDown, ChevronUp } from "lucide-react";
 import { PaymentMethod } from "@shared/types";
 import { formatCurrency } from "@shared/utils/currency";
@@ -19,6 +19,24 @@ function PaymentIcon({
 export interface PaymentSplit {
   method: PaymentMethod;
   amount: number;
+  // Cash handed over by the customer; only used to show the change, never charged.
+  received?: number;
+}
+
+// Single method: it always pays the whole total. Two methods: the first is typed and the second takes the rest.
+export function normalizePaymentSplits(
+  splits: PaymentSplit[],
+  total: number,
+): PaymentSplit[] {
+  if (splits.length === 1) return [{ ...splits[0], amount: total }];
+  if (splits.length !== 2) return splits;
+
+  const first = {
+    ...splits[0],
+    amount: Math.min(Math.max(0, splits[0].amount || 0), total),
+  };
+
+  return [first, { ...splits[1], amount: Math.max(0, total - first.amount) }];
 }
 
 interface PaymentSummaryProps {
@@ -126,6 +144,13 @@ export default function PaymentSummary({
   );
   const remaining = total - totalSplitAmount;
 
+  // Keep the amounts in step with the total (items added or removed, or a second method typed).
+  useEffect(() => {
+    const next = normalizePaymentSplits(splits, total);
+
+    if (JSON.stringify(next) !== JSON.stringify(splits)) onSplitsChange(next);
+  }, [splits, total, onSplitsChange]);
+
   // ── Simple mode: single payment method ──
   const primarySplit = splits[0] || {
     method: "cash" as PaymentMethod,
@@ -137,7 +162,7 @@ export default function PaymentSummary({
   const handleCategoryClick = (cat: PaymentCategory, method: PaymentMethod) => {
     if (mode === "simple") {
       // Simple mode: replace split
-      onSplitsChange([{ method, amount: 0 }]);
+      onSplitsChange([{ method, amount: total }]);
       const opts = SUBCATEGORIES[cat];
 
       if (
@@ -147,7 +172,6 @@ export default function PaymentSummary({
       ) {
         setExpanded(!expanded);
       } else if (opts.length > 0) {
-        // The sub-option is the payment: it must carry the full total, or the sale stays blocked.
         onSplitsChange([{ method: opts[0], amount: total }]);
         setExpanded(true);
       } else {
@@ -167,15 +191,6 @@ export default function PaymentSummary({
   const handleSubSelect = (method: PaymentMethod) => {
     onSplitsChange([{ method, amount: total }]);
     setExpanded(false);
-  };
-
-  const getCashChange = (splitIndex: number): number => {
-    const split = splits[splitIndex];
-
-    if (!split || split.method !== "cash" || split.amount <= 0) return 0;
-    const otherSplitsTotal = totalSplitAmount - split.amount;
-
-    return Math.max(0, split.amount - total + otherSplitsTotal);
   };
 
   // ── Doble mode handlers ──
@@ -226,7 +241,6 @@ export default function PaymentSummary({
     const rowCategory = getCategory(split.method);
     const rowSubOptions = SUBCATEGORIES[rowCategory];
     const isRowExpanded = expandedRow[index] || false;
-    const cashChange = getCashChange(index);
 
     return (
       <div
@@ -315,34 +329,12 @@ export default function PaymentSummary({
           </div>
         )}
 
-        {/* Cash received or amount input */}
-        {split.method === "cash" ? (
-          <div className="flex items-center gap-2">
-            <input
-              className="corp-input flex-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold"
-              min="0"
-              placeholder="Efectivo recibido..."
-              step="0.01"
-              type="number"
-              value={split.amount || ""}
-              onChange={(e) =>
-                handleAmountChange(index, Number(e.target.value))
-              }
-            />
-            {cashChange > 0 && (
-              <div className="shrink-0 text-right">
-                <p className="text-[9px] text-default-400">Cambio</p>
-                <p className="text-[11px] font-bold text-success">
-                  {formatCurrency(cashChange, currency)}
-                </p>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-default-500 shrink-0">
-              Monto
-            </span>
+        {/* Two methods: the first amount is typed, the second one takes what is left */}
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold text-default-500 shrink-0">
+            Monto
+          </span>
+          {index === 0 ? (
             <input
               className="corp-input flex-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold"
               min="0"
@@ -354,8 +346,12 @@ export default function PaymentSummary({
                 handleAmountChange(index, Number(e.target.value))
               }
             />
-          </div>
-        )}
+          ) : (
+            <span className="text-xs font-bold text-foreground">
+              {formatCurrency(split.amount, currency)} (lo que falta)
+            </span>
+          )}
+        </div>
       </div>
     );
   };
@@ -421,27 +417,34 @@ export default function PaymentSummary({
             </div>
           )}
 
-          {/* Cash received */}
+          {/* Cash received is optional and only shows the change; the sale charges the total */}
           {primarySplit.method === "cash" && (
             <div className="flex items-center gap-2">
               <input
                 className="corp-input flex-1 rounded-xl px-3 py-2 text-xs font-semibold"
                 min="0"
-                placeholder="Efectivo recibido..."
+                placeholder="Efectivo recibido (opcional)..."
                 step="0.01"
                 type="number"
-                value={primarySplit.amount || ""}
+                value={primarySplit.received || ""}
                 onChange={(e) =>
                   onSplitsChange([
-                    { method: "cash", amount: Number(e.target.value) },
+                    {
+                      method: "cash",
+                      amount: total,
+                      received: Number(e.target.value),
+                    },
                   ])
                 }
               />
-              {primarySplit.amount > total && (
+              {(primarySplit.received ?? 0) > total && (
                 <div className="shrink-0 text-right">
                   <p className="text-xs text-default-400">Cambio</p>
                   <p className="text-xs font-bold text-success">
-                    {formatCurrency(primarySplit.amount - total, currency)}
+                    {formatCurrency(
+                      (primarySplit.received ?? 0) - total,
+                      currency,
+                    )}
                   </p>
                 </div>
               )}
