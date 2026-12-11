@@ -34,6 +34,7 @@ import { resolveProductPrice } from "@features/products/utils/priceResolver";
 import { TierBadge } from "@features/sales/components/TierBadge";
 import { CreditLimitAlert } from "@features/clients/components/CreditLimitAlert";
 import { VoucherSelector } from "@features/vouchers/components/VoucherSelector";
+import { voucherTypesForSale } from "@features/sales/utils/saleVouchers";
 import { VoucherType } from "@shared/types";
 import { getDefaultVoucherTypes } from "@features/vouchers/utils/voucherUtils";
 import BarcodeScanner from "@shared/components/scanner/BarcodeScanner";
@@ -93,11 +94,15 @@ export default function QuickSalePage() {
   const [selectedVoucherTypes, setSelectedVoucherTypes] = useState<
     VoucherType[]
   >([]);
+  // Consumidor Final: no comprobante, or a receipt (never an invoice).
+  const [genericReceipt, setGenericReceipt] = useState(false);
 
   // Initialize default voucher types from settings
   useEffect(() => {
     if (settings) {
       const defaults = getDefaultVoucherTypes(settings, "Pagado");
+
+      setGenericReceipt(defaults.includes("receipt"));
 
       setSelectedVoucherTypes(defaults);
     }
@@ -251,7 +256,11 @@ export default function QuickSalePage() {
     try {
       // Create order with voucher generation request
       const orderData = {
-        vouchersToGenerate: selectedVoucherTypes,
+        vouchersToGenerate: voucherTypesForSale({
+          isGenericClient,
+          genericReceipt,
+          selectedTypes: selectedVoucherTypes,
+        }),
       };
 
       await createOrder(orderData);
@@ -909,11 +918,42 @@ export default function QuickSalePage() {
 
         {items.length > 0 && hasFeature("accounting") && !isSucursal && (
           <div className="border-t border-divider/60 px-4 py-3 lg:px-6 lg:py-4">
-            <VoucherSelector
-              paymentStatus="Pagado"
-              selectedTypes={selectedVoucherTypes}
-              onChange={setSelectedVoucherTypes}
-            />
+            {isGenericClient ? (
+              <div>
+                <p className="mb-2 text-xs font-semibold text-default-500">
+                  Comprobante
+                </p>
+                <div className="flex gap-2">
+                  {[
+                    { value: false, label: "Sin comprobante" },
+                    { value: true, label: "Recibo" },
+                  ].map((option) => (
+                    <button
+                      key={option.label}
+                      aria-pressed={genericReceipt === option.value}
+                      className={`min-h-9 flex-1 rounded-xl px-3 text-xs font-semibold transition ${
+                        genericReceipt === option.value
+                          ? "bg-primary text-primary-foreground shadow-md"
+                          : "bg-content2/60 text-default-500 hover:bg-content2 hover:text-foreground"
+                      }`}
+                      type="button"
+                      onClick={() => setGenericReceipt(option.value)}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-1 text-[11px] text-default-500">
+                  Consumidor Final no lleva factura.
+                </p>
+              </div>
+            ) : (
+              <VoucherSelector
+                paymentStatus="Pagado"
+                selectedTypes={selectedVoucherTypes}
+                onChange={setSelectedVoucherTypes}
+              />
+            )}
           </div>
         )}
 
