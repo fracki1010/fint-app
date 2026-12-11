@@ -17,6 +17,7 @@ import { usePlanFeatures } from "@shared/hooks/usePlanFeatures";
 import { Button } from "./Button";
 import { Input } from "./Input";
 import { ClientPriceListSelector } from "./ClientPriceListSelector";
+import { IVA_CONDITIONS } from "../constants/ivaConditions";
 
 // ── Types & Constants ────────────────────────────────────────────────────
 
@@ -25,6 +26,7 @@ export type ClientFormState = {
   email: string;
   phone: string;
   taxId: string;
+  ivaCondition: string;
   address: string;
   fiscalAddress: string;
   company: string;
@@ -39,6 +41,7 @@ export const emptyForm: ClientFormState = {
   email: "",
   phone: "",
   taxId: "",
+  ivaCondition: "",
   address: "",
   fiscalAddress: "",
   company: "",
@@ -205,12 +208,33 @@ export function ClientFormModal({
           <Input
             error={errors.taxId}
             icon={Hash}
-            label="Documento fiscal (opcional)"
-            placeholder="CUIT / NIT / RUC"
+            label="CUIT / DNI (opcional)"
+            placeholder="Solo si vas a facturarle"
             value={formData.taxId}
             onChange={(v) => onChange("taxId", v)}
           />
         </div>
+
+        <label className="block">
+          <span className="mb-2 block text-xs font-bold uppercase tracking-[0.16em] text-default-500">
+            Condición de IVA (opcional)
+          </span>
+          <select
+            className="corp-input w-full rounded-2xl px-4 py-3 text-sm text-foreground"
+            value={formData.ivaCondition}
+            onChange={(e) => onChange("ivaCondition", e.target.value)}
+          >
+            <option value="">Sin definir</option>
+            {IVA_CONDITIONS.map((condition) => (
+              <option key={condition} value={condition}>
+                {condition}
+              </option>
+            ))}
+          </select>
+          <span className="mt-1 block text-xs text-default-500">
+            Hace falta junto con el CUIT/DNI solo para emitir factura.
+          </span>
+        </label>
 
         <Input
           error={errors.email}

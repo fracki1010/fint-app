@@ -9,6 +9,8 @@ export interface Client {
   name: string;
   phone: string;
   taxId?: string;
+  /** IVA condition; needed only to invoice the client */
+  ivaCondition?: string;
   /** @deprecated: Use account balance from entries */
   debt?: number;
   creditLimit?: number;
