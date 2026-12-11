@@ -24,6 +24,8 @@ interface UseQuickSaleOptions {
   checkCreditLimit?: boolean;
   // Sucursal: sold at our catalog price, no tax, payment recorded later by the owner.
   sucursalSale?: boolean;
+  // Admin only: the place whose stock the sale takes. "" is the central deposit.
+  salePlaceId?: string;
 }
 
 interface BuildQuickSalePayloadOptions {
@@ -34,6 +36,7 @@ interface BuildQuickSalePayloadOptions {
   priceTier?: PriceTier;
   salesStatus?: "Pendiente" | "Confirmada" | "Cancelada";
   deliveryStatus?: "Pendiente" | "Preparando" | "Entregada";
+  location?: string;
 }
 
 export function buildQuickSalePayload({
@@ -44,6 +47,7 @@ export function buildQuickSalePayload({
   priceTier = "retail",
   salesStatus = "Confirmada",
   deliveryStatus = "Entregada",
+  location,
 }: BuildQuickSalePayloadOptions) {
   const primaryMethod = splits[0]?.method || "cash";
   const totalCash = splits
@@ -78,6 +82,8 @@ export function buildQuickSalePayload({
       totalCash > 0
         ? `Pago rápido - Efectivo recibido: $${totalCash}`
         : `Pago rápido - ${primaryMethod}`,
+    // Omitted for users who sell from their own place; sent (possibly "") for admins.
+    ...(location !== undefined ? { location } : {}),
   };
 }
 
@@ -117,6 +123,7 @@ export function useQuickSale({
   priceTier = "retail",
   checkCreditLimit = true,
   sucursalSale = false,
+  salePlaceId,
 }: UseQuickSaleOptions) {
   const [items, setItems] = useState<QuickSaleItem[]>([]);
   const [splits, setSplits] = useState<PaymentSplit[]>([]);
@@ -302,6 +309,7 @@ export function useQuickSale({
         priceTier,
         salesStatus: settings?.quickSaleSalesStatus,
         deliveryStatus: settings?.quickSaleDeliveryStatus,
+        location: salePlaceId,
       });
       // Sucursal sales record their full payment and delivery, but never comprobantes.
       const body = sucursalSale ? orderData : { ...orderData, ...extraData };

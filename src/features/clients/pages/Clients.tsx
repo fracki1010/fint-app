@@ -473,14 +473,10 @@ export default function ClientsPage() {
   });
 
   const handleCreate = async () => {
-    if (
-      !formData.name.trim() ||
-      !formData.phone.trim() ||
-      !formData.taxId.trim()
-    ) {
+    if (!formData.name.trim()) {
       showToast({
         variant: "warning",
-        message: "Completá nombre, teléfono y documento fiscal.",
+        message: "Completá el nombre del cliente.",
       });
 
       return;
@@ -503,14 +499,6 @@ export default function ClientsPage() {
 
   const handleUpdate = async () => {
     if (!clientId) return;
-    if (!formData.taxId.trim()) {
-      showToast({
-        variant: "warning",
-        message: "El documento fiscal es obligatorio.",
-      });
-
-      return;
-    }
     try {
       await updateClient({ id: clientId, clientData: buildPayload() });
       setIsEditOpen(false);

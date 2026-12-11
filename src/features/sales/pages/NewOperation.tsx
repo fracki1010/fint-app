@@ -15,7 +15,9 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import { useClients } from "@features/clients/hooks/useClients";
 import { useAuth } from "@features/auth/hooks/useAuth";
-import { useLocations } from "@features/locations/hooks/useLocations";
+import { useGenericClient } from "@features/clients/hooks/useGenericClient";
+import { useSalePlace } from "@features/sales/hooks/useSalePlace";
+import { SalePlaceSelect } from "@features/sales/components/SalePlaceSelect";
 import CashClosedBanner from "@features/sales/components/CashClosedBanner";
 import { useProducts } from "@features/products/hooks/useProducts";
 import { resolveProductPrice } from "@features/products/utils/priceResolver";
@@ -80,22 +82,22 @@ export default function NewOperationPage() {
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const { user } = useAuth();
   const isSucursal = user?.role === "sucursal";
-  // An admin not tied to one place picks where the sale is made from; empty means the central deposit.
-  const canPickSalePlace = user?.role === "admin" && !user?.location;
-  const { data: places = [] } = useLocations();
-  const [salePlaceId, setSalePlaceId] = useState("");
+  const salePlace = useSalePlace();
   // Sucursal users sell only to Consumidor Final; the backend enforces the same rule.
   const chooseClient = (client: Client | null) => {
     if (isSucursal && client?.name !== "Consumidor Final") return;
     setSelectedClient(client);
   };
 
-  useEffect(() => {
-    if (!isSucursal || selectedClient) return;
-    const generic = clients.find((c) => c.name === "Consumidor Final");
+  // Every sale starts with Consumidor Final; the seller can still pick another client or clear it.
+  const { genericClient } = useGenericClient();
+  const defaultClientSet = useRef(false);
 
-    if (generic) setSelectedClient(generic);
-  }, [isSucursal, clients, selectedClient]);
+  useEffect(() => {
+    if (defaultClientSet.current || !genericClient) return;
+    defaultClientSet.current = true;
+    setSelectedClient(genericClient);
+  }, [genericClient]);
   const [cart, setCart] = useState<CartItem[]>([]);
   // Sucursal sales start unpaid (null = pendiente de cobro) until the seller records the payment.
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(
@@ -329,7 +331,7 @@ export default function NewOperationPage() {
         deliveryStatus: settings?.defaultDeliveryStatus || "Pendiente",
         notes: notes || undefined,
         source: "Dashboard",
-        ...(canPickSalePlace && salePlaceId ? { location: salePlaceId } : {}),
+        ...(salePlace.canPick ? { location: salePlace.value } : {}),
         ...(isSucursal ? {} : { vouchersToGenerate: selectedVoucherTypes }),
       };
 
@@ -425,7 +427,7 @@ export default function NewOperationPage() {
         onGoHome={() => navigate("/")}
         onNewSale={() => {
           setCart([]);
-          setSelectedClient(null);
+          setSelectedClient(genericClient);
           setNotes("");
           setPaymentMethod(isSucursal ? null : "cash");
           setSoldOrder(null);
@@ -459,29 +461,16 @@ export default function NewOperationPage() {
 
       <div className="space-y-5 px-4 py-5 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6 lg:space-y-0 lg:px-0">
         <div className="space-y-5 lg:col-span-8">
-          {canPickSalePlace && places.some((p) => p.isActive) && (
+          {salePlace.canPick && salePlace.sucursales.length > 0 && (
             <section className="app-panel rounded-[28px] p-5">
               <div className={SECTION_HEADING_CLASS}>
                 <h2 className={SECTION_TITLE_CLASS}>Vender desde</h2>
               </div>
-              <label className={LABEL_CLASS} htmlFor="sale-place">
-                Lugar de venta
-              </label>
-              <select
-                className="corp-input w-full rounded-2xl px-4 py-3 text-sm text-foreground"
-                id="sale-place"
-                value={salePlaceId}
-                onChange={(e) => setSalePlaceId(e.target.value)}
-              >
-                <option value="">Depósito central</option>
-                {places
-                  .filter((p) => p.isActive && p.kind === "sucursal")
-                  .map((p) => (
-                    <option key={p._id} value={p._id}>
-                      {p.name}
-                    </option>
-                  ))}
-              </select>
+              <SalePlaceSelect
+                sucursales={salePlace.sucursales}
+                value={salePlace.value}
+                onChange={salePlace.setValue}
+              />
             </section>
           )}
 

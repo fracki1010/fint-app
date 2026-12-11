@@ -23,6 +23,8 @@ import { useSettings } from "@features/settings/hooks/useSettings";
 import { useClients } from "@features/clients/hooks/useClients";
 import { useAuth } from "@features/auth/hooks/useAuth";
 import CashClosedBanner from "@features/sales/components/CashClosedBanner";
+import { SalePlaceSelect } from "@features/sales/components/SalePlaceSelect";
+import { useSalePlace } from "@features/sales/hooks/useSalePlace";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { getErrorMessage } from "@shared/utils/errors";
 import { formatCurrency } from "@shared/utils/currency";
@@ -75,6 +77,7 @@ export default function QuickSalePage() {
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const { user } = useAuth();
   const isSucursal = user?.role === "sucursal";
+  const salePlace = useSalePlace();
   // Sucursal users sell only to Consumidor Final; the backend enforces the same rule.
   const chooseClient = (client: Client | null) => {
     if (isSucursal && client?.name !== "Consumidor Final") return;
@@ -140,6 +143,7 @@ export default function QuickSalePage() {
     clientId,
     priceTier: effectivePriceTier,
     sucursalSale: isSucursal,
+    salePlaceId: salePlace.canPick ? salePlace.value : undefined,
   });
 
   const { searchProducts } = useProductLookupManual();
@@ -594,6 +598,17 @@ export default function QuickSalePage() {
             </div>
           )}
         </div>
+
+        {salePlace.canPick && salePlace.sucursales.length > 0 && (
+          <div className="border-b border-divider/60 px-4 py-3 lg:px-6">
+            <SalePlaceSelect
+              className="max-w-sm"
+              sucursales={salePlace.sucursales}
+              value={salePlace.value}
+              onChange={salePlace.setValue}
+            />
+          </div>
+        )}
 
         {/* Client */}
         <div className="border-b border-divider/60 px-4 py-3 lg:px-6">

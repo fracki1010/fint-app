@@ -121,7 +121,6 @@ export function ClientFormModal({
     const newErrors: Partial<Record<keyof ClientFormState, string>> = {};
 
     if (!formData.name.trim()) newErrors.name = "El nombre es obligatorio";
-    if (!formData.phone.trim()) newErrors.phone = "El teléfono es obligatorio";
     if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = "Email inválido";
     }
@@ -195,10 +194,9 @@ export function ClientFormModal({
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Input
-            required
             error={errors.phone}
             icon={Phone}
-            label="Teléfono"
+            label="Teléfono (opcional)"
             placeholder="+54 11 1234 5678"
             type="tel"
             value={formData.phone}

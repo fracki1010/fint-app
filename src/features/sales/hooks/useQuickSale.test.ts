@@ -261,6 +261,33 @@ describe("buildQuickSalePayload", () => {
     expect(payload.status).toBe("Pendiente");
     expect(payload.deliveryStatus).toBe("Pendiente");
   });
+
+  it("omits the place for users who sell from their own place", () => {
+    const product = buildProduct({ _id: "p-1", name: "Producto", price: 10 });
+    const payload = buildQuickSalePayload({
+      clientId: "client-1",
+      items: [{ product, quantity: 1 }],
+      total: 10,
+      splits: makeSplits("cash", 10),
+    });
+
+    expect(payload).not.toHaveProperty("location");
+  });
+
+  it("sends the chosen sucursal, or an empty place for the central deposit", () => {
+    const product = buildProduct({ _id: "p-1", name: "Producto", price: 10 });
+    const base = {
+      clientId: "client-1",
+      items: [{ product, quantity: 1 }],
+      total: 10,
+      splits: makeSplits("cash", 10),
+    };
+
+    expect(
+      buildQuickSalePayload({ ...base, location: "sucursal-1" }).location,
+    ).toBe("sucursal-1");
+    expect(buildQuickSalePayload({ ...base, location: "" }).location).toBe("");
+  });
 });
 
 describe("payment amounts", () => {
