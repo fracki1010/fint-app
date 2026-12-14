@@ -18,6 +18,8 @@ import { useAuth } from "@features/auth/hooks/useAuth";
 import { useGenericClient } from "@features/clients/hooks/useGenericClient";
 import { useSalePlace } from "@features/sales/hooks/useSalePlace";
 import { SalePlaceSelect } from "@features/sales/components/SalePlaceSelect";
+import { SellerSelect } from "@features/sales/components/SellerSelect";
+import { useSaleSeller } from "@features/sales/hooks/useSaleSeller";
 import CashClosedBanner from "@features/sales/components/CashClosedBanner";
 import { useProducts } from "@features/products/hooks/useProducts";
 import { resolveProductPrice } from "@features/products/utils/priceResolver";
@@ -83,6 +85,7 @@ export default function NewOperationPage() {
   const { user } = useAuth();
   const isSucursal = user?.role === "sucursal";
   const salePlace = useSalePlace();
+  const saleSeller = useSaleSeller(salePlace.value, salePlace.canPick);
   // Sucursal users sell only to Consumidor Final; the backend enforces the same rule.
   const chooseClient = (client: Client | null) => {
     if (isSucursal && client?.name !== "Consumidor Final") return;
@@ -331,7 +334,9 @@ export default function NewOperationPage() {
         deliveryStatus: settings?.defaultDeliveryStatus || "Pendiente",
         notes: notes || undefined,
         source: "Dashboard",
-        ...(salePlace.canPick ? { location: salePlace.value } : {}),
+        ...(salePlace.canPick
+          ? { location: salePlace.value, seller: saleSeller.value }
+          : {}),
         ...(isSucursal ? {} : { vouchersToGenerate: selectedVoucherTypes }),
       };
 
@@ -471,6 +476,15 @@ export default function NewOperationPage() {
                 value={salePlace.value}
                 onChange={salePlace.setValue}
               />
+              {saleSeller.sellers.length > 0 && (
+                <div className="mt-4">
+                  <SellerSelect
+                    sellers={saleSeller.sellers}
+                    value={saleSeller.value}
+                    onChange={saleSeller.setValue}
+                  />
+                </div>
+              )}
             </section>
           )}
 

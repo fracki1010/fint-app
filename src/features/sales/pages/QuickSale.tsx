@@ -25,6 +25,8 @@ import { useAuth } from "@features/auth/hooks/useAuth";
 import CashClosedBanner from "@features/sales/components/CashClosedBanner";
 import { SalePlaceSelect } from "@features/sales/components/SalePlaceSelect";
 import { useSalePlace } from "@features/sales/hooks/useSalePlace";
+import { SellerSelect } from "@features/sales/components/SellerSelect";
+import { useSaleSeller } from "@features/sales/hooks/useSaleSeller";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { getErrorMessage } from "@shared/utils/errors";
 import { formatCurrency } from "@shared/utils/currency";
@@ -79,6 +81,7 @@ export default function QuickSalePage() {
   const { user } = useAuth();
   const isSucursal = user?.role === "sucursal";
   const salePlace = useSalePlace();
+  const saleSeller = useSaleSeller(salePlace.value, salePlace.canPick);
   // Sucursal users sell only to Consumidor Final; the backend enforces the same rule.
   const chooseClient = (client: Client | null) => {
     if (isSucursal && client?.name !== "Consumidor Final") return;
@@ -149,6 +152,7 @@ export default function QuickSalePage() {
     priceTier: effectivePriceTier,
     sucursalSale: isSucursal,
     salePlaceId: salePlace.canPick ? salePlace.value : undefined,
+    sellerId: salePlace.canPick ? saleSeller.value : undefined,
   });
 
   const { searchProducts } = useProductLookupManual();
@@ -616,6 +620,14 @@ export default function QuickSalePage() {
               value={salePlace.value}
               onChange={salePlace.setValue}
             />
+            {saleSeller.sellers.length > 0 && (
+              <SellerSelect
+                className="mt-3 max-w-sm"
+                sellers={saleSeller.sellers}
+                value={saleSeller.value}
+                onChange={saleSeller.setValue}
+              />
+            )}
           </div>
         )}
 

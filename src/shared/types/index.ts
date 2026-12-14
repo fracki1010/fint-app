@@ -475,6 +475,8 @@ export interface TeamMember {
   commissionPercent?: number;
   productCommissions?: ProductCommission[];
   isActive: boolean;
+  // Place the member works at. Null means the central deposit.
+  location?: string | null;
   lastLoginAt?: string | null;
   createdAt?: string;
 }
