@@ -85,7 +85,8 @@ export function OrderDetailPanel({
   // Partial returns: admin and ventas only (the API rejects other roles), so sucursal never loads them.
   const [returnDrawerOpen, setReturnDrawerOpen] = useState(false);
   const { returns: salesReturns } = useSalesReturns(orderId, !hideMoney);
-  const { createReturn, isCreating: creatingReturn } = useCreateSalesReturn(orderId);
+  const { createReturn, isCreating: creatingReturn } =
+    useCreateSalesReturn(orderId);
   const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [voucherTypesToGenerate, setVoucherTypesToGenerate] = useState<
     VoucherType[]
@@ -201,6 +202,9 @@ export function OrderDetailPanel({
   const isBranchSale =
     !!selectedOrder &&
     locations.some((l) => l._id === sellerLocationId && l.kind === "sucursal");
+  const salePlaceName = sellerLocationId
+    ? (locations.find((l) => l._id === sellerLocationId)?.name ?? "Sucursal")
+    : "Depósito central";
   const showListPrice = !hideMoney && isBranchSale;
   const listPriceOf = (item: { productId?: string }): number | null => {
     const product = products.find((p) => p._id === item.productId);
@@ -355,6 +359,9 @@ export function OrderDetailPanel({
                       Vendido por {selectedOrder.seller.fullName}
                     </p>
                   )}
+                <p className="mt-0.5 text-xs text-default-500">
+                  Desde {salePlaceName}
+                </p>
                 {!hideMoney &&
                   Number(selectedOrder.commissionPercent || 0) > 0 && (
                     <p className="mt-0.5 text-xs text-default-500">
@@ -634,7 +641,11 @@ export function OrderDetailPanel({
                       </button>
                       {(selectedOrder.returnedAmount ?? 0) > 0 && (
                         <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-semibold text-warning">
-                          Devolución parcial · {formatCurrency(selectedOrder.returnedAmount ?? 0, currency)}
+                          Devolución parcial ·{" "}
+                          {formatCurrency(
+                            selectedOrder.returnedAmount ?? 0,
+                            currency,
+                          )}
                         </span>
                       )}
                     </div>
@@ -649,12 +660,18 @@ export function OrderDetailPanel({
                     onSubmit={async (payload) => {
                       try {
                         await createReturn(payload);
-                        showToast({ variant: "success", message: "Devolución registrada." });
+                        showToast({
+                          variant: "success",
+                          message: "Devolución registrada.",
+                        });
                         setReturnDrawerOpen(false);
                       } catch (error) {
                         showToast({
                           variant: "error",
-                          message: getErrorMessage(error, "No se pudo registrar la devolución."),
+                          message: getErrorMessage(
+                            error,
+                            "No se pudo registrar la devolución.",
+                          ),
                         });
                       }
                     }}
