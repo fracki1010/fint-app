@@ -13,11 +13,17 @@ export interface InvalidStockItem {
   available: number;
 }
 
+// Stock per product (productId -> units) of one place. A product missing from the map has 0 there.
+export type PlaceStock = Map<string, number>;
+
 export function getAvailableStock(
   product: Product,
   presentation?: Presentation,
+  placeStock?: PlaceStock,
 ): number {
-  const baseStock = Math.max(0, Number(product.stock ?? 0));
+  const baseStock = placeStock
+    ? Math.max(0, placeStock.get(product._id) ?? 0)
+    : Math.max(0, Number(product.stock ?? 0));
 
   if (!presentation) return baseStock;
 
@@ -43,17 +49,25 @@ export function canAddProductToCart(
   cart: CartStockItem[],
   product: Product,
   presentation?: Presentation,
+  placeStock?: PlaceStock,
 ) {
-  const available = getAvailableStock(product, presentation);
+  const available = getAvailableStock(product, presentation, placeStock);
   const inCart = getCartQuantity(cart, product._id, presentation?._id);
 
   return inCart < available;
 }
 
-export function validateCartStock(cart: CartStockItem[]): InvalidStockItem[] {
+export function validateCartStock(
+  cart: CartStockItem[],
+  placeStock?: PlaceStock,
+): InvalidStockItem[] {
   return cart
     .map((item) => {
-      const available = getAvailableStock(item.product, item.presentation);
+      const available = getAvailableStock(
+        item.product,
+        item.presentation,
+        placeStock,
+      );
       const requested = Math.max(0, item.quantity);
 
       if (requested <= available) return null;

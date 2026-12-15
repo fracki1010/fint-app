@@ -15,6 +15,7 @@ import {
   canAddProductToCart,
   getAvailableStock,
   validateCartStock,
+  type PlaceStock,
 } from "@features/products/utils/stock";
 import { resolveProductPrice } from "@features/products/utils/priceResolver";
 
@@ -28,6 +29,8 @@ interface UseQuickSaleOptions {
   salePlaceId?: string;
   // Admin only: the member recorded as the seller. Omitted keeps the logged-in user.
   sellerId?: string;
+  // Stock of the place the sale takes from. Omitted uses the company total.
+  placeStock?: PlaceStock;
 }
 
 interface BuildQuickSalePayloadOptions {
@@ -130,6 +133,7 @@ export function useQuickSale({
   sucursalSale = false,
   salePlaceId,
   sellerId,
+  placeStock,
 }: UseQuickSaleOptions) {
   const [items, setItems] = useState<QuickSaleItem[]>([]);
   const [splits, setSplits] = useState<PaymentSplit[]>([]);
@@ -163,7 +167,7 @@ export function useQuickSale({
       const effectiveTier = itemTier || priceTier;
 
       setItems((current) => {
-        if (!canAddProductToCart(current, product, presentation)) {
+        if (!canAddProductToCart(current, product, presentation, placeStock)) {
           added = false;
 
           return current;
@@ -196,7 +200,7 @@ export function useQuickSale({
 
       return added;
     },
-    [priceTier],
+    [priceTier, placeStock],
   );
 
   const updateQuantity = useCallback(
@@ -222,6 +226,7 @@ export function useQuickSale({
             const available = getAvailableStock(
               item.product,
               item.presentation,
+              placeStock,
             );
 
             return { ...item, quantity: Math.min(quantity, available) };
@@ -229,7 +234,7 @@ export function useQuickSale({
         );
       }
     },
-    [],
+    [placeStock],
   );
 
   const removeItem = useCallback(
@@ -329,10 +334,14 @@ export function useQuickSale({
       queryClient.invalidateQueries({ queryKey: ["products"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       queryClient.invalidateQueries({ queryKey: ["orders-infinite"] });
+      queryClient.invalidateQueries({ queryKey: ["locations"] });
     },
   });
 
-  const stockErrors = useMemo(() => validateCartStock(items), [items]);
+  const stockErrors = useMemo(
+    () => validateCartStock(items, placeStock),
+    [items, placeStock],
+  );
 
   // Credit limit check
   const creditCheck = useMemo(() => {

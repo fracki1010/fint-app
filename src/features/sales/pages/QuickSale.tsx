@@ -35,6 +35,7 @@ import { getErrorMessage } from "@shared/utils/errors";
 import { formatCurrency } from "@shared/utils/currency";
 import { printTicket } from "@features/sales/utils/ticket";
 import { getAvailableStock } from "@features/products/utils/stock";
+import { usePlaceStock } from "@features/sales/hooks/usePlaceStock";
 import { resolveProductPrice } from "@features/products/utils/priceResolver";
 import { TierBadge } from "@features/sales/components/TierBadge";
 import { CreditLimitAlert } from "@features/clients/components/CreditLimitAlert";
@@ -85,6 +86,8 @@ export default function QuickSalePage() {
   const isSucursal = user?.role === "sucursal";
   const salePlace = useSalePlace();
   const saleSeller = useSaleSeller(salePlace.value, salePlace.canPick);
+  // The backend takes stock from this place (or the central deposit), so the cart checks that place too.
+  const placeStock = usePlaceStock(salePlace.value);
   // Sucursal users sell only to Consumidor Final; the backend enforces the same rule.
   const chooseClient = (client: Client | null) => {
     if (isSucursal && client?.name !== "Consumidor Final") return;
@@ -156,6 +159,7 @@ export default function QuickSalePage() {
     sucursalSale: isSucursal,
     salePlaceId: salePlace.canPick ? salePlace.value : undefined,
     sellerId: salePlace.canPick ? sellerIdForSale(saleSeller.value) : undefined,
+    placeStock,
   });
 
   const { searchProducts } = useProductLookupManual();
@@ -175,9 +179,7 @@ export default function QuickSalePage() {
 
       if (product) {
         const presentation = product.matchedPresentation;
-        const available = presentation
-          ? getAvailableStock(product, presentation)
-          : getAvailableStock(product);
+        const available = getAvailableStock(product, presentation, placeStock);
 
         if (available <= 0) {
           showToast({
@@ -209,7 +211,7 @@ export default function QuickSalePage() {
         });
       }
     },
-    [searchProducts, addItem, showToast],
+    [searchProducts, addItem, showToast, placeStock],
   );
 
   const {
@@ -294,9 +296,7 @@ export default function QuickSalePage() {
   }, [isDesktop, showScanner, startCameraScanner, stopCameraScanner]);
 
   const addProductToCart = (product: Product, presentation?: Presentation) => {
-    const available = presentation
-      ? getAvailableStock(product, presentation)
-      : getAvailableStock(product);
+    const available = getAvailableStock(product, presentation, placeStock);
 
     if (available <= 0) {
       showToast({
@@ -463,7 +463,11 @@ export default function QuickSalePage() {
                     (pr) => pr.isActive !== false,
                   );
                   const hasPresentations = activePresentations.length > 0;
-                  const baseAvailable = getAvailableStock(p);
+                  const baseAvailable = getAvailableStock(
+                    p,
+                    undefined,
+                    placeStock,
+                  );
                   const baseInCart = items
                     .filter((i) => i.product._id === p._id && !i.presentation)
                     .reduce((s, i) => s + i.quantity, 0);
@@ -541,7 +545,11 @@ export default function QuickSalePage() {
                       {hasPresentations && (
                         <div className="space-y-1 px-4 pb-3">
                           {activePresentations.map((pr) => {
-                            const prAvailable = getAvailableStock(p, pr);
+                            const prAvailable = getAvailableStock(
+                              p,
+                              pr,
+                              placeStock,
+                            );
                             const prInCart = items
                               .filter(
                                 (i) =>
@@ -840,6 +848,7 @@ export default function QuickSalePage() {
                   const available = getAvailableStock(
                     item.product,
                     item.presentation,
+                    placeStock,
                   );
                   const error = stockErrors.find(
                     (e) =>
