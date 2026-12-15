@@ -19,7 +19,10 @@ import { useGenericClient } from "@features/clients/hooks/useGenericClient";
 import { useSalePlace } from "@features/sales/hooks/useSalePlace";
 import { SalePlaceSelect } from "@features/sales/components/SalePlaceSelect";
 import { SellerSelect } from "@features/sales/components/SellerSelect";
-import { useSaleSeller } from "@features/sales/hooks/useSaleSeller";
+import {
+  sellerIdForSale,
+  useSaleSeller,
+} from "@features/sales/hooks/useSaleSeller";
 import CashClosedBanner from "@features/sales/components/CashClosedBanner";
 import { useProducts } from "@features/products/hooks/useProducts";
 import { resolveProductPrice } from "@features/products/utils/priceResolver";
@@ -335,7 +338,10 @@ export default function NewOperationPage() {
         notes: notes || undefined,
         source: "Dashboard",
         ...(salePlace.canPick
-          ? { location: salePlace.value, seller: saleSeller.value }
+          ? {
+              location: salePlace.value,
+              seller: sellerIdForSale(saleSeller.value),
+            }
           : {}),
         ...(isSucursal ? {} : { vouchersToGenerate: selectedVoucherTypes }),
       };

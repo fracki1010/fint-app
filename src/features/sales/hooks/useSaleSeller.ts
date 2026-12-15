@@ -25,3 +25,8 @@ export function useSaleSeller(placeId: string, enabled: boolean) {
 
   return { sellers, value, setValue: setChosen };
 }
+
+// An empty value means the place has no members to pick from: send no seller so the backend records the admin.
+export function sellerIdForSale(value: string): string | undefined {
+  return value || undefined;
+}

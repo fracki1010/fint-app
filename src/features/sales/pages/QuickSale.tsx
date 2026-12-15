@@ -26,7 +26,10 @@ import CashClosedBanner from "@features/sales/components/CashClosedBanner";
 import { SalePlaceSelect } from "@features/sales/components/SalePlaceSelect";
 import { useSalePlace } from "@features/sales/hooks/useSalePlace";
 import { SellerSelect } from "@features/sales/components/SellerSelect";
-import { useSaleSeller } from "@features/sales/hooks/useSaleSeller";
+import {
+  sellerIdForSale,
+  useSaleSeller,
+} from "@features/sales/hooks/useSaleSeller";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { getErrorMessage } from "@shared/utils/errors";
 import { formatCurrency } from "@shared/utils/currency";
@@ -152,7 +155,7 @@ export default function QuickSalePage() {
     priceTier: effectivePriceTier,
     sucursalSale: isSucursal,
     salePlaceId: salePlace.canPick ? salePlace.value : undefined,
-    sellerId: salePlace.canPick ? saleSeller.value : undefined,
+    sellerId: salePlace.canPick ? sellerIdForSale(saleSeller.value) : undefined,
   });
 
   const { searchProducts } = useProductLookupManual();

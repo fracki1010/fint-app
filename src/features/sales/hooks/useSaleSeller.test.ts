@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { sellersAtPlace } from "./useSaleSeller";
+import { sellersAtPlace, sellerIdForSale } from "./useSaleSeller";
 import type { TeamMember } from "@shared/types";
 
 const member = (id: string, location: string | null, isActive = true) =>
@@ -21,5 +21,15 @@ describe("sellersAtPlace", () => {
 
   it("lists the members with no place for the central deposit", () => {
     expect(sellersAtPlace(members, "").map((m) => m._id)).toEqual(["carla"]);
+  });
+});
+
+describe("sellerIdForSale", () => {
+  it("sends no seller when the place has no members", () => {
+    expect(sellerIdForSale("")).toBeUndefined();
+  });
+
+  it("sends the chosen member", () => {
+    expect(sellerIdForSale("ana")).toBe("ana");
   });
 });
