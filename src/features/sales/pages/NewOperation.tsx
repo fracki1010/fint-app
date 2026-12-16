@@ -48,6 +48,7 @@ import {
   getAvailableStock,
   validateCartStock,
 } from "@features/products/utils/stock";
+import { usePlaceStock } from "@features/sales/hooks/usePlaceStock";
 import { VoucherSelector } from "@features/vouchers/components/VoucherSelector";
 import { getDefaultVoucherTypes } from "@features/vouchers/utils/voucherUtils";
 import SaleSuccessScreen from "@features/sales/components/SaleSuccessScreen";
@@ -89,6 +90,8 @@ export default function NewOperationPage() {
   const isSucursal = user?.role === "sucursal";
   const salePlace = useSalePlace();
   const saleSeller = useSaleSeller(salePlace.value, salePlace.canPick);
+  // The backend takes stock from this place (or the central deposit); the cart checks the same place.
+  const placeStock = usePlaceStock(salePlace.value);
   // Sucursal users sell only to Consumidor Final; the backend enforces the same rule.
   const chooseClient = (client: Client | null) => {
     if (isSucursal && client?.name !== "Consumidor Final") return;
@@ -204,7 +207,7 @@ export default function NewOperationPage() {
   const canRegister = !isCreating && blockedReason === null;
 
   const addToCart = (product: Product, presentation?: Presentation) => {
-    if (!canAddProductToCart(cart, product, presentation)) {
+    if (!canAddProductToCart(cart, product, presentation, placeStock)) {
       showToast({
         variant: "warning",
         message: `Stock insuficiente para ${product.name}${presentation ? ` (${presentation.name})` : ""}.`,
@@ -248,7 +251,11 @@ export default function NewOperationPage() {
           )
             return item;
 
-          const available = getAvailableStock(item.product, item.presentation);
+          const available = getAvailableStock(
+            item.product,
+            item.presentation,
+            placeStock,
+          );
           const proposed = item.quantity + delta;
           const quantity = Math.max(0, Math.min(proposed, available));
 
@@ -286,7 +293,7 @@ export default function NewOperationPage() {
       return;
     }
 
-    const invalidStockItems = validateCartStock(cart);
+    const invalidStockItems = validateCartStock(cart, placeStock);
 
     if (invalidStockItems.length > 0) {
       const first = invalidStockItems[0];
@@ -629,6 +636,7 @@ export default function NewOperationPage() {
                     const singleAvailable = getAvailableStock(
                       p,
                       singlePresentation ?? undefined,
+                      placeStock,
                     );
 
                     return (
@@ -683,7 +691,11 @@ export default function NewOperationPage() {
                         {hasMultiplePresentations && (
                           <div className="space-y-1 px-4 pb-3">
                             {activePresentations.map((pr) => {
-                              const prAvailable = getAvailableStock(p, pr);
+                              const prAvailable = getAvailableStock(
+                                p,
+                                pr,
+                                placeStock,
+                              );
                               const prCantAdd = prAvailable <= 0;
 
                               return (
@@ -748,6 +760,7 @@ export default function NewOperationPage() {
                     const available = getAvailableStock(
                       item.product,
                       item.presentation,
+                      placeStock,
                     );
 
                     return (

@@ -172,3 +172,35 @@ describe("stock utils", () => {
     });
   });
 });
+
+// Regression: the company total (4) hid that the chosen place only had 1 unit.
+describe("place stock guards the cart", () => {
+  const product = buildProduct({ _id: "creatina", stock: 4 });
+  const placeStock = new Map([["creatina", 1]]);
+
+  it("rejects adding past the place stock even when the total covers it", () => {
+    const cart = [{ product, quantity: 1 }];
+
+    expect(canAddProductToCart(cart, product, undefined, placeStock)).toBe(
+      false,
+    );
+  });
+
+  it("flags a cart line that exceeds the place stock", () => {
+    const cart = [{ product, quantity: 2 }];
+
+    expect(validateCartStock(cart, placeStock)).toEqual([
+      expect.objectContaining({
+        productId: "creatina",
+        requested: 2,
+        available: 1,
+      }),
+    ]);
+  });
+
+  it("does not flag a product that the place does not have at all as available", () => {
+    const cart = [{ product, quantity: 1 }];
+
+    expect(validateCartStock(cart, new Map())).toHaveLength(1);
+  });
+});
