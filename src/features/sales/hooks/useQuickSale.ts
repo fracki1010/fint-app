@@ -13,7 +13,6 @@ import api from "@shared/api/axios";
 import { useSettings } from "@features/settings/hooks/useSettings";
 import {
   canAddProductToCart,
-  getAvailableStock,
   validateCartStock,
   type PlaceStock,
 } from "@features/products/utils/stock";
@@ -223,13 +222,9 @@ export function useQuickSale({
               item.presentation?._id !== presentationId
             )
               return item;
-            const available = getAvailableStock(
-              item.product,
-              item.presentation,
-              placeStock,
-            );
-
-            return { ...item, quantity: Math.min(quantity, available) };
+            // Keep the requested quantity: clamping it hid the over-stock error.
+            // stockErrors blocks checkout and the cart shows what is missing.
+            return { ...item, quantity };
           }),
         );
       }
