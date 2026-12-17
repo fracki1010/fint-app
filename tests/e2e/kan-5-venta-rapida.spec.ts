@@ -4,12 +4,17 @@ import { test, expect, type Page } from "@playwright/test";
 // Requires E2E_PRODUCT_NAME: a product WITHOUT presentations and with stock.
 const PRODUCT = process.env.E2E_PRODUCT_NAME || "Producto de prueba";
 const SEARCH_PLACEHOLDER = "Buscá producto por nombre, código o SKU...";
+// The default sale place is "Depósito central", which holds no stock of the test product.
+const SALE_PLACE = process.env.E2E_SALE_PLACE || "Sucursal de prueba";
 
 test.use({ storageState: "tests/e2e/.auth/admin.json" });
 
 async function openQuickSale(page: Page) {
   await page.goto("/quick-sale");
   await expect(page.getByRole("heading", { name: "Venta rápida" })).toBeVisible();
+  // Only users with several places see the selector (production admin does; the local seed user does not).
+  const place = page.getByRole("combobox", { name: "Lugar de venta" });
+  if (await place.count()) await place.selectOption({ label: SALE_PLACE });
 }
 
 // Searches the product and returns its stock as shown in the dropdown ("N en stock").
@@ -91,7 +96,8 @@ test("KAN-5 criterio 4: Al confirmar, la venta queda guardada con fecha, product
 
   await page.getByRole("button", { name: "Efectivo" }).click();
   await page.getByRole("button", { name: /^Cobrar / }).click();
-  await expect(page.getByRole("heading", { name: "Venta registrada" })).toBeVisible();
+  // Production takes longer than the 5 s default to finish saving the sale.
+  await expect(page.getByRole("heading", { name: "Venta registrada" })).toBeVisible({ timeout: 30_000 });
 
   // Detail verification (date, products, total, method) is checked in the sales list.
   await page.goto("/sales");
@@ -106,7 +112,8 @@ test("KAN-5 criterio 5: Al confirmar, el stock de cada producto vendido se descu
 
   await page.getByRole("button", { name: "Efectivo" }).click();
   await page.getByRole("button", { name: /^Cobrar / }).click();
-  await expect(page.getByRole("heading", { name: "Venta registrada" })).toBeVisible();
+  // Production takes longer than the 5 s default to finish saving the sale.
+  await expect(page.getByRole("heading", { name: "Venta registrada" })).toBeVisible({ timeout: 30_000 });
 
   await openQuickSale(page);
   const after = await searchProduct(page);
