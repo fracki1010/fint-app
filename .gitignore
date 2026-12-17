@@ -44,3 +44,9 @@ bun.lockb
 .impeccable/
 graphify-out/
 landing/
+
+# Playwright e2e
+.env.test
+tests/e2e/.auth/
+test-results/
+playwright-report/
