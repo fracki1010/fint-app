@@ -22,7 +22,7 @@ loadEnvTest();
 const baseURL = process.env.E2E_BASE_URL;
 
 if (!baseURL) {
-  throw new Error("E2E_BASE_URL is missing. Copy .env.test.example to .env.test.");
+  throw new Error("E2E_BASE_URL is missing. Copy e2e.env.example to .env.test.");
 }
 
 // Hard stop: the production hosting must never receive test writes.
