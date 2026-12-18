@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useOrderDetail, useOrders } from "@features/sales/hooks/useOrders";
 import { useSettings } from "@features/settings/hooks/useSettings";
+import { useAuth } from "@features/auth/hooks/useAuth";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { formatCurrency } from "@shared/utils/currency";
 import { getErrorMessage } from "@shared/utils/errors";
@@ -199,6 +200,9 @@ export function OrderDetailPanel({
       ? sellingOrder.location
       : sellingOrder?.location?._id;
   // Sales made at a sucursal are shown with their list price for reference.
+  // The API only lets admin and ventas update an order (see orderRoutes PUT /:id).
+  const { user } = useAuth();
+  const canChangeDelivery = user?.role === "admin" || user?.role === "ventas";
   const isBranchSale =
     !!selectedOrder &&
     locations.some((l) => l._id === sellerLocationId && l.kind === "sucursal");
@@ -571,7 +575,10 @@ export function OrderDetailPanel({
                       </div>
                     )}
 
-                  {!cancelled && paid && delivery !== "Entregada" && (
+                  {canChangeDelivery &&
+                    !cancelled &&
+                    paid &&
+                    delivery !== "Entregada" && (
                     <button
                       className="w-full rounded-xl bg-primary py-3 text-sm font-bold text-white disabled:opacity-50"
                       disabled={isUpdating}
