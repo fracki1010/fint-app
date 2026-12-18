@@ -2,6 +2,7 @@ import { DetailSkeleton } from "@shared/components/skeleton/screens";
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
+  Banknote,
   Building2,
   ArrowLeft,
   Loader2,
@@ -24,6 +25,7 @@ import { useTenant } from "@features/superadmin/hooks/useSuperAdmin";
 import { COMPLEMENTS } from "@shared/config/complementConfig";
 import SuperAdminLayout from "@features/superadmin/components/SuperAdminLayout";
 import ComplementSelectorModal from "@features/superadmin/components/ComplementSelectorModal";
+import RecordPaymentDrawer from "@features/superadmin/components/RecordPaymentDrawer";
 
 const planLabels: Record<string, string> = {
   app_base: "Edición estándar",
@@ -56,6 +58,7 @@ export default function TenantDetail() {
 
   const [editing, setEditing] = useState(false);
   const [complementModalOpen, setComplementModalOpen] = useState(false);
+  const [paymentOpen, setPaymentOpen] = useState(false);
   const [editForm, setEditForm] = useState({
     plan: "",
     status: "",
@@ -214,6 +217,13 @@ export default function TenantDetail() {
               </>
             ) : (
               <>
+                <button
+                  className="flex items-center gap-2 rounded-xl border border-success/20 bg-success/10 px-4 py-2.5 text-sm font-bold text-success transition hover:bg-success/20"
+                  onClick={() => setPaymentOpen(true)}
+                >
+                  <Banknote size={16} />
+                  Registrar pago
+                </button>
                 <button
                   className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition disabled:opacity-50 ${
                     tenant.status === "active"
@@ -592,6 +602,13 @@ export default function TenantDetail() {
           </div>
         )}
       </div>
+
+      {paymentOpen && (
+        <RecordPaymentDrawer
+          tenantId={tenantId!}
+          onClose={() => setPaymentOpen(false)}
+        />
+      )}
 
       {/* Complement Selector Modal */}
       <ComplementSelectorModal
