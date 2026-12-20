@@ -33,18 +33,24 @@ import { useBarcodeScanner } from "@shared/hooks/useBarcodeScanner";
 import { useIsDesktop } from "@shared/hooks/useIsDesktop";
 import {
   Client,
+  Combo,
   Product,
   Presentation,
   VoucherType,
   PaymentMethod,
 } from "@shared/types";
+import { useCombos } from "@features/combos/hooks/useCombos";
+import { filterCombos, comboAsProduct } from "@features/combos/utils/comboCart";
+import { ComboResultRow } from "@features/combos/components/ComboResultRow";
+import { usePlanFeatures } from "@shared/hooks/usePlanFeatures";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import BarcodeScanner from "@shared/components/scanner/BarcodeScanner";
-import { formatCompactCurrency } from "@shared/utils/currency";
+import { formatCompactCurrency, formatCurrency } from "@shared/utils/currency";
 import { getErrorMessage } from "@shared/utils/errors";
 import { getPaymentLabel } from "@features/sales/utils/payment";
 import {
   canAddProductToCart,
+  cartItemAvailable,
   getAvailableStock,
   validateCartStock,
 } from "@features/products/utils/stock";
@@ -57,6 +63,7 @@ interface CartItem {
   product: Product;
   presentation?: Presentation;
   quantity: number;
+  combo?: Combo;
 }
 
 const PAYMENT_METHODS: PaymentMethod[] = [
@@ -160,6 +167,10 @@ export default function NewOperationPage() {
     );
   }, [clients, clientSearch]);
 
+  const { hasFeature } = usePlanFeatures();
+  const { data: combos = [] } = useCombos(hasFeature("combos"));
+  const filteredCombos = filterCombos(combos, productSearch);
+
   const filteredProducts = useMemo(() => {
     if (!productSearch) return [];
 
@@ -237,6 +248,24 @@ export default function NewOperationPage() {
     setProductSearch("");
   };
 
+  // Combos skip the product stock check; the server rejects the sale if a component is short.
+  const addComboToCart = (combo: Combo) => {
+    setCart((prev) => {
+      const existing = prev.find((item) => item.combo?._id === combo._id);
+
+      if (existing) {
+        return prev.map((item) =>
+          item.combo?._id === combo._id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item,
+        );
+      }
+
+      return [...prev, { product: comboAsProduct(combo), combo, quantity: 1 }];
+    });
+    setProductSearch("");
+  };
+
   const updateQuantity = (
     productId: string,
     delta: number,
@@ -251,11 +280,7 @@ export default function NewOperationPage() {
           )
             return item;
 
-          const available = getAvailableStock(
-            item.product,
-            item.presentation,
-            placeStock,
-          );
+          const available = cartItemAvailable(item, placeStock);
           const proposed = item.quantity + delta;
           const quantity = Math.max(0, Math.min(proposed, available));
 
@@ -318,15 +343,24 @@ export default function NewOperationPage() {
     try {
       const orderPayload: Record<string, unknown> = {
         client: selectedClient._id,
-        items: cart.map((item) => ({
-          product: item.product.name,
-          productId: item.product._id,
-          quantity: item.quantity,
-          price: itemUnitPrice(item),
-          ...(item.presentation
-            ? { presentationId: item.presentation._id }
-            : {}),
-        })),
+        items: cart.map((item) =>
+          item.combo
+            ? {
+                product: item.combo.name,
+                comboId: item.combo._id,
+                quantity: item.quantity,
+                price: itemUnitPrice(item),
+              }
+            : {
+                product: item.product.name,
+                productId: item.product._id,
+                quantity: item.quantity,
+                price: itemUnitPrice(item),
+                ...(item.presentation
+                  ? { presentationId: item.presentation._id }
+                  : {}),
+              },
+        ),
         totalAmount: total,
         status: settings?.defaultSalesStatus || "Pendiente",
         salesStatus: settings?.defaultSalesStatus || "Pendiente",
@@ -621,7 +655,7 @@ export default function NewOperationPage() {
                 </button>
               </div>
 
-              {filteredProducts.length > 0 && (
+              {(filteredProducts.length > 0 || filteredCombos.length > 0) && (
                 <div className="absolute z-[70] mt-2 max-h-56 w-full overflow-y-auto rounded-2xl border border-divider/70 bg-content1 shadow-xl">
                   {filteredProducts.map((p) => {
                     const activePresentations = (p.presentations || []).filter(
@@ -748,6 +782,14 @@ export default function NewOperationPage() {
                       </div>
                     );
                   })}
+                  {filteredCombos.map((combo) => (
+                    <ComboResultRow
+                      key={combo._id}
+                      combo={combo}
+                      price={isSucursal ? undefined : formatCurrency(combo.price, currency)}
+                      onAdd={addComboToCart}
+                    />
+                  ))}
                 </div>
               )}
             </div>
@@ -757,11 +799,7 @@ export default function NewOperationPage() {
                 <div className="divide-y divide-divider/70">
                   {cart.map((item) => {
                     const itemPrice = itemUnitPrice(item);
-                    const available = getAvailableStock(
-                      item.product,
-                      item.presentation,
-                      placeStock,
-                    );
+                    const available = cartItemAvailable(item, placeStock);
 
                     return (
                       <div
@@ -779,8 +817,9 @@ export default function NewOperationPage() {
                           </h4>
                           <p className="pt-0.5 text-xs text-default-500">
                             {formatCompactCurrency(itemPrice, currency)} c/u ·{" "}
-                            {available}{" "}
-                            {available === 1 ? "disponible" : "disponibles"}
+                            {item.combo
+                              ? "Combo"
+                              : `${available} ${available === 1 ? "disponible" : "disponibles"}`}
                           </p>
                         </div>
 

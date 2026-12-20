@@ -531,11 +531,22 @@ export type PaymentMethod =
   | "check"
   | "other";
 
+// A fixed bundle of products sold as one line. Its stock is taken from its components.
+export interface Combo {
+  _id: string;
+  name: string;
+  price: number;
+  components: { productId: string; name?: string; quantity: number }[];
+  isActive: boolean;
+}
+
 export interface QuickSaleItem {
   product: Product;
   presentation?: Presentation;
   quantity: number;
   priceTier?: PriceTier;
+  // Set when the line is a combo. product then stands for the combo (see comboAsProduct).
+  combo?: Combo;
   // Set only for sucursal sales: the seller-typed unit price overrides the catalog price.
   unitPrice?: number;
 }

@@ -1,9 +1,20 @@
-import { Product, Presentation } from "@shared/types";
+import { Product, Presentation, Combo } from "@shared/types";
 
 export interface CartStockItem {
   product: Product;
   presentation?: Presentation;
   quantity: number;
+  combo?: Combo;
+}
+
+// A combo has no stock of its own: the server takes it from each component and refuses the sale if one is short.
+export function cartItemAvailable(
+  item: CartStockItem,
+  placeStock?: PlaceStock,
+): number {
+  if (item.combo) return Number.POSITIVE_INFINITY;
+
+  return getAvailableStock(item.product, item.presentation, placeStock);
 }
 
 export interface InvalidStockItem {
@@ -63,11 +74,7 @@ export function validateCartStock(
 ): InvalidStockItem[] {
   return cart
     .map((item) => {
-      const available = getAvailableStock(
-        item.product,
-        item.presentation,
-        placeStock,
-      );
+      const available = cartItemAvailable(item, placeStock);
       const requested = Math.max(0, item.quantity);
 
       if (requested <= available) return null;

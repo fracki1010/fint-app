@@ -8,6 +8,7 @@ import {
   QuickSaleItem,
   PriceTier,
   CreditStatus,
+  Combo,
 } from "@shared/types";
 import api from "@shared/api/axios";
 import { useSettings } from "@features/settings/hooks/useSettings";
@@ -17,6 +18,7 @@ import {
   type PlaceStock,
 } from "@features/products/utils/stock";
 import { resolveProductPrice } from "@features/products/utils/priceResolver";
+import { comboAsProduct } from "@features/combos/utils/comboCart";
 
 interface UseQuickSaleOptions {
   clientId: string;
@@ -62,20 +64,31 @@ export function buildQuickSalePayload({
 
   return {
     client: clientId,
-    items: items.map((item) => ({
-      product: item.product.name,
-      productId: item.product._id,
-      quantity: item.quantity,
-      // Use presentation price scaled by tier, or resolve product tier price
-      price: item.presentation?.price
-        ? item.presentation.price *
-          (resolveProductPrice(item.product, "retail") > 0
-            ? resolveProductPrice(item.product, item.priceTier || priceTier) /
-              resolveProductPrice(item.product, "retail")
-            : 1)
-        : resolveProductPrice(item.product, item.priceTier || priceTier),
-      ...(item.presentation ? { presentationId: item.presentation._id } : {}),
-    })),
+    items: items.map((item) => {
+      if (item.combo) {
+        return {
+          product: item.combo.name,
+          comboId: item.combo._id,
+          quantity: item.quantity,
+          price: item.combo.price,
+        };
+      }
+
+      return {
+        product: item.product.name,
+        productId: item.product._id,
+        quantity: item.quantity,
+        // Use presentation price scaled by tier, or resolve product tier price
+        price: item.presentation?.price
+          ? item.presentation.price *
+            (resolveProductPrice(item.product, "retail") > 0
+              ? resolveProductPrice(item.product, item.priceTier || priceTier) /
+                resolveProductPrice(item.product, "retail")
+              : 1)
+          : resolveProductPrice(item.product, item.priceTier || priceTier),
+        ...(item.presentation ? { presentationId: item.presentation._id } : {}),
+      };
+    }),
     totalAmount: total,
     status: salesStatus,
     salesStatus,
@@ -200,6 +213,34 @@ export function useQuickSale({
       return added;
     },
     [priceTier, placeStock],
+  );
+
+  // Combos skip the product stock check; the server rejects the sale if a component is short.
+  const addCombo = useCallback(
+    (combo: Combo) => {
+      setItems((current) => {
+        const existing = current.find((item) => item.combo?._id === combo._id);
+
+        if (existing) {
+          return current.map((item) =>
+            item.combo?._id === combo._id
+              ? { ...item, quantity: item.quantity + 1 }
+              : item,
+          );
+        }
+
+        return [
+          ...current,
+          {
+            product: comboAsProduct(combo),
+            combo,
+            quantity: 1,
+            priceTier: priceTier,
+          },
+        ];
+      });
+    },
+    [priceTier],
   );
 
   const updateQuantity = useCallback(
@@ -377,6 +418,7 @@ export function useQuickSale({
     finalizeBlockReason,
     items,
     addItem,
+    addCombo,
     updateQuantity,
     removeItem,
     updateItemTier,

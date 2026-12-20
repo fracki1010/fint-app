@@ -34,7 +34,7 @@ import { useAppToast } from "@features/notifications/components/AppToast";
 import { getErrorMessage } from "@shared/utils/errors";
 import { formatCurrency } from "@shared/utils/currency";
 import { printTicket } from "@features/sales/utils/ticket";
-import { getAvailableStock } from "@features/products/utils/stock";
+import { cartItemAvailable, getAvailableStock } from "@features/products/utils/stock";
 import { usePlaceStock } from "@features/sales/hooks/usePlaceStock";
 import { resolveProductPrice } from "@features/products/utils/priceResolver";
 import { TierBadge } from "@features/sales/components/TierBadge";
@@ -44,7 +44,10 @@ import { voucherTypesForSale } from "@features/sales/utils/saleVouchers";
 import { VoucherType } from "@shared/types";
 import { getDefaultVoucherTypes } from "@features/vouchers/utils/voucherUtils";
 import BarcodeScanner from "@shared/components/scanner/BarcodeScanner";
-import { Client, Product, Presentation, PriceTier } from "@shared/types";
+import { Client, Combo, Product, Presentation, PriceTier } from "@shared/types";
+import { useCombos } from "@features/combos/hooks/useCombos";
+import { filterCombos } from "@features/combos/utils/comboCart";
+import { ComboResultRow } from "@features/combos/components/ComboResultRow";
 import SaleSuccessScreen from "@features/sales/components/SaleSuccessScreen";
 import CartItem from "@features/sales/components/CartItem";
 import PaymentSummary from "@features/sales/components/PaymentSummary";
@@ -134,6 +137,7 @@ export default function QuickSalePage() {
   const {
     items,
     addItem,
+    addCombo,
     updateQuantity,
     removeItem,
     clearCart,
@@ -166,6 +170,8 @@ export default function QuickSalePage() {
   const { products: searchResults, loading: searching } = useProductSearch(
     searchQuery.length >= 2 ? searchQuery : null,
   );
+  const { data: combos = [] } = useCombos(hasFeature("combos"));
+  const comboResults = filterCombos(combos, searchQuery);
 
   const handleScan = useCallback(
     async (code: string) => {
@@ -294,6 +300,13 @@ export default function QuickSalePage() {
       stopCameraScanner();
     };
   }, [isDesktop, showScanner, startCameraScanner, stopCameraScanner]);
+
+  const addComboToCart = (combo: Combo) => {
+    addCombo(combo);
+    setSearchQuery("");
+    setSearchFocused(false);
+    showToast({ variant: "success", message: `${combo.name} agregado` });
+  };
 
   const addProductToCart = (product: Product, presentation?: Presentation) => {
     const available = getAvailableStock(product, presentation, placeStock);
@@ -453,12 +466,13 @@ export default function QuickSalePage() {
                     trailing={false}
                   />
                 </div>
-              ) : searchResults.length === 0 ? (
+              ) : searchResults.length === 0 && comboResults.length === 0 ? (
                 <div className="px-4 py-6 text-center text-sm text-default-500">
                   No se encontraron productos
                 </div>
               ) : (
-                searchResults.map((p) => {
+                <>
+                {searchResults.map((p) => {
                   const activePresentations = (p.presentations || []).filter(
                     (pr) => pr.isActive !== false,
                   );
@@ -617,7 +631,16 @@ export default function QuickSalePage() {
                       )}
                     </div>
                   );
-                })
+                })}
+                {comboResults.map((combo) => (
+                  <ComboResultRow
+                    key={combo._id}
+                    combo={combo}
+                    price={isSucursal ? undefined : formatCurrency(combo.price, currency)}
+                    onAdd={addComboToCart}
+                  />
+                ))}
+                </>
               )}
             </div>
           )}
@@ -845,11 +868,7 @@ export default function QuickSalePage() {
               )}
               <div className="space-y-2">
                 {items.map((item) => {
-                  const available = getAvailableStock(
-                    item.product,
-                    item.presentation,
-                    placeStock,
-                  );
+                  const available = cartItemAvailable(item, placeStock);
                   const error = stockErrors.find(
                     (e) =>
                       e.productId === item.product._id &&

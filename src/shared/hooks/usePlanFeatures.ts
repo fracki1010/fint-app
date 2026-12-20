@@ -19,7 +19,8 @@ export type Feature =
   | "cash_management"
   | "whatsapp"
   | "bank_reconciliation"
-  | "multi_location";
+  | "multi_location"
+  | "combos";
 
 export function usePlanFeatures() {
   const { user } = useAuth();

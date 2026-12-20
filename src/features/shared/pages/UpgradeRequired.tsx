@@ -22,6 +22,7 @@ const FEATURE_LABELS: Record<Feature, string> = {
   whatsapp: "Asistente por WhatsApp",
   bank_reconciliation: "Conciliación Bancaria Avanzada",
   multi_location: "Múltiples Lugares",
+  combos: "Combos",
 };
 
 /**
