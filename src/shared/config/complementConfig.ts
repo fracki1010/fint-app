@@ -98,6 +98,12 @@ export const COMPLEMENTS: Record<string, ComplementConfig> = {
     price: 2000,
     features: ["whatsapp"],
   },
+  combos: {
+    id: "combos",
+    name: "Combos",
+    price: 2000,
+    features: ["combos"],
+  },
 };
 
 // Mirrors APP_BASE in fint-backend/src/config/complementConfig.js. The backend decides access.

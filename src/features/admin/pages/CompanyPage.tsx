@@ -37,6 +37,7 @@ const FEATURE_LABELS_ES: Record<string, string> = {
   multi_location: "Múltiples lugares",
   bank_reconciliation: "Conciliación bancaria",
   whatsapp: "Asistente por WhatsApp",
+  combos: "Combos",
 };
 
 function UsageBar({

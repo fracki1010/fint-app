@@ -33,6 +33,7 @@ const FEATURE_LABELS_ES: Record<string, string> = {
   centros_costo: "Centros de Costo",
   conciliacion: "Conciliación Bancaria",
   whatsapp: "Asistente por WhatsApp",
+  combos: "Combos",
 };
 
 export default function PricingPage() {

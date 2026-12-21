@@ -26,6 +26,7 @@ const COMPLEMENT_ICONS: Record<string, string> = {
   centros_costo: "🎯",
   conciliacion: "🏦",
   whatsapp: "💬",
+  combos: "📦",
 };
 
 export default function ComplementSelectorModal({

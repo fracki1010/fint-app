@@ -16,6 +16,7 @@ import {
   Zap,
   MessageCircle,
   MapPin,
+  Boxes,
 } from "lucide-react";
 import { useComplementCatalog } from "@features/complements/hooks/useComplementCatalog";
 import { APP_BASE } from "@shared/config/complementConfig";
@@ -38,6 +39,7 @@ const FEATURE_LABELS_ES: Record<string, string> = {
   multi_location: "Múltiples lugares",
   bank_reconciliation: "Conciliación bancaria",
   whatsapp: "WhatsApp",
+  combos: "Combos",
 };
 
 const COMPLEMENT_ICONS: Record<string, React.ElementType> = {
@@ -55,6 +57,7 @@ const COMPLEMENT_ICONS: Record<string, React.ElementType> = {
   centros_costo: TrendingUp,
   conciliacion: Landmark,
   whatsapp: MessageCircle,
+  combos: Boxes,
 };
 
 export default function ComplementsPage() {
