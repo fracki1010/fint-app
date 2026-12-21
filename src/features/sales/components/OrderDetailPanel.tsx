@@ -32,6 +32,7 @@ import { useProducts } from "@features/products/hooks/useProducts";
 import { useLocations } from "@features/locations/hooks/useLocations";
 import { resolveProductPrice } from "@features/products/utils/priceResolver";
 import { SalesReturnDrawer } from "@features/sales/components/SalesReturnDrawer";
+import { comboDetailText } from "@features/sales/utils/comboDetail";
 import {
   useCreateSalesReturn,
   useSalesReturns,
@@ -424,6 +425,9 @@ export function OrderDetailPanel({
                             ? `${item.quantity} u.`
                             : `${item.quantity} × ${formatCurrency(Number(item.price || 0), currency)}`}
                         </p>
+                        {comboDetailText(item) && (
+                          <p className="text-xs text-default-400">{comboDetailText(item)}</p>
+                        )}
                         {showListPrice && (
                           <p className="text-xs text-default-400">
                             {list === null

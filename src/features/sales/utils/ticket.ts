@@ -1,5 +1,14 @@
 import { Order } from "@features/sales/hooks/useOrders";
 import { formatCurrency } from "@shared/utils/currency";
+import { comboDetailText } from "@features/sales/utils/comboDetail";
+
+// A combo line prints its components under it, escaped like the rest of the ticket.
+function comboRow(item: Order["items"][number]): string {
+  const detail = comboDetailText(item);
+  if (!detail) return "";
+  const escaped = detail.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+  return `<tr><td colspan="3" style="padding:0 0 4px;font-size:10px">${escaped}</td></tr>`;
+}
 
 interface TicketData {
   order: Order;
@@ -26,7 +35,7 @@ export function generateTicketHTML(data: TicketData): string {
         <td style="padding:2px 0">${item.product}</td>
         <td style="padding:2px 8px;text-align:center">${item.quantity}</td>
         <td style="padding:2px 0;text-align:right">${formatCurrency(lineTotal, currency)}</td>
-      </tr>`;
+      </tr>${comboRow(item)}`;
     })
     .join("");
 

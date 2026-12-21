@@ -19,6 +19,8 @@ export interface OrderItem {
   price: number;
   productId?: string;
   unitCostAtSale?: number;
+  comboId?: string | null;
+  components?: { productId: string; name?: string; quantity: number }[];
 }
 
 export interface OrderMovement {
