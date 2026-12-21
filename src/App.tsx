@@ -36,6 +36,7 @@ const SupplierAccountPage = lazy(
 const BillOfMaterialsPage = lazy(
   () => import("@features/bill-of-materials/pages/BillOfMaterials"),
 );
+const CombosPage = lazy(() => import("@features/combos/pages/CombosPage"));
 const SuppliersPage = lazy(() => import("@features/suppliers/pages/Suppliers"));
 const TeamPage = lazy(() => import("@features/team/pages/Team"));
 const MemberProfilePage = lazy(
@@ -320,6 +321,14 @@ function App() {
               </PlanGuard>
             }
             path="/bill-of-materials"
+          />
+          <Route
+            element={
+              <PlanGuard feature="combos">
+                <CombosPage />
+              </PlanGuard>
+            }
+            path="/combos"
           />
           <Route element={<SuppliersPage />} path="/suppliers" />
           <Route element={<AdminDashboard />} path="/admin" />

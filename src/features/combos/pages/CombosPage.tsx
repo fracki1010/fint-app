@@ -1,0 +1,320 @@
+import { useMemo, useState } from "react";
+import { Button } from "@heroui/button";
+import {
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+} from "@heroui/modal";
+import { Boxes, Pencil, Plus, Trash2 } from "lucide-react";
+import { ConfirmModal } from "@shared/components/ConfirmModal";
+import { useAppToast } from "@features/notifications/components/AppToast";
+import { useProducts } from "@features/products/hooks/useProducts";
+import { useSettings } from "@features/settings/hooks/useSettings";
+import { useCombos, useComboMutations } from "@features/combos/hooks/useCombos";
+import {
+  ComboFormRow,
+  toComboPayload,
+  validateComboForm,
+} from "@features/combos/utils/comboForm";
+import { formatCurrency } from "@shared/utils/currency";
+import { getErrorMessage } from "@shared/utils/errors";
+import type { Combo } from "@shared/types";
+
+const blankRows = (): ComboFormRow[] => [
+  { productId: "", quantity: 1 },
+  { productId: "", quantity: 1 },
+];
+
+const inputClass =
+  "w-full rounded-xl border border-divider/20 bg-content2 px-3 py-2 text-sm text-foreground outline-none focus:border-primary";
+
+export default function CombosPage() {
+  const { data: combos = [], isLoading } = useCombos(true);
+  const { products } = useProducts();
+  const { create, update, deactivate } = useComboMutations();
+  const { showToast } = useAppToast();
+  const { settings } = useSettings();
+  const currency = settings?.currency || "USD";
+
+  const activeProducts = useMemo(
+    () => products.filter((p) => p.isActive !== false),
+    [products],
+  );
+  const productNames = useMemo(
+    () => new Map(products.map((p) => [String(p._id), p.name])),
+    [products],
+  );
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<Combo | null>(null);
+  const [name, setName] = useState("");
+  const [price, setPrice] = useState("");
+  const [rows, setRows] = useState<ComboFormRow[]>(blankRows);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [toDeactivate, setToDeactivate] = useState<Combo | null>(null);
+
+  const openCreate = () => {
+    setEditing(null);
+    setName("");
+    setPrice("");
+    setRows(blankRows());
+    setFormError(null);
+    setFormOpen(true);
+  };
+
+  const openEdit = (combo: Combo) => {
+    setEditing(combo);
+    setName(combo.name);
+    setPrice(String(combo.price));
+    setRows(
+      combo.components.map((c) => ({
+        productId: String(c.productId),
+        quantity: c.quantity,
+      })),
+    );
+    setFormError(null);
+    setFormOpen(true);
+  };
+
+  const updateRow = (index: number, patch: Partial<ComboFormRow>) =>
+    setRows((current) =>
+      current.map((row, i) => (i === index ? { ...row, ...patch } : row)),
+    );
+
+  const save = async () => {
+    const priceValue = Number(price);
+    const error = validateComboForm(name, priceValue, rows);
+    if (error) {
+      setFormError(error);
+      return;
+    }
+    const payload = toComboPayload(name, priceValue, rows);
+    try {
+      if (editing) {
+        await update.mutateAsync({ id: editing._id, payload });
+      } else {
+        await create.mutateAsync(payload);
+      }
+      setFormOpen(false);
+      showToast({
+        variant: "success",
+        message: editing ? "Combo actualizado" : "Combo creado",
+      });
+    } catch (err) {
+      setFormError(getErrorMessage(err, "No se pudo guardar el combo."));
+    }
+  };
+
+  const confirmDeactivate = async () => {
+    if (!toDeactivate) return;
+    try {
+      await deactivate.mutateAsync(toDeactivate._id);
+      showToast({ variant: "success", message: "Combo desactivado" });
+    } catch (err) {
+      showToast({
+        variant: "error",
+        message: getErrorMessage(err, "No se pudo desactivar el combo."),
+      });
+    } finally {
+      setToDeactivate(null);
+    }
+  };
+
+  const componentsText = (combo: Combo) =>
+    combo.components
+      .map(
+        (c) =>
+          `${productNames.get(String(c.productId)) ?? c.name ?? "Producto"} x${c.quantity}`,
+      )
+      .join(" + ");
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-4 p-4">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold">Combos</h1>
+          <p className="text-xs text-default-400">
+            Cada venta de un combo descuenta el stock de sus productos.
+          </p>
+        </div>
+        <Button
+          color="primary"
+          size="sm"
+          startContent={<Plus size={16} />}
+          onPress={openCreate}
+        >
+          Nuevo combo
+        </Button>
+      </div>
+
+      {isLoading && (
+        <p className="text-sm text-default-400">Cargando combos…</p>
+      )}
+
+      {!isLoading && combos.length === 0 && (
+        <div className="flex flex-col items-center gap-2 py-16 text-center text-default-400">
+          <Boxes size={32} />
+          <p className="text-sm">Todavía no hay combos. Creá el primero.</p>
+        </div>
+      )}
+
+      <div className="space-y-2">
+        {combos.map((combo) => (
+          <div
+            key={combo._id}
+            className="flex items-center justify-between gap-3 rounded-xl bg-content2 px-4 py-3"
+          >
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">{combo.name}</p>
+              <p className="truncate text-xs text-default-400">
+                {componentsText(combo)}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="text-sm font-bold">
+                {formatCurrency(combo.price, currency)}
+              </span>
+              <Button
+                isIconOnly
+                size="sm"
+                variant="flat"
+                aria-label="Editar combo"
+                onPress={() => openEdit(combo)}
+              >
+                <Pencil size={14} />
+              </Button>
+              <Button
+                isIconOnly
+                size="sm"
+                variant="flat"
+                color="danger"
+                aria-label="Desactivar combo"
+                onPress={() => setToDeactivate(combo)}
+              >
+                <Trash2 size={14} />
+              </Button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <Modal
+        isOpen={formOpen}
+        placement="center"
+        onClose={() => setFormOpen(false)}
+      >
+        <ModalContent>
+          <ModalHeader className="text-base font-bold">
+            {editing ? "Editar combo" : "Nuevo combo"}
+          </ModalHeader>
+          <ModalBody className="space-y-3">
+            <label className="space-y-1 text-xs font-semibold text-default-500">
+              Nombre
+              <input
+                className={inputClass}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </label>
+            <label className="space-y-1 text-xs font-semibold text-default-500">
+              Precio de venta
+              <input
+                className={inputClass}
+                inputMode="decimal"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+              />
+            </label>
+
+            <p className="text-xs font-semibold text-default-500">Productos</p>
+            {rows.map((row, index) => (
+              <div key={index} className="flex items-center gap-2">
+                <select
+                  className={`${inputClass} flex-1`}
+                  value={row.productId}
+                  onChange={(e) =>
+                    updateRow(index, { productId: e.target.value })
+                  }
+                >
+                  <option value="">Elegí un producto</option>
+                  {activeProducts.map((product) => (
+                    <option
+                      key={String(product._id)}
+                      value={String(product._id)}
+                    >
+                      {product.name}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  className={`${inputClass} w-20`}
+                  type="number"
+                  min={1}
+                  aria-label="Cantidad"
+                  value={row.quantity}
+                  onChange={(e) =>
+                    updateRow(index, { quantity: Number(e.target.value) })
+                  }
+                />
+                {rows.length > 2 && (
+                  <Button
+                    isIconOnly
+                    size="sm"
+                    variant="light"
+                    aria-label="Quitar producto"
+                    onPress={() =>
+                      setRows((current) =>
+                        current.filter((_, i) => i !== index),
+                      )
+                    }
+                  >
+                    <Trash2 size={14} />
+                  </Button>
+                )}
+              </div>
+            ))}
+            <Button
+              size="sm"
+              variant="flat"
+              startContent={<Plus size={14} />}
+              onPress={() =>
+                setRows((current) => [
+                  ...current,
+                  { productId: "", quantity: 1 },
+                ])
+              }
+            >
+              Agregar producto
+            </Button>
+
+            {formError && <p className="text-sm text-danger">{formError}</p>}
+          </ModalBody>
+          <ModalFooter>
+            <Button variant="flat" onPress={() => setFormOpen(false)}>
+              Cancelar
+            </Button>
+            <Button
+              color="primary"
+              isLoading={create.isPending || update.isPending}
+              onPress={save}
+            >
+              Guardar
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+
+      <ConfirmModal
+        open={toDeactivate !== null}
+        title="Desactivar combo"
+        message={`¿Desactivar el combo ${toDeactivate?.name ?? ""}? Las ventas anteriores no cambian.`}
+        confirmLabel="Desactivar"
+        loading={deactivate.isPending}
+        onCancel={() => setToDeactivate(null)}
+        onConfirm={confirmDeactivate}
+      />
+    </div>
+  );
+}

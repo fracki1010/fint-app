@@ -20,6 +20,7 @@ import {
   ShoppingCart,
   CreditCard,
   ChefHat,
+  Boxes,
   Bell,
   Truck,
   UserCog,
@@ -127,6 +128,9 @@ export default function MobileLayout() {
           : []),
         ...(hasFeature("bill_of_materials")
           ? [{ path: "/recipes", label: "Lista de Materiales", icon: ChefHat }]
+          : []),
+        ...(hasFeature("combos")
+          ? [{ path: "/combos", label: "Combos", icon: Boxes }]
           : []),
       ];
 
