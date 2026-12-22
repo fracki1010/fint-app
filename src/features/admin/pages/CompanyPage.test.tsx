@@ -105,11 +105,11 @@ describe("CompanyPage", () => {
     });
   });
 
-  it("renders Edición estándar card and the complements section", () => {
+  it("renders App base card and the complements section", () => {
     render(<CompanyPage />, { wrapper: createWrapper() });
 
     expect(
-      screen.getAllByText("Edición estándar").length,
+      screen.getAllByText("App base").length,
     ).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("Complementos")).toBeTruthy();
     // Component shows only active complements; this fixture has none.

@@ -14,20 +14,6 @@ import {
 } from "@features/superadmin/hooks/useSuperAdmin";
 import SuperAdminLayout from "@features/superadmin/components/SuperAdminLayout";
 
-const planColors: Record<string, string> = {
-  app_base: "bg-default-200/50 text-default-500",
-  essential: "bg-default-200/50 text-default-500",
-  business: "bg-primary/15 text-primary",
-  enterprise: "bg-purple-500/15 text-purple-400",
-};
-
-const planLabels: Record<string, string> = {
-  app_base: "Edición estándar",
-  essential: "Essential",
-  business: "Business",
-  enterprise: "Enterprise",
-};
-
 export default function SuperAdminDashboard() {
   const { analytics, loading: analyticsLoading } = useSuperAdminAnalytics();
   const { tenants, loading: tenantsLoading } = useTenants({ limit: 5 });
@@ -43,7 +29,6 @@ export default function SuperAdminDashboard() {
   }
 
   const overview = analytics?.overview;
-  const plans = analytics?.plans || {};
   const revenue = analytics?.revenue;
 
   return (
@@ -148,44 +133,7 @@ export default function SuperAdminDashboard() {
           </div>
         </div>
 
-        {/* Plan Distribution & Recent Tenants */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {/* Plan Distribution */}
-          <div className="rounded-2xl border border-divider bg-content1 p-5">
-            <h2 className="text-lg font-bold text-foreground">
-              Distribución de Planes
-            </h2>
-            <div className="mt-4 space-y-3">
-              {Object.entries(plans).map(([plan, data]) => (
-                <div key={plan} className="flex items-center gap-3">
-                  <div
-                    className={`flex h-8 w-8 items-center justify-center rounded-lg ${planColors[plan] || "bg-default-200/50 text-default-500"}`}
-                  >
-                    <span className="text-xs font-bold">
-                      {planLabels[plan]?.[0] || "?"}
-                    </span>
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-semibold text-foreground">
-                        {planLabels[plan] || plan}
-                      </span>
-                      <span className="text-sm text-default-400">
-                        {data.count} ({data.percentage}%)
-                      </span>
-                    </div>
-                    <div className="mt-1 h-2 w-full rounded-full bg-content2">
-                      <div
-                        className={`h-2 rounded-full ${plan === "essential" || plan === "app_base" ? "bg-default-400" : plan === "business" ? "bg-primary" : "bg-purple-500"}`}
-                        style={{ width: `${data.percentage}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
+        <div className="grid grid-cols-1 gap-6">
           {/* Recent Tenants */}
           <div className="rounded-2xl border border-divider bg-content1 p-5">
             <div className="flex items-center justify-between">
@@ -212,9 +160,7 @@ export default function SuperAdminDashboard() {
                     className="flex items-center gap-3 rounded-xl border border-divider bg-content1/50 p-3 transition hover:border-primary/20 hover:bg-content2"
                     to={`/superadmin/tenants/${tenant._id}`}
                   >
-                    <div
-                      className={`flex h-9 w-9 items-center justify-center rounded-lg ${planColors[tenant.plan]}`}
-                    >
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-default-200/50 text-default-500">
                       <Building2 size={16} />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -222,7 +168,6 @@ export default function SuperAdminDashboard() {
                         {tenant.name}
                       </p>
                       <p className="text-xs text-default-400">
-                        {planLabels[tenant.plan]} •{" "}
                         {tenant.status === "active" ? "Activo" : tenant.status}
                       </p>
                     </div>

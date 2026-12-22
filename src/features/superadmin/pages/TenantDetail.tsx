@@ -27,20 +27,6 @@ import SuperAdminLayout from "@features/superadmin/components/SuperAdminLayout";
 import ComplementSelectorModal from "@features/superadmin/components/ComplementSelectorModal";
 import RecordPaymentDrawer from "@features/superadmin/components/RecordPaymentDrawer";
 
-const planLabels: Record<string, string> = {
-  app_base: "Edición estándar",
-  essential: "Essential",
-  business: "Business",
-  enterprise: "Enterprise",
-};
-
-const planColors: Record<string, string> = {
-  app_base: "bg-default-200/50 text-default-500 border-default-200/50",
-  essential: "bg-default-200/50 text-default-500 border-default-200/50",
-  business: "bg-primary/15 text-primary border-primary/20",
-  enterprise: "bg-purple-500/15 text-purple-400 border-purple-500/20",
-};
-
 const statusColors: Record<string, string> = {
   active: "bg-success/15 text-success",
   suspended: "bg-danger/15 text-danger",
@@ -348,36 +334,11 @@ export default function TenantDetail() {
 
         {/* Plan & Billing */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {/* Plan Info */}
+          {/* Limits */}
           <div className="rounded-2xl border border-divider bg-content1 p-6">
-            <h2 className="text-lg font-bold text-foreground">
-              Plan y Límites
-            </h2>
+            <h2 className="text-lg font-bold text-foreground">Límites</h2>
             {editing ? (
               <div className="mt-4 space-y-4">
-                <div>
-                  <label
-                    className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500"
-                    htmlFor="tenant-detail-349"
-                  >
-                    Plan
-                  </label>
-                  <select
-                    className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground focus:border-primary focus:outline-none"
-                    id="tenant-detail-349"
-                    value={editForm.plan}
-                    onChange={(e) =>
-                      setEditForm({ ...editForm, plan: e.target.value })
-                    }
-                  >
-                    <option value="app_base">
-                      Edición estándar ($200/mes)
-                    </option>
-                    <option value="essential">Essential ($2/mes)</option>
-                    <option value="business">Business ($3/mes)</option>
-                    <option value="enterprise">Enterprise ($8/mes)</option>
-                  </select>
-                </div>
                 <div>
                   <label
                     className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-default-500"
@@ -429,14 +390,6 @@ export default function TenantDetail() {
               </div>
             ) : (
               <div className="mt-4 space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-default-400">Plan actual</span>
-                  <span
-                    className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${planColors[tenant.plan]}`}
-                  >
-                    {planLabels[tenant.plan]}
-                  </span>
-                </div>
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-default-400">
                     Usuarios máximos
@@ -596,7 +549,7 @@ export default function TenantDetail() {
                   `Usuarios al ${usagePercentages.users}% del límite. `}
                 {usagePercentages.products >= 90 &&
                   `Productos al ${usagePercentages.products}% del límite. `}
-                Considerar upgrade de plan.
+                Considerar ampliar el límite.
               </p>
             </div>
           </div>

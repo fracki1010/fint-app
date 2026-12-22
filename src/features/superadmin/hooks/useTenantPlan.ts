@@ -83,7 +83,7 @@ export function useTenantPlan() {
     availableComplements:
       (data?.availableComplements as AvailableComplement[]) || [],
     loading: isLoading,
-    error: isError ? error?.message || "Error al cargar el plan" : null,
+    error: isError ? error?.message || "Error al cargar la empresa" : null,
   };
 }
 

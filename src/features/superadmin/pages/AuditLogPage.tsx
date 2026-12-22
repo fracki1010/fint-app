@@ -9,7 +9,7 @@ const ACTION_LABELS: Record<string, string> = {
   "tenant.updated": "Tenant Actualizado",
   "tenant.suspended": "Tenant Suspendido",
   "tenant.activated": "Tenant Activado",
-  "tenant.plan_changed": "Plan Cambiado",
+  "tenant.plan_changed": "Complementos Cambiados",
 };
 
 const ACTION_COLORS: Record<string, string> = {
@@ -112,7 +112,9 @@ export default function AuditLogPage() {
                   <option value="tenant.updated">Actualizado</option>
                   <option value="tenant.suspended">Suspendido</option>
                   <option value="tenant.activated">Activado</option>
-                  <option value="tenant.plan_changed">Plan Cambiado</option>
+                  <option value="tenant.plan_changed">
+                    Complementos Cambiados
+                  </option>
                 </select>
               </div>
               <div>

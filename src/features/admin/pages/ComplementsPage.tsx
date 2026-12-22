@@ -77,14 +77,14 @@ export default function ComplementsPage() {
             <ArrowLeft size={16} />
           </button>
           <div>
-            <p className="section-kicker">Tu plan</p>
+            <p className="section-kicker">Tu empresa</p>
             <h1 className="text-xl font-bold text-foreground">
               Complementos disponibles
             </h1>
           </div>
         </div>
 
-        {/* Edición estándar Card */}
+        {/* App base Card */}
         <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5">
           <div className="flex items-start gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary">
@@ -92,15 +92,13 @@ export default function ComplementsPage() {
             </div>
             <div className="flex-1">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold text-foreground">
-                  Edición estándar
-                </h2>
+                <h2 className="text-lg font-bold text-foreground">App base</h2>
                 <span className="text-lg font-bold text-primary">
                   {fmtArs(catalog?.appBasePrice || APP_BASE.price)}/mes
                 </span>
               </div>
               <p className="mt-1 text-sm text-default-500">
-                Incluido en todos los planes. Todo lo esencial para arrancar y
+                Incluido en todas las empresas. Todo lo esencial para arrancar y
                 operar tu negocio.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">

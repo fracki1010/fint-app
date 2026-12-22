@@ -134,11 +134,9 @@ export default function PricingPage() {
               <DollarSign size={22} />
             </div>
             <div className="flex-1">
-              <h2 className="text-lg font-bold text-foreground">
-                Edición estándar
-              </h2>
+              <h2 className="text-lg font-bold text-foreground">App base</h2>
               <p className="text-sm text-default-500">
-                Precio base mensual incluido en todos los planes
+                Precio base mensual, incluido en todas las empresas
               </p>
             </div>
             <div className="flex items-center gap-2">

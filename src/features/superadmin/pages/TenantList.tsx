@@ -12,13 +12,6 @@ const planColors: Record<string, string> = {
   enterprise: "bg-purple-500/15 text-purple-400 border-purple-500/20",
 };
 
-const planLabels: Record<string, string> = {
-  app_base: "Edición estándar",
-  essential: "Essential",
-  business: "Business",
-  enterprise: "Enterprise",
-};
-
 const statusColors: Record<string, string> = {
   active: "bg-success/15 text-success",
   suspended: "bg-danger/15 text-danger",
@@ -27,14 +20,12 @@ const statusColors: Record<string, string> = {
 
 export default function TenantList() {
   const [search, setSearch] = useState("");
-  const [planFilter, setPlanFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("active");
   const [page, setPage] = useState(1);
 
   const { tenants, pagination, loading } = useTenants({
     page,
     limit: 20,
-    plan: planFilter || undefined,
     status: statusFilter || undefined,
     search: search || undefined,
   });
@@ -85,18 +76,6 @@ export default function TenantList() {
 
           <select
             className="rounded-xl border border-divider bg-content1 px-3 py-2 text-sm text-foreground focus:outline-none"
-            value={planFilter}
-            onChange={(e) => setPlanFilter(e.target.value)}
-          >
-            <option value="">Todos los planes</option>
-            <option value="app_base">Edición estándar</option>
-            <option value="essential">Essential</option>
-            <option value="business">Business</option>
-            <option value="enterprise">Enterprise</option>
-          </select>
-
-          <select
-            className="rounded-xl border border-divider bg-content1 px-3 py-2 text-sm text-foreground focus:outline-none"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -118,7 +97,7 @@ export default function TenantList() {
                 No hay tenants
               </p>
               <p className="text-sm text-default-500">
-                {search || planFilter || statusFilter
+                {search || statusFilter
                   ? "Prueba con otros filtros"
                   : "Crea tu primer tenant"}
               </p>
@@ -131,9 +110,6 @@ export default function TenantList() {
                     <tr className="border-b border-divider text-left">
                       <th className="px-5 py-3 text-xs font-bold uppercase tracking-widest text-default-500">
                         Tenant
-                      </th>
-                      <th className="hidden sm:table-cell px-5 py-3 text-xs font-bold uppercase tracking-widest text-default-500">
-                        Plan
                       </th>
                       <th className="px-5 py-3 text-xs font-bold uppercase tracking-widest text-default-500">
                         Estado
@@ -173,13 +149,6 @@ export default function TenantList() {
                               )}
                             </div>
                           </div>
-                        </td>
-                        <td className="hidden sm:table-cell px-5 py-4">
-                          <span
-                            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${planColors[tenant.plan]?.split(" ")[0] || "bg-default-200/50"} ${planColors[tenant.plan]?.split(" ")[1] || "text-default-500"}`}
-                          >
-                            {planLabels[tenant.plan] || tenant.plan}
-                          </span>
                         </td>
                         <td className="px-5 py-4">
                           <span

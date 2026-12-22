@@ -33,13 +33,13 @@ describe("UpgradeRequired", () => {
 
     expect(screen.getByText("Función no disponible")).toBeTruthy();
     expect(
-      screen.getByText("Gestión de Equipo no está incluida en tu plan actual."),
+      screen.getByText("Gestión de Equipo no está activa en tu empresa."),
     ).toBeTruthy();
     expect(screen.getByText("Team 10")).toBeTruthy();
     expect(screen.getByText(/Activar Team 10/)).toBeTruthy();
   });
 
-  it("shows Edición estándar CTA for feature included in Edición estándar", () => {
+  it("shows App base CTA for feature included in the app base", () => {
     (usePlanFeatures as any).mockReturnValue({
       plan: "app_base",
       features: [
@@ -53,8 +53,8 @@ describe("UpgradeRequired", () => {
 
     render(<UpgradeRequired feature="quotes" />);
 
-    expect(screen.getByText("Disponible en Edición estándar")).toBeTruthy();
-    expect(screen.getByText("Edición estándar")).toBeTruthy();
+    expect(screen.getByText("Disponible en la app base")).toBeTruthy();
+    expect(screen.getByText("App base")).toBeTruthy();
     expect(screen.getByText(/Ver complementos/)).toBeTruthy();
   });
 

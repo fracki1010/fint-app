@@ -235,7 +235,7 @@ export default function CompanyPage() {
               <h2 className="text-lg font-bold text-foreground">Suscripción</h2>
               {plan && (
                 <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
-                  Edición estándar
+                  App base
                 </span>
               )}
             </div>
@@ -247,8 +247,8 @@ export default function CompanyPage() {
             <div className="rounded-2xl border border-danger/20 bg-danger/10 p-4 text-center">
               <p className="text-sm text-danger">{planError}</p>
               <p className="mt-1 text-xs text-default-500">
-                No se pudieron cargar los datos del plan. Intentá recargar la
-                página.
+                No se pudieron cargar los datos de la empresa. Intentá recargar
+                la página.
               </p>
             </div>
           ) : !plan ? (
@@ -278,7 +278,7 @@ export default function CompanyPage() {
                 />
               </div>
 
-              {/* Edición estándar Card */}
+              {/* App base Card */}
               <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -287,9 +287,11 @@ export default function CompanyPage() {
                     </div>
                     <div>
                       <p className="text-lg font-bold text-foreground">
-                        Edición estándar
+                        App base
                       </p>
-                      <p className="text-sm text-default-400">Tu plan actual</p>
+                      <p className="text-sm text-default-400">
+                        Incluida en tu empresa
+                      </p>
                     </div>
                   </div>
                   <span className="text-lg font-bold text-primary">

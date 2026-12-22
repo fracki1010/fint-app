@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Lock, ArrowLeft, Zap, Check } from "lucide-react";
-import { usePlanFeatures, Feature } from "@shared/hooks/usePlanFeatures";
+import { Feature } from "@shared/hooks/usePlanFeatures";
 import { COMPLEMENTS } from "@shared/config/complementConfig";
 
 const FEATURE_LABELS: Record<Feature, string> = {
@@ -27,7 +27,7 @@ const FEATURE_LABELS: Record<Feature, string> = {
 
 /**
  * Map features to the complement ID that provides them.
- * Some features are part of Edición estándar and don't need a complement.
+ * Some features are part of the app base and don't need a complement.
  */
 const FEATURE_TO_COMPLEMENT: Partial<Record<Feature, string>> = {
   financial_center: "financiero",
@@ -46,7 +46,6 @@ interface UpgradeRequiredProps {
 
 export default function UpgradeRequired({ feature }: UpgradeRequiredProps) {
   const navigate = useNavigate();
-  const { plan: currentPlan } = usePlanFeatures();
 
   const complementId = FEATURE_TO_COMPLEMENT[feature];
   const complementName = complementId
@@ -66,19 +65,8 @@ export default function UpgradeRequired({ feature }: UpgradeRequiredProps) {
           Función no disponible
         </h1>
         <p className="mt-2 text-sm text-default-500">
-          {FEATURE_LABELS[feature] || feature} no está incluida en tu plan
-          actual.
+          {FEATURE_LABELS[feature] || feature} no está activa en tu empresa.
         </p>
-
-        {/* Current plan */}
-        <div className="mt-6 rounded-2xl border border-default-200 bg-default-50/50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wider text-default-400">
-            Tu plan actual
-          </p>
-          <p className="mt-1 text-lg font-bold capitalize text-foreground">
-            {currentPlan || "Edición estándar"}
-          </p>
-        </div>
 
         {/* Complement CTA */}
         {complementName ? (
@@ -96,13 +84,13 @@ export default function UpgradeRequired({ feature }: UpgradeRequiredProps) {
         ) : (
           <div className="mt-4 rounded-2xl border border-primary/20 bg-primary/5 p-4">
             <p className="text-xs font-bold uppercase tracking-wider text-primary/70">
-              Disponible en Edición estándar
+              Disponible en la app base
             </p>
             <div className="mt-2 flex items-center justify-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/15">
                 <Zap className="text-primary" size={16} />
               </div>
-              <p className="text-lg font-bold text-primary">Edición estándar</p>
+              <p className="text-lg font-bold text-primary">App base</p>
             </div>
           </div>
         )}
