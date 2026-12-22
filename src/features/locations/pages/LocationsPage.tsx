@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { usePermissions } from "@features/auth/hooks/usePermissions";
+import { usePlanFeatures } from "@shared/hooks/usePlanFeatures";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { useProducts } from "@features/products/hooks/useProducts";
 import {
@@ -162,6 +163,9 @@ export default function LocationsPage() {
   const { showToast } = useAppToast();
   const { can } = usePermissions();
   const isAdmin = can.manageSettings;
+  // With Proveedores y Compras, stock enters only through purchases (the API refuses manual loads).
+  const { hasFeature } = usePlanFeatures();
+  const purchasesOwnStock = hasFeature("supplier_account");
 
   const [drawer, setDrawer] = useState<ActionKind | null>(null);
   const [result, setResult] = useState<ResultState | null>(null);
@@ -340,6 +344,17 @@ export default function LocationsPage() {
         </div>
       </div>
 
+      {purchasesOwnStock && (
+        <div
+          className="rounded-2xl border border-warning/40 bg-warning/10 p-4 text-sm text-foreground"
+          role="status"
+        >
+          El stock entra solo por compras, porque tenés activo el complemento
+          Proveedores y Compras. La carga manual de stock está deshabilitada:
+          cargalo desde Órdenes de Compra.
+        </div>
+      )}
+
       {/* Actions: each opens a full-height drawer with its form */}
       {isAdmin && (
         <div className="grid gap-3 sm:grid-cols-3">
@@ -353,16 +368,18 @@ export default function LocationsPage() {
               Crear lugar
             </span>
           </button>
-          <button
-            className="flex items-center gap-3 rounded-2xl border border-default-200 bg-content1 p-4 text-left transition hover:border-primary/40 hover:bg-primary/5"
-            type="button"
-            onClick={() => setDrawer("load")}
-          >
-            <Package className="text-primary" size={18} />
-            <span className="text-sm font-bold text-foreground">
-              Cargar stock
-            </span>
-          </button>
+          {!purchasesOwnStock && (
+            <button
+              className="flex items-center gap-3 rounded-2xl border border-default-200 bg-content1 p-4 text-left transition hover:border-primary/40 hover:bg-primary/5"
+              type="button"
+              onClick={() => setDrawer("load")}
+            >
+              <Package className="text-primary" size={18} />
+              <span className="text-sm font-bold text-foreground">
+                Cargar stock
+              </span>
+            </button>
+          )}
           <button
             className="flex items-center gap-3 rounded-2xl border border-default-200 bg-content1 p-4 text-left transition hover:border-primary/40 hover:bg-primary/5"
             type="button"
@@ -452,7 +469,7 @@ export default function LocationsPage() {
         </ActionDrawer>
       )}
 
-      {isAdmin && drawer === "load" && (
+      {isAdmin && !purchasesOwnStock && drawer === "load" && (
         <ActionDrawer
           busy={loadStock.isPending}
           busyText="Cargando stock..."
