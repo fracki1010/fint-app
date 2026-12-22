@@ -77,30 +77,28 @@ export default function MobileLayout() {
     : [{ path: "/", label: "Inicio", icon: LayoutGrid }];
 
   // ── Accordion groups for mobile drawer ──
-  const comprasNav = isSucursal
-    ? []
-    : [
-        { path: "/purchases", label: "Órdenes de Compra", icon: ShoppingCart },
-        { path: "/suppliers", label: "Proveedores", icon: Truck },
-        ...(hasFeature("supplier_account")
-          ? [
-              {
-                path: "/supplier-account",
-                label: "Cta. Proveedores",
-                icon: Building2,
-              },
-            ]
-          : []),
-        ...(hasFeature("supplier_account")
-          ? [
-              {
-                path: "/supplier-payments",
-                label: "Órdenes de Pago",
-                icon: DollarSign,
-              },
-            ]
-          : []),
-      ];
+  // The API gates /purchases, /suppliers and payment orders behind supplier_account.
+  const comprasNav =
+    isSucursal || !hasFeature("supplier_account")
+      ? []
+      : [
+          {
+            path: "/purchases",
+            label: "Órdenes de Compra",
+            icon: ShoppingCart,
+          },
+          { path: "/suppliers", label: "Proveedores", icon: Truck },
+          {
+            path: "/supplier-account",
+            label: "Cta. Proveedores",
+            icon: Building2,
+          },
+          {
+            path: "/supplier-payments",
+            label: "Órdenes de Pago",
+            icon: DollarSign,
+          },
+        ];
 
   const ventasNav = isSucursal
     ? []
@@ -293,15 +291,17 @@ export default function MobileLayout() {
             label="Operación"
             navigate={navigate}
           />
-          <NavSection
-            accordion
-            defaultOpen={false}
-            icon={ShoppingCart}
-            isActive={isActive}
-            items={comprasNav}
-            label="Compras"
-            navigate={navigate}
-          />
+          {comprasNav.length > 0 && (
+            <NavSection
+              accordion
+              defaultOpen={false}
+              icon={ShoppingCart}
+              isActive={isActive}
+              items={comprasNav}
+              label="Compras"
+              navigate={navigate}
+            />
+          )}
           <NavSection
             accordion
             defaultOpen={false}
@@ -655,16 +655,18 @@ export default function MobileLayout() {
             navigate={handleDrawerNav}
             variant="mobile"
           />
-          <NavSection
-            accordion
-            defaultOpen={false}
-            icon={ShoppingCart}
-            isActive={isActive}
-            items={comprasNav}
-            label="Compras"
-            navigate={handleDrawerNav}
-            variant="mobile"
-          />
+          {comprasNav.length > 0 && (
+            <NavSection
+              accordion
+              defaultOpen={false}
+              icon={ShoppingCart}
+              isActive={isActive}
+              items={comprasNav}
+              label="Compras"
+              navigate={handleDrawerNav}
+              variant="mobile"
+            />
+          )}
           <NavSection
             accordion
             defaultOpen={false}

@@ -63,8 +63,20 @@ function setupMocks(enabledFeatures: string[], canViewFinancial = true) {
 }
 
 describe("MobileLayout — plan gating", () => {
-  it("shows Compras in the base plan, without any complement", () => {
+  it("hides Compras when the plan does not include supplier_account", () => {
     setupMocks([]);
+
+    render(
+      <MemoryRouter>
+        <MobileLayout />
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryAllByText("Compras")).toHaveLength(0);
+  });
+
+  it("shows Compras only when the plan includes supplier_account", () => {
+    setupMocks(["supplier_account"]);
 
     render(
       <MemoryRouter>
