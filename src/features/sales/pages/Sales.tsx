@@ -377,7 +377,8 @@ export default function SalesPage() {
             ) : (
               <>
                 <button
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-divider/30 text-default-500 transition active:scale-90"
+                  aria-label="Importar ventas"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-divider/30 text-default-500 transition active:scale-90"
                   title="Importar"
                   onClick={() => setIsImportModalOpen(true)}
                 >
@@ -385,7 +386,8 @@ export default function SalesPage() {
                 </button>
                 {!isSucursal && (
                   <button
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-divider/30 text-default-500 transition active:scale-90"
+                    aria-label="Exportar ventas"
+                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-divider/30 text-default-500 transition active:scale-90"
                     title="Exportar"
                     onClick={exportToCsv}
                   >

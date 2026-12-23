@@ -39,7 +39,7 @@ const KIND_LABELS: Record<LocationKind, string> = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-divider bg-background px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none";
+  "min-h-11 w-full rounded-xl border border-divider bg-background px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none";
 
 const submitClass =
   "w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50";
@@ -382,6 +382,7 @@ export default function LocationsPage() {
               onChange={(e) => setNewName(e.target.value)}
             />
             <select
+              aria-label="Tipo de lugar"
               className={inputClass}
               value={newKind}
               onChange={(e) => setNewKind(e.target.value as LocationKind)}
@@ -416,6 +417,7 @@ export default function LocationsPage() {
           <form className="space-y-3" onSubmit={handleLoad}>
             <select
               required
+              aria-label="Depósito"
               className={inputClass}
               value={loadDepositId}
               onChange={(e) => setLoadDepositId(e.target.value)}
@@ -469,6 +471,7 @@ export default function LocationsPage() {
           <form className="space-y-3" onSubmit={handleTransfer}>
             <select
               required
+              aria-label="Lugar de origen"
               className={inputClass}
               value={fromId}
               onChange={(e) => {
@@ -488,6 +491,7 @@ export default function LocationsPage() {
             </select>
             <select
               required
+              aria-label="Lugar de destino"
               className={inputClass}
               value={toId}
               onChange={(e) => setToId(e.target.value)}

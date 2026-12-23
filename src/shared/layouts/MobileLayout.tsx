@@ -601,7 +601,7 @@ export default function MobileLayout() {
 
       {/* Drawer panel — Material3 Navigation Drawer */}
       <div
-        className={`fixed left-0 top-0 z-[70] h-dvh touch-pan-y overscroll-y-contain bg-content1 safe-left lg:hidden ${
+        className={`fixed left-0 top-0 z-[70] h-dvh touch-pan-y overflow-x-hidden overscroll-y-contain bg-content1 safe-left lg:hidden ${
           drawer.isDragging
             ? "transition-none"
             : "transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
@@ -647,7 +647,7 @@ export default function MobileLayout() {
         <div className="mx-5 h-px bg-divider/10" />
 
         {/* Nav sections — Material3 list style */}
-        <nav className="flex-1 overflow-y-auto px-3 py-2 space-y-0.5 scrollbar-sidebar">
+        <nav className="flex-1 overflow-x-hidden overflow-y-auto px-3 py-2 space-y-0.5 scrollbar-sidebar">
           <NavSection
             isActive={isActive}
             items={operationNav}
@@ -919,7 +919,7 @@ function NavSection({
   }
 
   // ── Accordion ──
-  const headerActive = hasActive || open;
+  const headerActive = hasActive;
   const headerBg = isMobile
     ? "bg-amber-500/15 text-primary"
     : "bg-primary/10 text-primary";

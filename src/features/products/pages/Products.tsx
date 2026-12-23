@@ -790,6 +790,7 @@ export default function ProductsPage() {
             })}
 
             {/* Pagination for all screen sizes */}
+            {totalPages > 1 && (
             <div className="flex items-center justify-center gap-3 py-3">
               <button
                 className="rounded-xl border border-divider/30 px-4 py-2 text-xs font-bold text-default-500 hover:bg-content2/60 disabled:opacity-30 disabled:cursor-not-allowed transition"
@@ -809,6 +810,7 @@ export default function ProductsPage() {
                 Siguiente
               </button>
             </div>
+            )}
           </>
         ) : (
           <div className="py-16 text-center text-default-400">

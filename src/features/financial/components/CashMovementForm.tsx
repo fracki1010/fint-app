@@ -189,11 +189,11 @@ export default function CashMovementForm({
 
       {/* Footer */}
       <div className="mt-6 flex gap-3 border-t border-divider/10 pt-4">
-        <Button className="flex-1" variant="flat" onPress={onClose}>
+        <Button className="min-h-11 flex-1" variant="flat" onPress={onClose}>
           Cancelar
         </Button>
         <Button
-          className="flex-1"
+          className="min-h-11 flex-1"
           color={type === "expense" ? "danger" : "success"}
           isDisabled={!category || !amount || Number(amount) <= 0}
           isLoading={submitting}

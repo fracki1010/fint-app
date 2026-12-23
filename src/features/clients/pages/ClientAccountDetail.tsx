@@ -33,6 +33,14 @@ import { ClientAccountEntry, ClientEntryType } from "@shared/types";
 import { CreditLimitAlert } from "@features/clients/components/CreditLimitAlert";
 import { AgingChart } from "@features/clients/components/AgingChart";
 
+const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  cash: "Efectivo",
+  card: "Tarjeta",
+  transfer: "Transferencia",
+  check: "Cheque",
+  other: "Otro",
+};
+
 // Export utilities (inline to avoid import issues)
 const ENTRY_TYPE_LABELS_EXPORT: Record<ClientEntryType, string> = {
   CHARGE: "Cargo",
@@ -780,7 +788,10 @@ export default function ClientAccountDetailPage() {
                         {entry.paymentMethod && (
                           <>
                             <span>·</span>
-                            <span>{entry.paymentMethod}</span>
+                            <span>
+                              {PAYMENT_METHOD_LABELS[entry.paymentMethod] ??
+                                entry.paymentMethod}
+                            </span>
                           </>
                         )}
                         {entry.reference && (

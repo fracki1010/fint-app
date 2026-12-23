@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Archive,
   ArrowDownLeft,
+  ArrowLeft,
   ArrowUpRight,
   Box,
   DollarSign,
@@ -158,10 +159,11 @@ export function ProductDetailPanel({
       <div className="page-header flex items-center gap-3">
         {!isDesktop && (
           <button
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-default-400 transition hover:text-foreground"
+            aria-label="Volver a artículos"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-default-400 transition hover:text-foreground"
             onClick={() => navigate("/products")}
           >
-            <ArrowUpRight className="rotate-180" size={16} />
+            <ArrowLeft size={18} />
           </button>
         )}
         <div className="min-w-0 flex-1">

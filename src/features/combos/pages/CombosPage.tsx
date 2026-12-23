@@ -361,7 +361,7 @@ export default function CombosPage() {
                   {rows.length > 2 && (
                     <Button
                       isIconOnly
-                      className="ml-auto"
+                      className="ml-auto min-h-11 min-w-11"
                       size="sm"
                       variant="light"
                       aria-label="Quitar producto"
