@@ -13,6 +13,10 @@ import {
   validateComboForm,
 } from "@features/combos/utils/comboForm";
 import { formatCurrency } from "@shared/utils/currency";
+import {
+  COMBO_SUGGESTED_DISCOUNT,
+  comboPricing,
+} from "@features/combos/utils/comboPricing";
 import { getErrorMessage } from "@shared/utils/errors";
 import type { Combo } from "@shared/types";
 
@@ -41,6 +45,11 @@ export default function CombosPage() {
     [products],
   );
 
+  const productPrices = useMemo(
+    () => new Map(products.map((p) => [String(p._id), p.price])),
+    [products],
+  );
+
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Combo | null>(null);
   const [name, setName] = useState("");
@@ -48,6 +57,11 @@ export default function CombosPage() {
   const [rows, setRows] = useState<ComboFormRow[]>(blankRows);
   const [formError, setFormError] = useState<string | null>(null);
   const [toDeactivate, setToDeactivate] = useState<Combo | null>(null);
+
+  const pricing = useMemo(
+    () => comboPricing(rows, (id) => productPrices.get(id), Number(price)),
+    [rows, price, productPrices],
+  );
 
   const closeForm = () => setFormOpen(false);
 
@@ -252,6 +266,11 @@ export default function CombosPage() {
                     </option>
                   ))}
                 </select>
+                <p className="text-xs text-default-500">
+                  {productPrices.has(row.productId)
+                    ? `Precio ${formatCurrency(productPrices.get(row.productId) ?? 0, currency)} × ${row.quantity} = ${formatCurrency((productPrices.get(row.productId) ?? 0) * row.quantity, currency)}`
+                    : "Elegí un producto para ver su precio"}
+                </p>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-default-500">
                     Cantidad
@@ -300,6 +319,49 @@ export default function CombosPage() {
             </Button>
 
             {formError && <p className="text-sm text-danger">{formError}</p>}
+            <div className="space-y-2 rounded-xl bg-content2/60 p-3 text-sm">
+              <div className="flex justify-between text-default-500">
+                <span>Por separado</span>
+                <span>{formatCurrency(pricing.separateTotal, currency)}</span>
+              </div>
+              <div className="flex justify-between text-default-500">
+                <span>
+                  {pricing.savings < 0 ? "Sobreprecio" : "Ahorro del cliente"}
+                </span>
+                <span>
+                  {formatCurrency(Math.abs(pricing.savings), currency)} (
+                  {Math.round(Math.abs(pricing.savingsRatio) * 100)}%)
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-default-500">
+                  Precio sugerido ({Math.round(COMBO_SUGGESTED_DISCOUNT * 100)}%
+                  menos)
+                </span>
+                <span className="flex items-center gap-2 font-semibold">
+                  {formatCurrency(pricing.suggestedPrice, currency)}
+                  <Button
+                    size="sm"
+                    type="button"
+                    variant="flat"
+                    isDisabled={pricing.suggestedPrice <= 0}
+                    onPress={() => setPrice(String(pricing.suggestedPrice))}
+                  >
+                    Usar
+                  </Button>
+                </span>
+              </div>
+              {pricing.hint === "overpriced" && (
+                <p className="text-xs text-warning">
+                  El combo cuesta más que comprar los productos por separado.
+                </p>
+              )}
+              {pricing.hint === "small-savings" && (
+                <p className="text-xs text-warning">
+                  El descuento es muy chico: el cliente casi no lo va a notar.
+                </p>
+              )}
+            </div>
             <div className="flex gap-2 pt-2">
               <Button className="flex-1" variant="flat" onPress={closeForm}>
                 Cancelar

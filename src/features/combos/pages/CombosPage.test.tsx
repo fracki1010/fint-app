@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
+import { formatCurrency } from "@shared/utils/currency";
 import { fireEvent, render, screen } from "@testing-library/react";
 
 vi.mock("@features/combos/hooks/useCombos", () => ({
@@ -11,8 +12,13 @@ vi.mock("@features/combos/hooks/useCombos", () => ({
   }),
 }));
 
+const mockProducts = vi.hoisted(() => [
+  { _id: "a", name: "Hamburguesa", price: 100, isActive: true },
+  { _id: "b", name: "Papas", price: 50, isActive: true },
+]);
+
 vi.mock("@features/products/hooks/useProducts", () => ({
-  useProducts: () => ({ products: [] }),
+  useProducts: () => ({ products: mockProducts }),
 }));
 
 vi.mock("@features/settings/hooks/useSettings", () => ({
@@ -36,6 +42,37 @@ describe("CombosPage create form", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
 
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("shows the separate total, savings and a usable suggested price", () => {
+    render(<CombosPage />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Nuevo combo/ }));
+
+    const [first, second] = screen.getAllByLabelText(/^Producto \d$/);
+    fireEvent.change(first, { target: { value: "a" } });
+    fireEvent.change(second, { target: { value: "b" } });
+    fireEvent.change(screen.getByLabelText("Cantidad del producto 2"), {
+      target: { value: "2" },
+    });
+
+    const text = () => document.body.textContent ?? "";
+    expect(text()).toContain("Por separado" + formatCurrency(200, "ARS"));
+    expect(text()).toContain(
+      "Precio " +
+        formatCurrency(100, "ARS") +
+        " × 1 = " +
+        formatCurrency(100, "ARS"),
+    );
+
+    const priceInput = screen.getByLabelText(
+      /Precio de venta/,
+    ) as HTMLInputElement;
+    fireEvent.change(priceInput, { target: { value: "150" } });
+    expect(text()).toContain(formatCurrency(50, "ARS") + " (25%)");
+
+    fireEvent.click(screen.getByRole("button", { name: "Usar" }));
+    expect(priceInput.value).toBe("180");
   });
 
   it("lays out each product row with a full-width select and a fixed-width quantity", () => {
