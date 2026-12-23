@@ -27,6 +27,7 @@ import {
   useReceivables,
 } from "@features/dashboard/hooks/useDashboard";
 import { useSettings } from "@features/settings/hooks/useSettings";
+import { usePlanFeatures } from "@shared/hooks/usePlanFeatures";
 import { formatCompactCurrency } from "@shared/utils/currency";
 import { BarChart } from "@shared/components/Charts";
 import SummaryCards from "@features/dashboard/components/SummaryCards";
@@ -42,6 +43,8 @@ export default function DashboardPage() {
   const { sales: dailySales, loading: dailyLoading } = useDailySales(7);
   const { receivables, loading: receivablesLoading } = useReceivables();
   const { settings } = useSettings();
+  const { hasFeature } = usePlanFeatures();
+  const hasPurchases = hasFeature("supplier_account");
   const currency = settings?.currency || "USD";
 
   const activityFeed = useMemo(() => {
@@ -602,92 +605,100 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* Cuentas por pagar */}
-          <div className="app-panel rounded-[28px] p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="section-kicker">Cuentas por Pagar</h2>
-              <Link
-                className="text-xs font-semibold text-primary"
-                to="/supplier-account"
-              >
-                Ver proveedores
-              </Link>
-            </div>
-            <div className="flex flex-col items-center justify-center py-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-danger/10">
-                <CreditCard className="text-danger" size={28} />
+          {hasPurchases && (
+            <>
+              {/* Cuentas por pagar */}
+              <div className="app-panel rounded-[28px] p-5">
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="section-kicker">Cuentas por Pagar</h2>
+                  <Link
+                    className="text-xs font-semibold text-primary"
+                    to="/supplier-account"
+                  >
+                    Ver proveedores
+                  </Link>
+                </div>
+                <div className="flex flex-col items-center justify-center py-4">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-danger/10">
+                    <CreditCard className="text-danger" size={28} />
+                  </div>
+                  <p className="mt-3 text-2xl font-bold text-foreground">
+                    {formatCompactCurrency(
+                      dashboard.purchasing.totalPayables,
+                      currency,
+                    )}
+                  </p>
+                  <p className="mt-1 text-xs text-default-500">
+                    {dashboard.purchasing.totalPayables > 0
+                      ? "Saldo deudor con proveedores"
+                      : "Sin deudas pendientes"}
+                  </p>
+                </div>
               </div>
-              <p className="mt-3 text-2xl font-bold text-foreground">
-                {formatCompactCurrency(
-                  dashboard.purchasing.totalPayables,
-                  currency,
-                )}
-              </p>
-              <p className="mt-1 text-xs text-default-500">
-                {dashboard.purchasing.totalPayables > 0
-                  ? "Saldo deudor con proveedores"
-                  : "Sin deudas pendientes"}
-              </p>
-            </div>
-          </div>
 
-          {/* Ultima compra recibida */}
-          <div className="app-panel rounded-[28px] p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="section-kicker">Ultima Compra Recibida</h2>
-              <Link
-                className="text-xs font-semibold text-primary"
-                to="/purchases"
-              >
-                Ver compras
-              </Link>
-            </div>
-            {dashboard.purchasing.lastReceivedPurchase ? (
-              <div className="space-y-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-                    <ShoppingBag className="text-primary" size={20} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-foreground">
-                      {dashboard.purchasing.lastReceivedPurchase.supplierName ||
-                        "Proveedor"}
-                    </p>
-                    <p className="text-xs text-default-500">
-                      {dashboard.purchasing.lastReceivedPurchase.itemCount ?? 0}{" "}
-                      items
-                    </p>
-                  </div>
+              {/* Ultima compra recibida */}
+              <div className="app-panel rounded-[28px] p-5">
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="section-kicker">Ultima Compra Recibida</h2>
+                  <Link
+                    className="text-xs font-semibold text-primary"
+                    to="/purchases"
+                  >
+                    Ver compras
+                  </Link>
                 </div>
-                <div className="rounded-xl bg-content2/55 px-4 py-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-default-500">Total</span>
-                    <span className="text-sm font-bold text-foreground">
-                      {formatCompactCurrency(
-                        dashboard.purchasing.lastReceivedPurchase.total ?? 0,
-                        currency,
-                      )}
-                    </span>
+                {dashboard.purchasing.lastReceivedPurchase ? (
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+                        <ShoppingBag className="text-primary" size={20} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-foreground">
+                          {dashboard.purchasing.lastReceivedPurchase
+                            .supplierName || "Proveedor"}
+                        </p>
+                        <p className="text-xs text-default-500">
+                          {dashboard.purchasing.lastReceivedPurchase
+                            .itemCount ?? 0}{" "}
+                          items
+                        </p>
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-content2/55 px-4 py-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-default-500">Total</span>
+                        <span className="text-sm font-bold text-foreground">
+                          {formatCompactCurrency(
+                            dashboard.purchasing.lastReceivedPurchase.total ??
+                              0,
+                            currency,
+                          )}
+                        </span>
+                      </div>
+                      <div className="mt-1 flex items-center justify-between">
+                        <span className="text-xs text-default-500">
+                          Recibida
+                        </span>
+                        <span className="text-xs text-default-400">
+                          {dashboard.purchasing.lastReceivedPurchase.receivedAt
+                            ? new Date(
+                                dashboard.purchasing.lastReceivedPurchase.receivedAt,
+                              ).toLocaleDateString("es-AR")
+                            : "-"}
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="mt-1 flex items-center justify-between">
-                    <span className="text-xs text-default-500">Recibida</span>
-                    <span className="text-xs text-default-400">
-                      {dashboard.purchasing.lastReceivedPurchase.receivedAt
-                        ? new Date(
-                            dashboard.purchasing.lastReceivedPurchase.receivedAt,
-                          ).toLocaleDateString("es-AR")
-                        : "-"}
-                    </span>
+                ) : (
+                  <div className="flex flex-col items-center justify-center py-6 text-default-500">
+                    <Package className="mb-2 opacity-40" size={32} />
+                    <p className="text-sm">No hay compras recibidas aun</p>
                   </div>
-                </div>
+                )}
               </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center py-6 text-default-500">
-                <Package className="mb-2 opacity-40" size={32} />
-                <p className="text-sm">No hay compras recibidas aun</p>
-              </div>
-            )}
-          </div>
+            </>
+          )}
         </section>
 
         {/* ── Metricas Opcionales ──────────────────────────────────────── */}
