@@ -393,7 +393,7 @@ export default function ClientAccountDetailPage() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
+    <div className="flex min-h-dvh flex-col bg-background pb-44 lg:pb-0">
       {/* Header */}
       <div className="sticky top-0 z-20 border-b border-white/10 bg-background/80 backdrop-blur-xl px-4 py-4 lg:px-6">
         <div className="flex items-center gap-3">

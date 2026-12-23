@@ -214,6 +214,17 @@ body {
   box-shadow: 0 18px 40px rgb(var(--warm-shadow) / 0.18);
 }
 
+/* On phones the sticky headers are opaque: scrolled content must not show through them. */
+@media (max-width: 1023px) {
+  .app-topbar {
+    background: color-mix(in srgb, var(--heroui-content1) 100%, transparent);
+  }
+
+  .page-header {
+    background: color-mix(in srgb, var(--heroui-background) 100%, transparent);
+  }
+}
+
 .app-panel {
   background: color-mix(in srgb, var(--heroui-content1) 90%, transparent);
   border: 1px solid rgb(var(--warm-border) / 0.12);

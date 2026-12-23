@@ -340,19 +340,19 @@ export default function CashClosingPage() {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b">
-                        <th className="text-left py-2 px-4 font-medium text-default-700">
+                        <th className="text-left py-2 px-2 sm:px-4 font-medium text-default-700">
                           Orden
                         </th>
-                        <th className="text-left py-2 px-4 font-medium text-default-700">
+                        <th className="text-left py-2 px-2 sm:px-4 font-medium text-default-700">
                           Cliente
                         </th>
-                        <th className="text-left py-2 px-4 font-medium text-default-700">
+                        <th className="text-left py-2 px-2 sm:px-4 font-medium text-default-700">
                           Fecha
                         </th>
-                        <th className="text-right py-2 px-4 font-medium text-default-700">
+                        <th className="text-right py-2 px-2 sm:px-4 font-medium text-default-700">
                           Total
                         </th>
-                        <th className="text-center py-2 px-4 font-medium text-default-700">
+                        <th className="text-center py-2 px-2 sm:px-4 font-medium text-default-700">
                           Estado
                         </th>
                       </tr>
@@ -363,21 +363,21 @@ export default function CashClosingPage() {
                           key={order._id}
                           className="border-b last:border-0 hover:bg-default-50"
                         >
-                          <td className="py-2 px-4 font-medium">
+                          <td className="py-2 px-2 sm:px-4 font-medium">
                             #{order.orderNumber || order._id.slice(-6)}
                           </td>
-                          <td className="py-2 px-4 text-default-600">
+                          <td className="py-2 px-2 sm:px-4 text-default-600">
                             {order.client?.name ||
                               order.client?.phone ||
                               "Consumidor final"}
                           </td>
-                          <td className="py-2 px-4 text-default-600">
+                          <td className="py-2 px-2 sm:px-4 text-default-600">
                             {formatDate(order.createdAt)}
                           </td>
-                          <td className="py-2 px-4 text-right font-medium">
+                          <td className="whitespace-nowrap py-2 px-2 sm:px-4 text-right font-medium">
                             {formatCurrency(order.totalAmount)}
                           </td>
-                          <td className="py-2 px-4 text-center">
+                          <td className="py-2 px-2 sm:px-4 text-center">
                             <Chip
                               color={
                                 order.paymentStatus === "Pagado"

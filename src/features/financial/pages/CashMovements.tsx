@@ -65,10 +65,10 @@ export default function CashMovementsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Wallet className="text-primary" size={20} />
-          <h1 className="text-lg font-bold text-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <Wallet className="shrink-0 text-primary" size={20} />
+          <h1 className="min-w-0 text-lg font-bold text-foreground">
             Movimientos de Caja
           </h1>
         </div>

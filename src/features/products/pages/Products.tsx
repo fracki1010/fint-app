@@ -936,7 +936,7 @@ export default function ProductsPage() {
 
   // Mobile: full-screen list
   return (
-    <div className="flex min-h-dvh flex-col bg-background pb-28">
+    <div className="flex min-h-dvh flex-col bg-background pb-52 lg:pb-28">
       {listPanel}
       {modals}
     </div>

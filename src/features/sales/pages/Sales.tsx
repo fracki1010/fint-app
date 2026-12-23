@@ -327,7 +327,7 @@ export default function SalesPage() {
   // ── List panel ──────────────────────────────────────────────────────
   const ListPanel = (
     <div
-      className={`flex flex-col ${isDesktop ? "min-h-dvh" : "min-h-dvh pb-20"}`}
+      className={`flex flex-col ${isDesktop ? "min-h-dvh" : "min-h-dvh pb-56"}`}
     >
       {/* Header */}
       <div className={`shrink-0 page-header ${isHeaderCompact ? "py-3" : ""}`}>

@@ -644,9 +644,25 @@ export function OrderDetailPanel({
                     </div>
                   )}
 
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                  {canChangeDelivery &&
+                    !hideMoney &&
+                    !cancelled &&
+                    delivery !== "Entregada" &&
+                    (selectedOrder.returnedAmount ?? 0) === 0 &&
+                    canEditLines(selectedOrder.items) && (
+                      <button
+                        className="min-h-11 px-1 text-sm font-semibold text-primary"
+                        type="button"
+                        onClick={() => setLinesDrawerOpen(true)}
+                      >
+                        Editar productos
+                      </button>
+                    )}
+
                   {!cancelled && delivery !== "Entregada" && (
                     <button
-                      className="text-xs font-semibold text-danger"
+                      className="min-h-11 px-1 text-sm font-semibold text-danger"
                       type="button"
                       onClick={() => {
                         if (window.confirm("¿Cancelar esta venta?"))
@@ -656,21 +672,7 @@ export function OrderDetailPanel({
                       Cancelar venta
                     </button>
                   )}
-
-                  {canChangeDelivery &&
-                    !hideMoney &&
-                    !cancelled &&
-                    delivery !== "Entregada" &&
-                    (selectedOrder.returnedAmount ?? 0) === 0 &&
-                    canEditLines(selectedOrder.items) && (
-                      <button
-                        className="text-xs font-semibold text-primary"
-                        type="button"
-                        onClick={() => setLinesDrawerOpen(true)}
-                      >
-                        Editar productos
-                      </button>
-                    )}
+                  </div>
 
                   {!hideMoney && !cancelled && delivery === "Entregada" && (
                     <div className="flex flex-wrap items-center gap-3">

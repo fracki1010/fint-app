@@ -408,7 +408,7 @@ export default function QuickSalePage() {
           <div className="flex min-w-0 items-center gap-3">
             <button
               aria-label="Volver"
-              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl text-default-500 hover:text-foreground lg:flex"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-default-500 hover:text-foreground"
               type="button"
               onClick={() => navigate("/")}
             >
