@@ -33,10 +33,14 @@ describe("UpgradeRequired", () => {
 
     expect(screen.getByText("Función no disponible")).toBeTruthy();
     expect(
-      screen.getByText("Gestión de Equipo no está activa en tu empresa."),
+      screen.getByText(
+        "Esta función viene con el complemento Equipo de hasta 10 usuarios.",
+      ),
     ).toBeTruthy();
-    expect(screen.getByText("Team 10")).toBeTruthy();
-    expect(screen.getByText(/Activar Team 10/)).toBeTruthy();
+    expect(screen.getByText("Equipo de hasta 10 usuarios")).toBeTruthy();
+    expect(
+      screen.getByText(/Activar Equipo de hasta 10 usuarios/),
+    ).toBeTruthy();
   });
 
   it("shows App base CTA for feature included in the app base", () => {
@@ -80,8 +84,8 @@ describe("UpgradeRequired", () => {
     render(<UpgradeRequired feature="api_access" />);
 
     expect(screen.getByText("Acceso a API")).toBeTruthy();
-    expect(screen.getByText("Soporte prioritario")).toBeTruthy();
-    expect(screen.getByText("Actualizaciones automáticas")).toBeTruthy();
+    expect(screen.queryByText("Soporte prioritario")).toBeNull();
+    expect(screen.queryByText("Actualizaciones automáticas")).toBeNull();
   });
 
   it("navigates to company page on CTA click", () => {

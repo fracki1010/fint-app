@@ -20,13 +20,13 @@ import SuperAdminLayout from "@features/superadmin/components/SuperAdminLayout";
 
 const FEATURE_LABELS_ES: Record<string, string> = {
   expansion: "Expansión de Límites",
-  team_10: "Team 10",
-  team_unlimited: "Team ∞",
+  team_10: "Equipo de hasta 10 usuarios",
+  team_unlimited: "Equipo ilimitado",
   financiero: "Panel Financiero",
   contabilidad: "Contabilidad",
   bom: "Lista de Materiales",
   produccion: "Módulo de Producción",
-  api: "API Access",
+  api: "Conexión con otros sistemas",
   reportes: "Reportes Avanzados",
   multi_location: "Múltiples Lugares",
   listas_precios: "Múltiples Listas de Precios",

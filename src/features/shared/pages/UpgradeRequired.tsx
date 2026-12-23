@@ -57,9 +57,12 @@ export default function UpgradeRequired({ feature }: UpgradeRequiredProps) {
   const navigate = useNavigate();
 
   const complementId = FEATURE_TO_COMPLEMENT[feature];
-  const complementName = complementId
-    ? COMPLEMENTS[complementId]?.name
-    : undefined;
+  const complement = complementId ? COMPLEMENTS[complementId] : undefined;
+  const complementName = complement?.name;
+  // What the user gets: the complement's own features, or just this feature when it is in the base.
+  const includedFeatures = complement
+    ? (complement.features as Feature[])
+    : [feature];
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-12">
@@ -74,7 +77,9 @@ export default function UpgradeRequired({ feature }: UpgradeRequiredProps) {
           Función no disponible
         </h1>
         <p className="mt-2 text-sm text-default-500">
-          {FEATURE_LABELS[feature] || feature} no está activa en tu empresa.
+          {complementName
+            ? `Esta función viene con el complemento ${complementName}.`
+            : `${FEATURE_LABELS[feature] || feature} no está activa en tu empresa.`}
         </p>
 
         {/* Complement CTA */}
@@ -110,17 +115,15 @@ export default function UpgradeRequired({ feature }: UpgradeRequiredProps) {
             Qué incluye
           </p>
           <div className="space-y-2">
-            {[
-              FEATURE_LABELS[feature],
-              "Soporte prioritario",
-              "Actualizaciones automáticas",
-            ].map((item, i) => (
+            {includedFeatures.map((item, i) => (
               <div
                 key={i}
                 className="flex items-center gap-2 rounded-xl bg-default-50/50 px-3 py-2"
               >
                 <Check className="shrink-0 text-success" size={14} />
-                <span className="text-sm text-default-600">{item}</span>
+                <span className="text-sm text-default-600">
+                  {FEATURE_LABELS[item] ?? item}
+                </span>
               </div>
             ))}
           </div>
