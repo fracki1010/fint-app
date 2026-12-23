@@ -32,6 +32,7 @@ import { getTierDisplayName } from "../utils/priceResolver";
 
 import QuickStockAdjust from "./QuickStockAdjust";
 import ProductPlacesStock from "./ProductPlacesStock";
+import { formatDate } from "@shared/utils/date";
 
 const MOVEMENTS_PREVIEW_LIMIT = 8;
 
@@ -848,12 +849,10 @@ export function ProductDetailPanel({
                                               {movement.type}
                                             </p>
                                             <p className="text-[10px] text-default-400 leading-tight mt-0.5">
+                                              {formatDate(movement.createdAt)}{" "}
                                               {new Date(
                                                 movement.createdAt,
-                                              ).toLocaleDateString()}{" "}
-                                              {new Date(
-                                                movement.createdAt,
-                                              ).toLocaleTimeString([], {
+                                              ).toLocaleTimeString("es-AR", {
                                                 hour: "2-digit",
                                                 minute: "2-digit",
                                               })}

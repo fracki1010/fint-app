@@ -39,6 +39,7 @@ import {
   useCreateSalesReturn,
   useSalesReturns,
 } from "@features/sales/hooks/useSalesReturns";
+import { formatDate } from "@shared/utils/date";
 
 const MOVEMENTS_PREVIEW_LIMIT = 8;
 
@@ -905,7 +906,7 @@ export function OrderDetailPanel({
                           {m.type} {m.quantity}
                         </p>
                         <p className="text-xs text-default-400">
-                          {new Date(m.createdAt).toLocaleDateString()}
+                          {formatDate(m.createdAt)}
                         </p>
                       </div>
                     </div>

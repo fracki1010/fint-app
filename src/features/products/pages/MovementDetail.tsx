@@ -6,6 +6,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useSettings } from "@features/settings/hooks/useSettings";
 import { useStockMovementDetail } from "@features/products/hooks/useStockMovements";
 import { formatCompactCurrency } from "@shared/utils/currency";
+import { formatDateTime } from "@shared/utils/date";
 
 export default function MovementDetailPage() {
   const navigate = useNavigate();
@@ -90,7 +91,7 @@ export default function MovementDetailPage() {
           Movimiento {movement.type}
         </h1>
         <p className="mt-2 text-sm text-default-500">
-          ID: {movement._id} · {new Date(movement.createdAt).toLocaleString()}
+          ID: {movement._id} · {formatDateTime(movement.createdAt)}
         </p>
       </header>
 
@@ -312,7 +313,7 @@ export default function MovementDetailPage() {
             Cantidad: {movement.quantity}
           </p>
           <p className="text-xs text-default-500">
-            Actualizado: {new Date(movement.updatedAt).toLocaleString()}
+            Actualizado: {formatDateTime(movement.updatedAt)}
           </p>
         </div>
       </main>

@@ -77,7 +77,7 @@ export default function ProductAnalysisPage() {
       category: item.category,
       netMargin: `${item.netMargin.toFixed(1)}%`,
       roi: `${item.roi.toFixed(1)}x`,
-      volume: item.volume.toLocaleString("en-US"),
+      volume: item.volume.toLocaleString("es-AR"),
       status: item.status,
     }));
   })();
@@ -90,7 +90,7 @@ export default function ProductAnalysisPage() {
     {
       icon: "↻",
       label: "Rotación de Stock",
-      value: kpis.stockRotation.toLocaleString("en-US", {
+      value: kpis.stockRotation.toLocaleString("es-AR", {
         minimumFractionDigits: 1,
         maximumFractionDigits: 1,
       }),
@@ -109,7 +109,7 @@ export default function ProductAnalysisPage() {
     {
       icon: "◈",
       label: "SKUs Activos",
-      value: kpis.activeSkus.toLocaleString("en-US"),
+      value: kpis.activeSkus.toLocaleString("es-AR"),
       unit: "",
       badge: "Estable",
       badgeColor: "text-primary",

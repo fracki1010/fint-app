@@ -1,5 +1,6 @@
 import React from "react";
 import { Activity } from "lucide-react";
+import { formatDate } from "@shared/utils/date";
 
 export type Tone = "primary" | "success" | "danger" | "default";
 
@@ -27,7 +28,7 @@ function relativeTime(date: string): string {
 
   if (diffD < 7) return `hace ${diffD}d`;
 
-  return new Date(date).toLocaleDateString();
+  return formatDate(date);
 }
 
 function iconBg(tone: Tone): string {

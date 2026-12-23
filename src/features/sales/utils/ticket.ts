@@ -1,6 +1,7 @@
 import { Order } from "@features/sales/hooks/useOrders";
 import { formatCurrency } from "@shared/utils/currency";
 import { comboDetailText } from "@features/sales/utils/comboDetail";
+import { formatDateTime } from "@shared/utils/date";
 
 // A combo line prints its components under it, escaped like the rest of the ticket.
 function comboRow(item: Order["items"][number]): string {
@@ -68,7 +69,7 @@ export function generateTicketHTML(data: TicketData): string {
         ${settings.address ? `<p style="margin:2px 0">${settings.address}</p>` : ""}
         ${settings.phone ? `<p style="margin:2px 0">Tel: ${settings.phone}</p>` : ""}
         ${settings.taxId ? `<p style="margin:2px 0">CUIT: ${settings.taxId}</p>` : ""}
-        <p style="margin:6px 0 0">${new Date(order.createdAt).toLocaleString()}</p>
+        <p style="margin:6px 0 0">${formatDateTime(order.createdAt)}</p>
       </div>
 
       <div class="line"></div>

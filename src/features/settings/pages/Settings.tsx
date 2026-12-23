@@ -125,7 +125,7 @@ export default function SettingsPage() {
       await updateSettings(formData);
       showToast({
         variant: "success",
-        message: "Configuracion guardada exitosamente.",
+        message: "Configuración guardada exitosamente.",
       });
     } catch (error) {
       showToast({
@@ -325,9 +325,9 @@ export default function SettingsPage() {
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start">
             <div>
-              <div className="section-kicker">Configuracion</div>
+              <div className="section-kicker">Configuración</div>
               <h1 className="mt-2 text-[28px] font-semibold tracking-[-0.03em] text-foreground">
-                Panel de Gobierno
+                Panel de administración
               </h1>
               <p className="mt-2 text-sm text-default-500">
                 Reglas del negocio, inventario, ventas e integraciones.
@@ -344,7 +344,7 @@ export default function SettingsPage() {
               variant="flat"
               onClick={logout}
             >
-              Cerrar sesion
+              Cerrar sesión
             </Button>
           </div>
         </div>
@@ -359,7 +359,7 @@ export default function SettingsPage() {
 
         <div className="grid gap-4 lg:grid-cols-2">
           <SettingsSection
-            description="Datos institucionales, contacto y direccion del negocio."
+            description="Datos institucionales, contacto y dirección del negocio."
             icon={<Landmark size={18} />}
             summary={
               <>
@@ -388,7 +388,7 @@ export default function SettingsPage() {
           />
 
           <SettingsSection
-            description="Tema visual y preferencias de visualizacion."
+            description="Tema visual y preferencias de visualización."
             icon={<Palette size={18} />}
             summary={`Tema actual: ${formData.theme === "dark" ? "Oscuro" : "Claro"}`}
             title="Apariencia"
@@ -397,7 +397,7 @@ export default function SettingsPage() {
 
           {hasFeature("whatsapp") && (
             <SettingsSection
-              description="WhatsApp y politica de entrega."
+              description="WhatsApp y política de entrega."
               icon={<Smartphone size={18} />}
               summary={`Estado WhatsApp: ${whatsappStatusLabel}`}
               title="Integraciones"
@@ -414,7 +414,7 @@ export default function SettingsPage() {
           />
 
           <SettingsSection
-            description="Configuracion de facturas, remitos y recibos."
+            description="Configuración de facturas, remitos y recibos."
             icon={<Receipt size={18} />}
             summary={`Prefijos: ${formData.invoicePrefix || "F-"}, ${formData.deliveryNotePrefix || "R-"}, ${formData.receiptPrefix || "D-"}`}
             title="Comprobantes"
@@ -456,7 +456,7 @@ export default function SettingsPage() {
                 <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-foreground">
                   {activeSection
                     ? sectionTitleMap[activeSection]
-                    : "Configuracion"}
+                    : "Configuración"}
                 </h2>
               </div>
               <button
@@ -488,7 +488,7 @@ export default function SettingsPage() {
                   }
                   onClick={handleSave}
                 >
-                  {saving ? "Guardando..." : "Guardar Configuracion"}
+                  {saving ? "Guardando..." : "Guardar Configuración"}
                 </Button>
               </div>
             )}

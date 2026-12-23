@@ -746,13 +746,13 @@ export default function DashboardPage() {
             <div className="grid gap-4 lg:grid-cols-3">
               <div className="rounded-2xl bg-content2/55 p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-default-500">
-                  Rotacion Inventario (Proxy)
+                  Rotación de inventario (estimada)
                 </p>
                 <p className="mt-2 text-xl font-semibold text-foreground">
                   {optionalKpis.inventoryRotation.ratio.toFixed(3)}x
                 </p>
                 <p className="mt-1 text-xs text-default-500">
-                  COGS:{" "}
+                  Costo de ventas:{" "}
                   {formatCompactCurrency(
                     optionalKpis.inventoryRotation.cogs,
                     currency,

@@ -34,7 +34,7 @@ export default function AccountingStatementsPage() {
   const summary = data?.balanceSummary?.length
     ? data.balanceSummary.map((item) => ({
         label: item.label,
-        value: `$${item.value.toLocaleString("en-US", {
+        value: `$${item.value.toLocaleString("es-AR", {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
         })}`,
@@ -132,7 +132,7 @@ export default function AccountingStatementsPage() {
           </p>
           <p className="mt-4 text-4xl font-semibold tracking-[-0.03em] text-white">
             $
-            {income.netRevenueYtd.toLocaleString("en-US", {
+            {income.netRevenueYtd.toLocaleString("es-AR", {
               maximumFractionDigits: 0,
             })}
           </p>
@@ -156,7 +156,7 @@ export default function AccountingStatementsPage() {
               <span>Gastos Operativos</span>
               <span className="font-semibold">
                 $
-                {income.operatingExpenses.toLocaleString("en-US", {
+                {income.operatingExpenses.toLocaleString("es-AR", {
                   maximumFractionDigits: 0,
                 })}
               </span>
@@ -165,7 +165,7 @@ export default function AccountingStatementsPage() {
               <span>EBITDA Proyectado</span>
               <span className="font-semibold">
                 $
-                {income.ebitdaProxy.toLocaleString("en-US", {
+                {income.ebitdaProxy.toLocaleString("es-AR", {
                   maximumFractionDigits: 0,
                 })}
               </span>

@@ -303,7 +303,7 @@ export default function SpeculationsProjectionsPage() {
                 </p>
                 <p className="mt-1 text-sm font-semibold text-foreground">
                   $
-                  {comparison[0].scenario.toLocaleString("en-US", {
+                  {comparison[0].scenario.toLocaleString("es-AR", {
                     maximumFractionDigits: 0,
                   })}
                 </p>
@@ -360,12 +360,12 @@ export default function SpeculationsProjectionsPage() {
           </h2>
           <p className="mt-2 text-sm text-default-500">
             Liquidez objetivo $
-            {targetLiquidity.amount.toLocaleString("en-US", {
+            {targetLiquidity.amount.toLocaleString("es-AR", {
               maximumFractionDigits: 2,
             })}
             M {" · "}
             {targetLiquidity.baselineDelta >= 0 ? "+" : ""}
-            {targetLiquidity.baselineDelta.toLocaleString("en-US", {
+            {targetLiquidity.baselineDelta.toLocaleString("es-AR", {
               maximumFractionDigits: 2,
             })}
             M vs baseline

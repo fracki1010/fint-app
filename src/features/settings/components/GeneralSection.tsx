@@ -109,7 +109,7 @@ export default function GeneralSection({
         />
       </div>
       <Input
-        label="Direccion"
+        label="Dirección"
         value={formData.address || ""}
         variant="bordered"
         onChange={(e) => handleInputChange("address", e.target.value)}

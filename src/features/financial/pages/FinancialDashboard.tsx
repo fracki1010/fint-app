@@ -32,7 +32,7 @@ export default function FinancialDashboardPage() {
         value:
           item.label === "Margen Neto"
             ? `${item.value.toFixed(1)}%`
-            : `$${item.value.toLocaleString("en-US", {
+            : `$${item.value.toLocaleString("es-AR", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })}`,

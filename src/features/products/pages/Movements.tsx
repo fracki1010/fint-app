@@ -20,14 +20,15 @@ import { useStockMovements } from "@features/products/hooks/useStockMovements";
 import { useProducts } from "@features/products/hooks/useProducts";
 import { useSettings } from "@features/settings/hooks/useSettings";
 import { formatCompactCurrency } from "@shared/utils/currency";
+import { formatDateTime } from "@shared/utils/date";
 
 type DatePreset = "all" | "today" | "7" | "30" | "90";
 
 const DATE_PRESET_OPTIONS: Array<{ key: DatePreset; label: string }> = [
   { key: "today", label: "Hoy" },
-  { key: "7", label: "Ultimos 7 dias" },
-  { key: "30", label: "Ultimos 30 dias" },
-  { key: "90", label: "Ultimos 90 dias" },
+  { key: "7", label: "Últimos 7 días" },
+  { key: "30", label: "Últimos 30 días" },
+  { key: "90", label: "Últimos 90 días" },
 ];
 
 export default function MovementsPage() {
@@ -182,7 +183,7 @@ export default function MovementsPage() {
 
         <div className="mt-4">
           <Input
-            placeholder="Buscar por producto, razon o ID..."
+            placeholder="Buscar por producto, razón o ID..."
             startContent={<Search size={18} />}
             value={searchQuery}
             variant="bordered"
@@ -353,7 +354,7 @@ export default function MovementsPage() {
             </div>
 
             <Input
-              placeholder="Razon (opcional)"
+              placeholder="Razón (opcional)"
               value={newReason}
               variant="bordered"
               onChange={(e) => setNewReason(e.target.value)}
@@ -581,7 +582,7 @@ export default function MovementsPage() {
               </div>
               <div className="w-48">
                 <Input
-                  placeholder="Razon (opcional)"
+                  placeholder="Razón (opcional)"
                   size="sm"
                   value={newReason}
                   variant="bordered"
@@ -897,7 +898,7 @@ export default function MovementsPage() {
 
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] text-default-400">
-                      {new Date(movement.createdAt).toLocaleString()}
+                      {formatDateTime(movement.createdAt)}
                     </span>
                     <ChevronRight className="text-default-300" size={14} />
                   </div>

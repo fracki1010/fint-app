@@ -42,6 +42,7 @@ import {
 import { useThemeStore } from "@shared/stores/themeStore";
 
 import logo from "@/assets/logo-ambar-7.svg";
+import { formatDateTime } from "@shared/utils/date";
 
 export default function MobileLayout() {
   const location = useLocation();
@@ -855,7 +856,7 @@ function NotificationsList({
               {notification.message}
             </p>
             <p className="mt-1 text-[10px] text-default-400">
-              {new Date(notification.createdAt).toLocaleString()}
+              {formatDateTime(notification.createdAt)}
             </p>
           </div>
           {!notification.isRead && (

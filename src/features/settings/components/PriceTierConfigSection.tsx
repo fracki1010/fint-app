@@ -34,12 +34,12 @@ const TIER_LABELS: Record<
   { label: string; description: string; color: string }
 > = {
   retail: {
-    label: "Minorista (Retail)",
+    label: "Minorista",
     description: "Precio estándar para ventas al público general",
     color: "primary",
   },
   wholesale: {
-    label: "Mayorista (Wholesale)",
+    label: "Mayorista",
     description: "Precio especial para compras al por mayor",
     color: "success",
   },

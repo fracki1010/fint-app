@@ -35,6 +35,7 @@ import { OrderDetailPanel } from "@features/sales/components/OrderDetailPanel";
 import { getCommercialStatus } from "@features/sales/utils/salesUtils";
 import { getPaymentLabel } from "@features/sales/utils/payment";
 import { useLocations } from "@features/locations/hooks/useLocations";
+import { formatDate } from "@shared/utils/date";
 
 const SALES_STATUS_OPTIONS: SalesStatus[] = [
   "Pendiente",
@@ -237,7 +238,7 @@ export default function SalesPage() {
       o.paymentStatus || "Pendiente",
       o.deliveryStatus || "Pendiente",
       o.totalAmount || 0,
-      new Date(o.createdAt).toLocaleDateString(),
+      formatDate(o.createdAt),
       o.items?.length || 0,
     ]);
 
@@ -750,7 +751,7 @@ export default function SalesPage() {
                         </span>
                         <span className="text-[11px] text-default-400">·</span>
                         <span className="text-[11px] text-default-400">
-                          {new Date(order.createdAt).toLocaleTimeString([], {
+                          {new Date(order.createdAt).toLocaleTimeString("es-AR", {
                             hour: "2-digit",
                             minute: "2-digit",
                           })}

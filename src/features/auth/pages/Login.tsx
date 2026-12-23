@@ -32,7 +32,7 @@ export default function LoginPage() {
           <CardBody className="p-6">
             <p className="section-kicker">Fint Suite</p>
             <h1 className="mt-2 text-2xl font-semibold text-foreground">
-              Iniciar sesion
+              Iniciar sesión
             </h1>
             <p className="mt-2 text-sm text-default-500">
               Accede para gestionar operaciones, clientes e inventario.

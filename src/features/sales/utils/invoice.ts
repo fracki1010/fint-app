@@ -56,7 +56,7 @@ export function downloadOrderInvoicePdf({
   const rightEdge = pageWidth - margin;
   const currency = settings?.currency || "USD";
   const companyName = settings?.storeName || "Fint Company";
-  const companyAddress = settings?.address || "Direccion no definida";
+  const companyAddress = settings?.address || "Dirección no definida";
   const companyPhone = settings?.phone || "Telefono no definido";
   const companyEmail = settings?.email || "Email no definido";
   const companyTaxId = settings?.taxId || "No definido";
@@ -121,7 +121,7 @@ export function downloadOrderInvoicePdf({
   y += 14;
   doc.text(`Doc. fiscal: ${client.taxId}`, margin, y);
   y += 14;
-  doc.text(`Direccion fiscal: ${client.fiscalAddress}`, margin, y);
+  doc.text(`Dirección fiscal: ${client.fiscalAddress}`, margin, y);
 
   y += 22;
   doc.setDrawColor(220);
