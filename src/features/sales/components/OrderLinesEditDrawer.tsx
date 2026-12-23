@@ -122,7 +122,7 @@ export function OrderLinesEditDrawer({
             </label>
             <button
               aria-label={`Quitar la línea ${index + 1}`}
-              className="rounded-xl px-3 py-2 text-xs font-semibold text-danger"
+              className="min-h-11 rounded-xl px-3 text-sm font-semibold text-danger"
               type="button"
               onClick={() => removeRow(index)}
             >
@@ -131,7 +131,7 @@ export function OrderLinesEditDrawer({
           </div>
         ))}
 
-        <button className="text-xs font-semibold text-primary" type="button" onClick={addRow}>
+        <button className="min-h-11 text-sm font-semibold text-primary" type="button" onClick={addRow}>
           + Agregar producto
         </button>
 
@@ -142,7 +142,7 @@ export function OrderLinesEditDrawer({
         {error && <p role="alert" className="text-xs font-semibold text-danger">{error}</p>}
 
         <button
-          className="w-full rounded-xl bg-primary py-3 text-sm font-bold text-white disabled:opacity-50"
+          className="min-h-12 w-full rounded-xl bg-primary py-3 text-sm font-bold text-white disabled:opacity-50"
           disabled={busy}
           type="submit"
         >

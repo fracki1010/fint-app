@@ -709,7 +709,7 @@ export default function DashboardPage() {
               {[30, 90, 180].map((days) => (
                 <button
                   key={`range-${days}`}
-                  className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                  className={`min-h-11 rounded-lg px-3 py-1 text-xs font-semibold transition lg:min-h-0 ${
                     optionalRangeDays === days
                       ? "bg-primary text-primary-foreground"
                       : "bg-content2/70 text-default-600 hover:bg-content2"
@@ -721,14 +721,14 @@ export default function DashboardPage() {
                 </button>
               ))}
               <button
-                className="rounded-lg bg-content2/70 px-3 py-1 text-xs font-semibold text-default-600 hover:bg-content2"
+                className="min-h-11 rounded-lg bg-content2/70 px-3 py-1 text-xs font-semibold text-default-600 hover:bg-content2 lg:min-h-0"
                 type="button"
                 onClick={handleExportCsv}
               >
                 Exportar CSV
               </button>
               <button
-                className="rounded-lg bg-content2/70 px-3 py-1 text-xs font-semibold text-default-600 hover:bg-content2"
+                className="min-h-11 rounded-lg bg-content2/70 px-3 py-1 text-xs font-semibold text-default-600 hover:bg-content2 lg:min-h-0"
                 type="button"
                 onClick={handleExportPdf}
               >
