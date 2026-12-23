@@ -38,6 +38,15 @@ const FEATURE_TO_COMPLEMENT: Partial<Record<Feature, string>> = {
   team_management: "team_10",
   unlimited_products: "expansion",
   unlimited_orders: "expansion",
+  supplier_account: "proveedores",
+  quotes: "presupuestos",
+  banking: "bancos",
+  accounting: "contabilidad",
+  cost_centers: "centros_costo",
+  bank_reconciliation: "conciliacion",
+  whatsapp: "whatsapp",
+  multi_location: "multi_location",
+  combos: "combos",
 };
 
 interface UpgradeRequiredProps {

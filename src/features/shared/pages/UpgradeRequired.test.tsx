@@ -51,11 +51,24 @@ describe("UpgradeRequired", () => {
       ],
     });
 
-    render(<UpgradeRequired feature="quotes" />);
+    render(<UpgradeRequired feature="client_account" />);
 
     expect(screen.getByText("Disponible en la app base")).toBeTruthy();
     expect(screen.getByText("App base")).toBeTruthy();
     expect(screen.getByText(/Ver complementos/)).toBeTruthy();
+  });
+
+  it("names the Proveedores y Compras complement for supplier_account", () => {
+    (usePlanFeatures as any).mockReturnValue({
+      plan: "app_base",
+      features: [],
+    });
+
+    render(<UpgradeRequired feature="supplier_account" />);
+
+    expect(screen.getByText("Proveedores y Compras")).toBeTruthy();
+    expect(screen.getByText(/Activar Proveedores y Compras/)).toBeTruthy();
+    expect(screen.queryByText("Disponible en la app base")).toBeNull();
   });
 
   it("renders benefits list", () => {
