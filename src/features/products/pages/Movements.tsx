@@ -115,7 +115,7 @@ export default function MovementsPage() {
 
   const handleCreateMovement = async () => {
     if (!newProduct) {
-      setStatusMessage({ type: "error", text: "Selecciona un producto." });
+      setStatusMessage({ type: "error", text: "Seleccioná un producto." });
 
       return;
     }

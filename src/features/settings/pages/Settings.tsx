@@ -146,7 +146,7 @@ export default function SettingsPage() {
           variant: "error",
           message:
             status.lastError ||
-            "WhatsApp no pudo iniciar. Revisa el estado y vuelve a intentar.",
+            "WhatsApp no pudo iniciar. Revisá el estado y volvé a intentar.",
         });
 
         return;
@@ -199,7 +199,7 @@ export default function SettingsPage() {
           variant: "error",
           message:
             status.lastError ||
-            "WhatsApp no pudo reiniciarse. Revisa el estado y vuelve a intentar.",
+            "WhatsApp no pudo reiniciarse. Revisá el estado y volvé a intentar.",
         });
 
         return;
@@ -406,7 +406,7 @@ export default function SettingsPage() {
           )}
 
           <SettingsSection
-            description="Revisa el historial de movimientos de inventario."
+            description="Revisá el historial de movimientos de inventario."
             icon={<ArrowUpRight size={18} />}
             summary="Ir al modulo de movimientos"
             title="Movimientos"

@@ -707,7 +707,7 @@ export default function PurchasesPage() {
 
   const handleCreate = async (form: PurchaseFormState) => {
     if (!form.supplierId) {
-      showToast({ variant: "warning", message: "Selecciona un proveedor." });
+      showToast({ variant: "warning", message: "Seleccioná un proveedor." });
 
       return;
     }
@@ -1015,7 +1015,7 @@ export default function PurchasesPage() {
                   <p className="text-sm font-semibold text-foreground">
                     {searchQuery || activeFilter !== "all"
                       ? "Sin resultados"
-                      : "Crea tu primera orden de compra"}
+                      : "Creá tu primera orden de compra"}
                   </p>
                   <p className="mt-1 text-xs text-default-500">
                     {searchQuery || activeFilter !== "all"
@@ -1296,7 +1296,7 @@ export default function PurchasesPage() {
               <p className="text-sm font-semibold text-foreground">
                 {searchQuery || activeFilter !== "all"
                   ? "Sin resultados"
-                  : "Crea tu primera compra"}
+                  : "Creá tu primera compra"}
               </p>
               <p className="mt-1 text-xs text-default-500">
                 {searchQuery || activeFilter !== "all"

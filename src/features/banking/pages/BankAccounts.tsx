@@ -104,7 +104,7 @@ export default function BankAccountsPage() {
               Cuentas Bancarias
             </h1>
             <p className="text-sm text-default-500 mt-1">
-              Gestiona tus cuentas bancarias para conciliaciones
+              Gestioná tus cuentas bancarias para conciliaciones
             </p>
           </div>
           <Button color="primary" onPress={handleOpenCreate}>

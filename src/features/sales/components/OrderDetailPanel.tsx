@@ -871,7 +871,7 @@ export function OrderDetailPanel({
                   Movimientos de stock
                 </p>
                 <span className="text-xs text-default-400">
-                  {movements.length} registros
+                  {movements.length} {movements.length === 1 ? "registro" : "registros"}
                 </span>
               </div>
               {movements.length > 0 && (
@@ -950,7 +950,7 @@ export function OrderDetailPanel({
               Generar comprobantes
             </h3>
             <p className="mt-1 text-sm text-default-500">
-              Selecciona los tipos de comprobantes a generar para esta orden
+              Seleccioná los tipos de comprobantes a generar para esta orden
             </p>
 
             <div className="mt-4 space-y-2">
@@ -1007,7 +1007,7 @@ export function OrderDetailPanel({
 
             {voucherTypesToGenerate.length === 0 && (
               <p className="mt-3 text-xs text-warning">
-                Selecciona al menos un tipo de comprobante
+                Seleccioná al menos un tipo de comprobante
               </p>
             )}
 

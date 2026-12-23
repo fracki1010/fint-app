@@ -162,7 +162,7 @@ export default function QuoteFormPage() {
   const handleSubmit = async () => {
     // Validation
     if (!form.clientId) {
-      showToast({ variant: "warning", message: "Selecciona un cliente." });
+      showToast({ variant: "warning", message: "Seleccioná un cliente." });
 
       return;
     }

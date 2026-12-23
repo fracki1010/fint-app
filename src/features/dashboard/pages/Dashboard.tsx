@@ -764,7 +764,7 @@ export default function DashboardPage() {
                     optionalKpis.inventoryRotation.averageStockValue,
                     currency,
                   )}{" "}
-                  · {optionalKpis.inventoryRotation.snapshotCount} snapshot(s)
+                  · {optionalKpis.inventoryRotation.snapshotCount} {optionalKpis.inventoryRotation.snapshotCount === 1 ? "snapshot" : "snapshots"}
                 </p>
               </div>
 

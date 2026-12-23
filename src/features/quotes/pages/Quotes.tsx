@@ -297,7 +297,7 @@ export default function QuotesPage() {
                   <p className="text-sm font-semibold text-foreground">
                     {hasActiveFilters
                       ? "Sin resultados"
-                      : "Crea tu primer presupuesto"}
+                      : "Creá tu primer presupuesto"}
                   </p>
                   <p className="mt-1 text-xs text-default-500">
                     {hasActiveFilters
@@ -549,7 +549,7 @@ export default function QuotesPage() {
             <p className="text-sm font-semibold text-foreground">
               {hasActiveFilters
                 ? "Sin resultados"
-                : "Crea tu primer presupuesto"}
+                : "Creá tu primer presupuesto"}
             </p>
             <p className="mt-1 text-xs text-default-500">
               {hasActiveFilters

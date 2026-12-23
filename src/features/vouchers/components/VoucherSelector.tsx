@@ -54,7 +54,7 @@ export function VoucherSelector({
           Generar comprobantes
         </p>
         <span className="text-[10px] text-default-400">
-          {localSelection.length} seleccionado(s)
+          {localSelection.length} {localSelection.length === 1 ? "seleccionado" : "seleccionados"}
         </span>
       </div>
 

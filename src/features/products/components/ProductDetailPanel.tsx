@@ -666,7 +666,7 @@ export function ProductDetailPanel({
                         Movimientos de stock
                       </p>
                       <p className="text-xs text-default-400 mt-0.5">
-                        {movements.length} registros totales
+                        {movements.length} {movements.length === 1 ? "registro" : "registros"} totales
                       </p>
                     </div>
                     {movements.length > 0 && (

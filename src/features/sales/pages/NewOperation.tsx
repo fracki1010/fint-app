@@ -287,7 +287,7 @@ export default function NewOperationPage() {
           if (delta > 0 && proposed > available) {
             showToast({
               variant: "warning",
-              message: `No puedes superar el stock disponible de ${item.product.name}${item.presentation ? ` (${item.presentation.name})` : ""}.`,
+              message: `No podés superar el stock disponible de ${item.product.name}${item.presentation ? ` (${item.presentation.name})` : ""}.`,
             });
           }
 

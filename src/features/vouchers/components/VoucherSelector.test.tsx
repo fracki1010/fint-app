@@ -190,7 +190,7 @@ describe("VoucherSelector", () => {
       />,
     );
 
-    expect(screen.getByText("2 seleccionado(s)")).toBeInTheDocument();
+    expect(screen.getByText("2 seleccionados")).toBeInTheDocument();
   });
 
   it("shows selected badge on selected items", () => {
@@ -246,7 +246,7 @@ describe("VoucherSelector", () => {
       />,
     );
 
-    expect(screen.getByText("1 seleccionado(s)")).toBeInTheDocument();
+    expect(screen.getByText("1 seleccionado")).toBeInTheDocument();
 
     rerender(
       <VoucherSelector
@@ -256,7 +256,7 @@ describe("VoucherSelector", () => {
       />,
     );
 
-    expect(screen.getByText("3 seleccionado(s)")).toBeInTheDocument();
+    expect(screen.getByText("3 seleccionados")).toBeInTheDocument();
   });
 
   it("applies custom className", () => {

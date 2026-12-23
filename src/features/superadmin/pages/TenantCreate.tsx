@@ -323,7 +323,7 @@ export default function TenantCreate() {
                 <div>
                   <input
                     className="w-full rounded-xl border border-divider bg-background px-4 py-3 text-sm text-foreground placeholder:text-default-500 focus:border-primary focus:outline-none"
-                    placeholder="Ingresa la contraseña"
+                    placeholder="Ingresá la contraseña"
                     type="text"
                     value={formData.customPassword}
                     onChange={(e) =>

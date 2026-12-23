@@ -195,7 +195,7 @@ export function PaymentAllocationModal({
     }
 
     if (allocationMode === "manual" && selectedCharges.size === 0) {
-      setError("Selecciona al menos un cargo para asignar el pago");
+      setError("Seleccioná al menos un cargo para asignar el pago");
 
       return;
     }

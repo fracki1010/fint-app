@@ -19,7 +19,7 @@ export default function LoginPage() {
     try {
       await login(email, password);
     } catch {
-      setError("No pudimos autenticarte. Verifica tus datos.");
+      setError("No pudimos autenticarte. Verificá tus datos.");
     } finally {
       setSubmitting(false);
     }

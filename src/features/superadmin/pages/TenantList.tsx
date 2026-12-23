@@ -99,7 +99,7 @@ export default function TenantList() {
               <p className="text-sm text-default-500">
                 {search || statusFilter
                   ? "Prueba con otros filtros"
-                  : "Crea tu primer tenant"}
+                  : "Creá tu primer tenant"}
               </p>
             </div>
           ) : (

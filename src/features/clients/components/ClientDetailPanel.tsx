@@ -327,7 +327,7 @@ export function ClientDetailPanel({
                 Ventas relacionadas
               </h3>
               <Badge size="sm" variant="default">
-                {ordersTotal} registros
+                {ordersTotal} {ordersTotal === 1 ? "registro" : "registros"}
               </Badge>
             </div>
             <div className="space-y-2">

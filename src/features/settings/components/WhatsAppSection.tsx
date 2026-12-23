@@ -178,8 +178,8 @@ export default function WhatsAppSection({
             <Input
               description={
                 whatsappNumberFormat === "AR"
-                  ? "Ingresa numero base (ej: 2622517447). Se guarda como 549..."
-                  : "Ingresa numero completo internacional."
+                  ? "Ingresá número base (ej: 2622517447). Se guarda como 549..."
+                  : "Ingresá número completo internacional."
               }
               label="Numero administrador"
               placeholder={

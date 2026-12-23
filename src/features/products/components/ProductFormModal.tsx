@@ -533,7 +533,7 @@ export function ProductFormModal({
                   <input
                     className="corp-input min-w-0 flex-1 rounded-xl border-divider/25 bg-content1 px-4 py-2.5 text-sm"
                     list="category-suggestions"
-                    placeholder="Escribe y agrega..."
+                    placeholder="Escribí y agregá..."
                     value={formData.categoryInput}
                     onChange={(e) => onChange("categoryInput", e.target.value)}
                     onKeyDown={(e) => {
