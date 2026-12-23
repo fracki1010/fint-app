@@ -37,4 +37,18 @@ describe("CombosPage create form", () => {
 
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it("lays out each product row with a full-width select and a fixed-width quantity", () => {
+    render(<CombosPage />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Nuevo combo/ }));
+
+    const selects = screen.getAllByLabelText(/^Producto \d$/);
+    expect(selects).toHaveLength(2);
+    expect(selects[0].textContent).toContain("Elegí un producto");
+
+    const quantity = screen.getByLabelText("Cantidad del producto 1");
+    expect(quantity.className).toContain("w-24");
+    expect(quantity.className).not.toContain("w-full");
+  });
 });

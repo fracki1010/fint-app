@@ -230,9 +230,13 @@ export default function CombosPage() {
 
             <p className="text-xs font-semibold text-default-500">Productos</p>
             {rows.map((row, index) => (
-              <div key={index} className="flex items-center gap-2">
+              <div
+                key={index}
+                className="space-y-2 rounded-xl border border-divider/20 p-3"
+              >
                 <select
-                  className={`${inputClass} flex-1`}
+                  className={inputClass}
+                  aria-label={`Producto ${index + 1}`}
                   value={row.productId}
                   onChange={(e) =>
                     updateRow(index, { productId: e.target.value })
@@ -248,31 +252,37 @@ export default function CombosPage() {
                     </option>
                   ))}
                 </select>
-                <input
-                  className={`${inputClass} w-20`}
-                  type="number"
-                  min={1}
-                  aria-label="Cantidad"
-                  value={row.quantity}
-                  onChange={(e) =>
-                    updateRow(index, { quantity: Number(e.target.value) })
-                  }
-                />
-                {rows.length > 2 && (
-                  <Button
-                    isIconOnly
-                    size="sm"
-                    variant="light"
-                    aria-label="Quitar producto"
-                    onPress={() =>
-                      setRows((current) =>
-                        current.filter((_, i) => i !== index),
-                      )
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-semibold text-default-500">
+                    Cantidad
+                  </span>
+                  <input
+                    className="w-24 rounded-xl border border-divider/20 bg-content2 px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+                    type="number"
+                    min={1}
+                    aria-label={`Cantidad del producto ${index + 1}`}
+                    value={row.quantity}
+                    onChange={(e) =>
+                      updateRow(index, { quantity: Number(e.target.value) })
                     }
-                  >
-                    <Trash2 size={14} />
-                  </Button>
-                )}
+                  />
+                  {rows.length > 2 && (
+                    <Button
+                      isIconOnly
+                      className="ml-auto"
+                      size="sm"
+                      variant="light"
+                      aria-label="Quitar producto"
+                      onPress={() =>
+                        setRows((current) =>
+                          current.filter((_, i) => i !== index),
+                        )
+                      }
+                    >
+                      <Trash2 size={14} />
+                    </Button>
+                  )}
+                </div>
               </div>
             ))}
             <Button
