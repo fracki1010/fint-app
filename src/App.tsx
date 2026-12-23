@@ -288,8 +288,22 @@ function App() {
             element={<Navigate replace to="/products?deprecated=supplies" />}
             path="/supplies/:supplyId"
           />
-          <Route element={<PurchasesPage />} path="/purchases" />
-          <Route element={<PurchasesPage />} path="/purchases/:purchaseId" />
+          <Route
+            element={
+              <PlanGuard feature="supplier_account">
+                <PurchasesPage />
+              </PlanGuard>
+            }
+            path="/purchases"
+          />
+          <Route
+            element={
+              <PlanGuard feature="supplier_account">
+                <PurchasesPage />
+              </PlanGuard>
+            }
+            path="/purchases/:purchaseId"
+          />
           <Route
             element={
               <PlanGuard feature="supplier_account">
@@ -330,7 +344,14 @@ function App() {
             }
             path="/combos"
           />
-          <Route element={<SuppliersPage />} path="/suppliers" />
+          <Route
+            element={
+              <PlanGuard feature="supplier_account">
+                <SuppliersPage />
+              </PlanGuard>
+            }
+            path="/suppliers"
+          />
           <Route element={<AdminDashboard />} path="/admin" />
           <Route
             element={
@@ -430,7 +451,11 @@ function App() {
               path="/financial/projections"
             />
             <Route
-              element={<PurchasesDashboardPage />}
+              element={
+                <PlanGuard feature="supplier_account">
+                  <PurchasesDashboardPage />
+                </PlanGuard>
+              }
               path="/financial/purchases"
             />
             <Route
