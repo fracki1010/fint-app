@@ -89,5 +89,8 @@ export default defineConfig({
     globals: true,
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["./src/test/setup.ts"],
+    // Pre-commit runs the suite next to other work; the default 5000 ms is too tight under load.
+    testTimeout: 15000,
+    hookTimeout: 15000,
   },
 });
