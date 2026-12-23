@@ -7,6 +7,7 @@ import { Input } from "@heroui/input";
 import { Select, SelectItem } from "@heroui/select";
 import { useStockMovements } from "@features/products/hooks/useStockMovements";
 import { Product } from "@shared/types";
+import { getCentralStock } from "@features/products/utils/stock";
 
 interface QuickStockAdjustProps {
   product: Product;
@@ -163,11 +164,19 @@ export default function QuickStockAdjust({
                 {product.name}
               </p>
               <p className="text-xs text-default-500">
-                Hoy hay{" "}
+                Total hoy hay{" "}
                 <span className="font-semibold text-foreground">
                   {currentStock} {unit}
                 </span>
               </p>
+              {getCentralStock(product) !== null && (
+                <p className="text-xs text-default-500">
+                  Depósito central{" "}
+                  <span className="font-semibold text-foreground">
+                    {getCentralStock(product)} {unit}
+                  </span>
+                </p>
+              )}
             </div>
           </div>
 

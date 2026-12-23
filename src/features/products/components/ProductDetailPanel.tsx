@@ -24,7 +24,7 @@ import api from "@shared/api/axios";
 import { useProductDetail } from "@features/products/hooks/useProducts";
 import { useStockMovements } from "@features/products/hooks/useStockMovements";
 import { formatCompactCurrency } from "@shared/utils/currency";
-import { getAvailableStock } from "@features/products/utils/stock";
+import { getAvailableStock, getCentralStock } from "@features/products/utils/stock";
 import { PriceTier } from "@shared/types";
 
 import { getTierDisplayName } from "../utils/priceResolver";
@@ -142,6 +142,7 @@ export function ProductDetailPanel({
 
   const isLowStock = product ? product.stock <= (product.minStock || 5) : false;
   const isOutOfStock = product ? product.stock <= 0 : false;
+  const centralStock = product ? getCentralStock(product) : null;
 
   return (
     <div className="flex flex-col bg-content1">
@@ -326,7 +327,7 @@ export function ProductDetailPanel({
                   <div
                     className={`stat-card text-center ${isOutOfStock ? "border-danger/30 bg-danger/5" : isLowStock ? "border-warning/30 bg-warning/5" : ""}`}
                   >
-                    <p className="stat-card-label">Stock</p>
+                    <p className="stat-card-label">Total</p>
                     <p
                       className={`stat-card-value mt-2 ${isOutOfStock || isLowStock ? "text-danger" : ""}`}
                     >
@@ -335,6 +336,11 @@ export function ProductDetailPanel({
                     <p className="stat-card-sub">
                       {product.unitOfMeasure || "unidades"}
                     </p>
+                    {centralStock !== null && (
+                      <p className="stat-card-sub">
+                        Depósito central {centralStock}
+                      </p>
+                    )}
                     {(isOutOfStock || isLowStock) && (
                       <p
                         className={`mt-1 text-[10px] font-bold ${isOutOfStock ? "text-danger" : "text-warning"}`}
