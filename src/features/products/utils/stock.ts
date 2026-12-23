@@ -41,6 +41,17 @@ export function getAvailableStock(
   return Math.floor(baseStock / presentation.equivalentQty);
 }
 
+// Central deposit stock in the same units as getAvailableStock (per presentation when one is given).
+export function getCentralStock(
+  product: Product,
+  presentation?: Presentation,
+): number | null {
+  if (product.centralStock == null) return null;
+  const base = Math.max(0, Number(product.centralStock));
+  if (!presentation) return base;
+  return Math.floor(base / presentation.equivalentQty);
+}
+
 export function getCartQuantity(
   cart: CartStockItem[],
   productId: string,

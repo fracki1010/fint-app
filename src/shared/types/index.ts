@@ -78,6 +78,8 @@ export interface Product {
   price: number;
   costPrice?: number;
   stock: number;
+  // Units in the central deposit (admin product list only). null when the tenant has no deposit.
+  centralStock?: number | null;
   minStock?: number;
   category?: string;
   categories?: string[];

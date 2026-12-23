@@ -25,7 +25,7 @@ import { Product, PriceTier } from "@shared/types";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { formatCompactCurrency } from "@shared/utils/currency";
 import { getErrorMessage } from "@shared/utils/errors";
-import { getAvailableStock } from "@features/products/utils/stock";
+import { getAvailableStock, getCentralStock } from "@features/products/utils/stock";
 
 import {
   ProductFormModal,
@@ -616,6 +616,9 @@ export default function ProductsPage() {
               const displayStock = defaultPres
                 ? getAvailableStock(product, defaultPres)
                 : product.stock;
+              const centralStockValue = getCentralStock(product, defaultPres || undefined);
+              const centralStockText =
+                centralStockValue === null ? null : String(centralStockValue);
               const stockForAlert = product.stock;
               const isLow =
                 stockForAlert <=
@@ -676,7 +679,9 @@ export default function ProductsPage() {
                         >
                           {isOut
                             ? "Sin stock"
-                            : `${displayStock} ${displayUnit}`}
+                            : `Total ${displayStock} ${displayUnit}`}
+                          {centralStockText !== null &&
+                            ` · Depósito central ${centralStockText} ${displayUnit}`}
                         </p>
                       )}
                       {product.presentations &&
@@ -718,7 +723,7 @@ export default function ProductsPage() {
                     {isDesktop && (
                       <div className="hidden lg:block shrink-0 w-28 text-right">
                         <p className="text-[10px] uppercase tracking-wide text-default-400">
-                          Stock
+                          Total
                         </p>
                         <p
                           className={`text-xs font-semibold ${isOut || isLow ? "text-danger" : "text-default-500"}`}
@@ -727,6 +732,11 @@ export default function ProductsPage() {
                             ? "Sin stock"
                             : `${displayStock} ${displayUnit}`}
                         </p>
+                        {centralStockText !== null && (
+                          <p className="text-[10px] text-default-400">
+                            Depósito central {centralStockText} {displayUnit}
+                          </p>
+                        )}
                         {isLow && !isOut && (
                           <p className="text-[10px] text-warning">Stock bajo</p>
                         )}

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   canAddProductToCart,
   getAvailableStock,
+  getCentralStock,
   getCartQuantity,
   validateCartStock,
 } from "@features/products/utils/stock";
@@ -202,5 +203,23 @@ describe("place stock guards the cart", () => {
     const cart = [{ product, quantity: 1 }];
 
     expect(validateCartStock(cart, new Map())).toHaveLength(1);
+  });
+});
+
+describe("getCentralStock", () => {
+  const base = { _id: "p1", name: "Lapicera", stock: 46, centralStock: 45 } as unknown as Product;
+
+  it("returns the central deposit units when no presentation is given", () => {
+    expect(getCentralStock(base)).toBe(45);
+  });
+
+  it("converts to presentation units, flooring like getAvailableStock", () => {
+    const box = { _id: "b", name: "Caja x10", equivalentQty: 10, isActive: true } as unknown as Presentation;
+    expect(getCentralStock(base, box)).toBe(4);
+  });
+
+  it("is null when the list gave no central value (sucursal or no deposit)", () => {
+    const noCentral = { ...base, centralStock: undefined } as unknown as Product;
+    expect(getCentralStock(noCentral)).toBeNull();
   });
 });
