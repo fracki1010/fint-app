@@ -31,7 +31,7 @@ const FEATURE_LABELS_ES: Record<string, string> = {
   unlimited_orders: "Ventas ilimitadas",
   team_management: "Gestión de equipo",
   advanced_reports: "Reportes avanzados",
-  api_access: "API REST",
+  api_access: "Acceso a la API",
   bill_of_materials: "Lista de materiales",
   recipes: "Producción",
   cash_management: "Caja",
