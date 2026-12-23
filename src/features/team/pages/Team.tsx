@@ -179,7 +179,12 @@ function MemberForm({
         ...(role === "sucursal" && { locationId }),
       });
     } else {
-      const update: UpdateTeamMemberPayload = { fullName, role };
+      const update: UpdateTeamMemberPayload = {
+        fullName,
+        role,
+        // Only a sucursal member keeps a place; any other role clears it on the server.
+        locationId: role === "sucursal" ? locationId : "",
+      };
 
       if (password) update.password = password;
       if (role === "sucursal") {
@@ -197,7 +202,7 @@ function MemberForm({
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
-      {mode === "create" && role === "sucursal" && (
+      {role === "sucursal" && (
         <div>
           <label
             className="mb-1.5 block text-sm font-semibold text-foreground"
@@ -583,6 +588,7 @@ export function MemberPanel({
           initial={{
             fullName: member.fullName,
             role: member.role,
+            locationId: member.location ?? "",
             commissionPercent: member.commissionPercent,
             productCommissions: member.productCommissions,
           }}

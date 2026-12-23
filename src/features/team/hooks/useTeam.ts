@@ -15,6 +15,7 @@ export interface CreateTeamMemberPayload {
 export interface UpdateTeamMemberPayload {
   fullName?: string;
   role?: UserRole;
+  locationId?: string;
   isActive?: boolean;
   password?: string;
   commissionPercent?: number;
