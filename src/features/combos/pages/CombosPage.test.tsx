@@ -15,6 +15,22 @@ vi.mock("@features/combos/hooks/useCombos", () => ({
 const mockProducts = vi.hoisted(() => [
   { _id: "a", name: "Hamburguesa", price: 100, isActive: true },
   { _id: "b", name: "Papas", price: 50, isActive: true },
+  {
+    _id: "g",
+    name: "Goma de borrar",
+    price: 0,
+    isActive: true,
+    presentations: [
+      {
+        _id: "caja",
+        name: "Caja x10",
+        price: 80,
+        equivalentQty: 10,
+        unitOfMeasure: "unidad",
+        isActive: true,
+      },
+    ],
+  },
 ]);
 
 vi.mock("@features/products/hooks/useProducts", () => ({
@@ -73,6 +89,31 @@ describe("CombosPage create form", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Usar" }));
     expect(priceInput.value).toBe("180");
+  });
+
+  it("prices a product by its presentation when its base price is zero", () => {
+    render(<CombosPage />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Nuevo combo/ }));
+
+    fireEvent.change(screen.getAllByLabelText(/^Producto \d$/)[0], {
+      target: { value: "g" },
+    });
+
+    // The only sellable unit is the box, so it is chosen by default.
+    const unit = screen.getByLabelText(
+      "Presentación del producto 1",
+    ) as HTMLSelectElement;
+    expect(unit.value).toBe("caja");
+
+    const text = () => document.body.textContent ?? "";
+    expect(text()).toContain(
+      "Precio " +
+        formatCurrency(80, "ARS") +
+        " × 1 = " +
+        formatCurrency(80, "ARS"),
+    );
+    expect(text()).not.toContain("Precio " + formatCurrency(0, "ARS") + " × 1");
   });
 
   it("lays out each product row with a full-width select and a fixed-width quantity", () => {

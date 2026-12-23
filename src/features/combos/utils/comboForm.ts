@@ -1,12 +1,18 @@
 export interface ComboFormRow {
   productId: string;
+  // Empty means the product's base unit; otherwise one of its presentations.
+  presentationId?: string;
   quantity: number;
 }
 
 export interface ComboPayload {
   name: string;
   price: number;
-  components: ComboFormRow[];
+  components: {
+    productId: string;
+    presentationId?: string;
+    quantity: number;
+  }[];
 }
 
 // Same rules the server enforces, so the user sees the problem before saving. Returns null when valid.
@@ -40,6 +46,7 @@ export function toComboPayload(
     price,
     components: rows.map((row) => ({
       productId: row.productId,
+      ...(row.presentationId && { presentationId: row.presentationId }),
       quantity: row.quantity,
     })),
   };

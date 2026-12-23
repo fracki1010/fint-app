@@ -72,3 +72,16 @@ describe("toComboPayload", () => {
     });
   });
 });
+
+describe("toComboPayload presentations", () => {
+  it("sends the presentation only for rows that sell one", () => {
+    const payload = toComboPayload("Kit", 60, [
+      { productId: "g", presentationId: "caja", quantity: 1 },
+      { productId: "b", quantity: 2 },
+    ]);
+    expect(payload.components).toEqual([
+      { productId: "g", presentationId: "caja", quantity: 1 },
+      { productId: "b", quantity: 2 },
+    ]);
+  });
+});

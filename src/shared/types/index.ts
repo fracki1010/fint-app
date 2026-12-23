@@ -536,7 +536,12 @@ export interface Combo {
   _id: string;
   name: string;
   price: number;
-  components: { productId: string; name?: string; quantity: number }[];
+  components: {
+    productId: string;
+    presentationId?: string | null;
+    name?: string;
+    quantity: number;
+  }[];
   isActive: boolean;
 }
 

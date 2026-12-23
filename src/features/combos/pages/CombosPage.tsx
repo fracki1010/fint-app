@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Button } from "@heroui/button";
 import { Boxes, Pencil, Plus, Trash2 } from "lucide-react";
 import { ActionDrawer } from "@shared/components/ActionDrawer";
@@ -18,7 +18,33 @@ import {
   comboPricing,
 } from "@features/combos/utils/comboPricing";
 import { getErrorMessage } from "@shared/utils/errors";
-import type { Combo } from "@shared/types";
+import type { Combo, Product } from "@shared/types";
+
+interface UnitOption {
+  value: string;
+  label: string;
+  price: number;
+}
+
+// The units a product can be sold as in a combo: its base unit (when it has a price or no
+// presentations) and each active presentation.
+const unitOptionsOf = (product: Product): UnitOption[] => {
+  const presentations = (product.presentations ?? []).filter(
+    (p) => p.isActive !== false,
+  );
+  const options: UnitOption[] = [];
+  if ((product.price ?? 0) > 0 || presentations.length === 0) {
+    options.push({
+      value: "",
+      label: "Unidad base",
+      price: product.price ?? 0,
+    });
+  }
+  for (const p of presentations) {
+    options.push({ value: String(p._id), label: p.name, price: p.price ?? 0 });
+  }
+  return options;
+};
 
 const blankRows = (): ComboFormRow[] => [
   { productId: "", quantity: 1 },
@@ -45,9 +71,21 @@ export default function CombosPage() {
     [products],
   );
 
-  const productPrices = useMemo(
-    () => new Map(products.map((p) => [String(p._id), p.price])),
+  const productById = useMemo(
+    () => new Map(products.map((p) => [String(p._id), p])),
     [products],
+  );
+
+  const priceOf = useCallback(
+    (productId: string, presentationId?: string) => {
+      const product = productById.get(productId);
+      if (!product) return undefined;
+      if (!presentationId) return product.price;
+      return product.presentations?.find(
+        (p) => String(p._id) === presentationId,
+      )?.price;
+    },
+    [productById],
   );
 
   const [formOpen, setFormOpen] = useState(false);
@@ -59,8 +97,8 @@ export default function CombosPage() {
   const [toDeactivate, setToDeactivate] = useState<Combo | null>(null);
 
   const pricing = useMemo(
-    () => comboPricing(rows, (id) => productPrices.get(id), Number(price)),
-    [rows, price, productPrices],
+    () => comboPricing(rows, priceOf, Number(price)),
+    [rows, price, priceOf],
   );
 
   const closeForm = () => setFormOpen(false);
@@ -81,6 +119,7 @@ export default function CombosPage() {
     setRows(
       combo.components.map((c) => ({
         productId: String(c.productId),
+        presentationId: c.presentationId ? String(c.presentationId) : "",
         quantity: c.quantity,
       })),
     );
@@ -252,9 +291,16 @@ export default function CombosPage() {
                   className={inputClass}
                   aria-label={`Producto ${index + 1}`}
                   value={row.productId}
-                  onChange={(e) =>
-                    updateRow(index, { productId: e.target.value })
-                  }
+                  onChange={(e) => {
+                    const product = productById.get(e.target.value);
+                    const first = product
+                      ? unitOptionsOf(product)[0]
+                      : undefined;
+                    updateRow(index, {
+                      productId: e.target.value,
+                      presentationId: first?.value ?? "",
+                    });
+                  }}
                 >
                   <option value="">Elegí un producto</option>
                   {activeProducts.map((product) => (
@@ -266,9 +312,36 @@ export default function CombosPage() {
                     </option>
                   ))}
                 </select>
+                {(() => {
+                  const product = productById.get(row.productId);
+                  const options = product ? unitOptionsOf(product) : [];
+                  // Show the picker whenever there is a presentation to choose, even alone.
+                  if (options.length < 2 && !options.some((o) => o.value))
+                    return null;
+                  return (
+                    <select
+                      className={inputClass}
+                      aria-label={`Presentación del producto ${index + 1}`}
+                      value={row.presentationId ?? ""}
+                      onChange={(e) =>
+                        updateRow(index, { presentationId: e.target.value })
+                      }
+                    >
+                      {options.map((option) => (
+                        <option
+                          key={option.value || "base"}
+                          value={option.value}
+                        >
+                          {option.label} ·{" "}
+                          {formatCurrency(option.price, currency)}
+                        </option>
+                      ))}
+                    </select>
+                  );
+                })()}
                 <p className="text-xs text-default-500">
-                  {productPrices.has(row.productId)
-                    ? `Precio ${formatCurrency(productPrices.get(row.productId) ?? 0, currency)} × ${row.quantity} = ${formatCurrency((productPrices.get(row.productId) ?? 0) * row.quantity, currency)}`
+                  {priceOf(row.productId, row.presentationId) !== undefined
+                    ? `Precio ${formatCurrency(priceOf(row.productId, row.presentationId) ?? 0, currency)} × ${row.quantity} = ${formatCurrency((priceOf(row.productId, row.presentationId) ?? 0) * row.quantity, currency)}`
                     : "Elegí un producto para ver su precio"}
                 </p>
                 <div className="flex items-center gap-2">

@@ -22,11 +22,13 @@ export interface ComboPricing {
 
 export function comboPricing(
   rows: ComboFormRow[],
-  priceOf: (productId: string) => number | undefined,
+  // Price of the unit a row sells: the presentation's when one is chosen, else the product's.
+  priceOf: (productId: string, presentationId?: string) => number | undefined,
   comboPrice: number,
 ): ComboPricing {
   const separateTotal = rows.reduce(
-    (sum, row) => sum + (priceOf(row.productId) ?? 0) * row.quantity,
+    (sum, row) =>
+      sum + (priceOf(row.productId, row.presentationId) ?? 0) * row.quantity,
     0,
   );
   const savings = separateTotal - comboPrice;
