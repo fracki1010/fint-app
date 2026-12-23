@@ -32,6 +32,8 @@ import { useProducts } from "@features/products/hooks/useProducts";
 import { useLocations } from "@features/locations/hooks/useLocations";
 import { resolveProductPrice } from "@features/products/utils/priceResolver";
 import { SalesReturnDrawer } from "@features/sales/components/SalesReturnDrawer";
+import { OrderLinesEditDrawer } from "@features/sales/components/OrderLinesEditDrawer";
+import { canEditLines, toLineEditPayload, type EditableLine } from "@features/sales/utils/orderLineEdit";
 import { comboDetailText } from "@features/sales/utils/comboDetail";
 import {
   useCreateSalesReturn,
@@ -64,7 +66,8 @@ export function OrderDetailPanel({
   hidePayment = false,
 }: OrderDetailPanelProps) {
   const { showToast } = useAppToast();
-  const { updateOrder, isUpdating } = useOrders({ enabled: false });
+  const { updateOrder, isUpdating, editOrderLines, isEditingLines } = useOrders({ enabled: false });
+  const [linesDrawerOpen, setLinesDrawerOpen] = useState(false);
   // Admin only: show the list price next to the price the sucursal typed (informative, not a balance).
   const { products } = useProducts({ enabled: !hideMoney });
   const { data: locations = [] } = useLocations();
@@ -146,6 +149,19 @@ export function OrderDetailPanel({
     }
     setShowAllMovements(false);
   }, [selectedOrder, orderId]);
+
+  const saveLines = async (rows: EditableLine[]) => {
+    try {
+      await editOrderLines({ id: orderId, items: toLineEditPayload(rows).items });
+      showToast({ variant: "success", message: "Productos de la venta actualizados." });
+      setLinesDrawerOpen(false);
+    } catch (error) {
+      showToast({
+        variant: "error",
+        message: getErrorMessage(error, "No se pudo editar los productos."),
+      });
+    }
+  };
 
   const saveOrder = async (patch: Record<string, unknown>) => {
     try {
@@ -641,6 +657,21 @@ export function OrderDetailPanel({
                     </button>
                   )}
 
+                  {canChangeDelivery &&
+                    !hideMoney &&
+                    !cancelled &&
+                    delivery !== "Entregada" &&
+                    (selectedOrder.returnedAmount ?? 0) === 0 &&
+                    canEditLines(selectedOrder.items) && (
+                      <button
+                        className="text-xs font-semibold text-primary"
+                        type="button"
+                        onClick={() => setLinesDrawerOpen(true)}
+                      >
+                        Editar productos
+                      </button>
+                    )}
+
                   {!hideMoney && !cancelled && delivery === "Entregada" && (
                     <div className="flex flex-wrap items-center gap-3">
                       <button
@@ -660,6 +691,22 @@ export function OrderDetailPanel({
                         </span>
                       )}
                     </div>
+                  )}
+
+                  {linesDrawerOpen && (
+                    <OrderLinesEditDrawer
+                      items={selectedOrder.items}
+                      products={products}
+                      priceList={
+                        typeof selectedOrder.client === "object"
+                          ? (selectedOrder.client?.priceList ?? "retail")
+                          : "retail"
+                      }
+                      currency={currency}
+                      busy={isEditingLines}
+                      onSave={saveLines}
+                      onClose={() => setLinesDrawerOpen(false)}
+                    />
                   )}
 
                   <SalesReturnDrawer

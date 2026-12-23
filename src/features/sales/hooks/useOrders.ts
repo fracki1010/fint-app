@@ -172,6 +172,31 @@ export function useOrders(options?: { enabled?: boolean }) {
     },
   });
 
+  // Edits the lines of a sale that is not delivered (KAN-32). The server returns the updated sale.
+  const editOrderLinesMutation = useMutation({
+    mutationFn: async ({
+      id,
+      items,
+    }: {
+      id: string;
+      items: { productId: string; product: string; quantity: number; price: number }[];
+    }) => {
+      const response = await api.put<Order>(`/orders/${id}/lines`, { items });
+
+      return response.data;
+    },
+    onSuccess: (updatedOrder) => {
+      queryClient.setQueryData(["orders"], (old: Order[] = []) =>
+        old.map((order) =>
+          order._id === updatedOrder._id ? updatedOrder : order,
+        ),
+      );
+      queryClient.invalidateQueries({ queryKey: ["order", updatedOrder._id] });
+      queryClient.invalidateQueries({ queryKey: ["orders-infinite"] });
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+    },
+  });
+
   const bulkCreateOrdersMutation = useMutation({
     mutationFn: async (ordersData: Partial<Order>[]) => {
       const response = await api.post<{
@@ -196,6 +221,8 @@ export function useOrders(options?: { enabled?: boolean }) {
     error: getErrorMessage(error, "No pudimos cargar las ventas."),
     createOrder: createOrderMutation.mutateAsync,
     updateOrder: updateOrderMutation.mutateAsync,
+    editOrderLines: editOrderLinesMutation.mutateAsync,
+    isEditingLines: editOrderLinesMutation.isPending,
     bulkCreateOrders: bulkCreateOrdersMutation.mutateAsync,
     isCreating: createOrderMutation.isPending,
     isUpdating: updateOrderMutation.isPending,
