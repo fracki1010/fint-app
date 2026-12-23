@@ -1,19 +1,18 @@
 import type { LocationKind } from "@features/locations/types";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRightLeft,
   CheckCircle2,
-  Loader2,
   MapPin,
   Package,
   Plus,
-  X,
 } from "lucide-react";
 import { usePermissions } from "@features/auth/hooks/usePermissions";
 import { usePlanFeatures } from "@shared/hooks/usePlanFeatures";
+import { ActionDrawer } from "@shared/components/ActionDrawer";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { useProducts } from "@features/products/hooks/useProducts";
 import {
@@ -54,68 +53,6 @@ const errorMessage = (error: unknown, fallback: string) => {
 
   return data?.error?.message ?? data?.message ?? fallback;
 };
-
-// Full-height drawer: a side panel on desktop, a full-screen sheet on phones.
-function ActionDrawer({
-  title,
-  busy,
-  busyText,
-  onClose,
-  children,
-}: {
-  title: string;
-  busy: boolean;
-  busyText: string;
-  onClose: () => void;
-  children: React.ReactNode;
-}) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-
-    window.addEventListener("keydown", onKey);
-
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  return (
-    <div
-      aria-label={title}
-      aria-modal="true"
-      className="fixed inset-0 z-50 flex justify-end"
-      role="dialog"
-    >
-      <button
-        aria-label="Cerrar"
-        className="absolute inset-0 bg-black/40"
-        type="button"
-        onClick={onClose}
-      />
-      <div className="relative flex h-full w-full flex-col bg-content1 shadow-2xl lg:max-w-md">
-        <div className="flex items-center justify-between border-b border-divider px-5 py-4">
-          <h2 className="text-base font-bold text-foreground">{title}</h2>
-          <button
-            className="flex h-8 w-8 items-center justify-center rounded-xl text-default-400 transition hover:bg-content2 hover:text-foreground"
-            type="button"
-            onClick={onClose}
-          >
-            <X size={18} />
-          </button>
-        </div>
-        <div className="flex-1 overflow-y-auto p-5">{children}</div>
-
-        {busy && (
-          <div
-            className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-content1/80"
-            role="status"
-          >
-            <Loader2 className="animate-spin text-primary" size={32} />
-            <p className="text-sm font-semibold text-foreground">{busyText}</p>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
 
 // Confirmation shown once an action has been saved.
 function ResultModal({

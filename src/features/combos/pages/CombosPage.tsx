@@ -1,13 +1,7 @@
 import { useMemo, useState } from "react";
 import { Button } from "@heroui/button";
-import {
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-} from "@heroui/modal";
 import { Boxes, Pencil, Plus, Trash2 } from "lucide-react";
+import { ActionDrawer } from "@shared/components/ActionDrawer";
 import { ConfirmModal } from "@shared/components/ConfirmModal";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { useProducts } from "@features/products/hooks/useProducts";
@@ -54,6 +48,8 @@ export default function CombosPage() {
   const [rows, setRows] = useState<ComboFormRow[]>(blankRows);
   const [formError, setFormError] = useState<string | null>(null);
   const [toDeactivate, setToDeactivate] = useState<Combo | null>(null);
+
+  const closeForm = () => setFormOpen(false);
 
   const openCreate = () => {
     setEditing(null);
@@ -200,16 +196,20 @@ export default function CombosPage() {
         ))}
       </div>
 
-      <Modal
-        isOpen={formOpen}
-        placement="center"
-        onClose={() => setFormOpen(false)}
-      >
-        <ModalContent>
-          <ModalHeader className="text-base font-bold">
-            {editing ? "Editar combo" : "Nuevo combo"}
-          </ModalHeader>
-          <ModalBody className="space-y-3">
+      {formOpen && (
+        <ActionDrawer
+          busy={create.isPending || update.isPending}
+          busyText={editing ? "Guardando combo..." : "Creando combo..."}
+          title={editing ? "Editar combo" : "Nuevo combo"}
+          onClose={closeForm}
+        >
+          <form
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void save();
+            }}
+          >
             <label className="space-y-1 text-xs font-semibold text-default-500">
               Nombre
               <input
@@ -290,21 +290,22 @@ export default function CombosPage() {
             </Button>
 
             {formError && <p className="text-sm text-danger">{formError}</p>}
-          </ModalBody>
-          <ModalFooter>
-            <Button variant="flat" onPress={() => setFormOpen(false)}>
-              Cancelar
-            </Button>
-            <Button
-              color="primary"
-              isLoading={create.isPending || update.isPending}
-              onPress={save}
-            >
-              Guardar
-            </Button>
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
+            <div className="flex gap-2 pt-2">
+              <Button className="flex-1" variant="flat" onPress={closeForm}>
+                Cancelar
+              </Button>
+              <Button
+                className="flex-1"
+                color="primary"
+                isLoading={create.isPending || update.isPending}
+                type="submit"
+              >
+                Guardar
+              </Button>
+            </div>
+          </form>
+        </ActionDrawer>
+      )}
 
       <ConfirmModal
         open={toDeactivate !== null}
