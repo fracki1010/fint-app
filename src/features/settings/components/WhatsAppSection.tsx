@@ -152,7 +152,7 @@ export default function WhatsAppSection({
             </div>
             <span className="text-xs text-default-500">
               {whatsappStatus?.lastEventAt
-                ? new Date(whatsappStatus.lastEventAt).toLocaleTimeString()
+                ? new Date(whatsappStatus.lastEventAt).toLocaleTimeString("es-AR")
                 : "--:--"}
             </span>
           </div>
