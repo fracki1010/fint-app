@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comboAsProduct, filterCombos } from "@features/combos/utils/comboCart";
+import { comboAsProduct, comboContentsText, filterCombos } from "@features/combos/utils/comboCart";
 import { validateCartStock } from "@features/products/utils/stock";
 import { buildQuickSalePayload } from "@features/sales/hooks/useQuickSale";
 import type { Combo, Product, QuickSaleItem } from "@shared/types";
@@ -69,5 +69,23 @@ describe("buildQuickSalePayload with a combo line", () => {
     expect(payload.items).toEqual([
       { product: "Pack Mañana", comboId: "c-1", quantity: 2, price: 7000 },
     ]);
+  });
+});
+
+describe("comboContentsText", () => {
+  it("lists component names from the catalog with quantities scaled by units", () => {
+    const names = new Map([["p-1", "Proteína"], ["p-2", "Creatina"]]);
+    const c = combo({
+      components: [
+        { productId: "p-1", quantity: 2 },
+        { productId: "p-2", quantity: 1 },
+      ],
+    });
+    expect(comboContentsText(c, names, 3)).toBe("Incluye: Proteína x6, Creatina x3");
+  });
+
+  it("falls back to a generic name when the catalog does not have the product", () => {
+    const c = combo({ components: [{ productId: "missing", quantity: 1 }] });
+    expect(comboContentsText(c, new Map())).toBe("Incluye: Producto x1");
   });
 });

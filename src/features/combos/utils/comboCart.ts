@@ -20,3 +20,16 @@ export function filterCombos(combos: Combo[], query: string): Combo[] {
     (combo) => combo.isActive && combo.name.toLowerCase().includes(needle),
   );
 }
+
+// "Incluye: Proteína x2, Creatina x1" for a cart line. Names come from the catalog: a combo keeps only product ids.
+export function comboContentsText(
+  combo: Combo,
+  productNames: Map<string, string>,
+  units = 1,
+): string {
+  const parts = combo.components.map(
+    (component) =>
+      `${component.name ?? productNames.get(component.productId) ?? "Producto"} x${component.quantity * units}`,
+  );
+  return `Incluye: ${parts.join(", ")}`;
+}

@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { OrderDetailPanel } from "./OrderDetailPanel";
 
 const role = { current: "admin" as "admin" | "ventas" | "sucursal" };
+const detail = vi.hoisted(() => ({ movements: [] as any[] }));
 
 const branchOrder = {
   _id: "o-1",
@@ -32,7 +33,7 @@ vi.mock("@features/sales/hooks/useOrders", () => ({
   }),
   useOrderDetail: () => ({
     order: branchOrder,
-    movements: [],
+    movements: detail.movements,
     loading: false,
     error: null,
     refetch: vi.fn(),
@@ -75,6 +76,7 @@ const renderPanel = (props: { hidePayment?: boolean } = {}) =>
 describe("OrderDetailPanel sucursal sales", () => {
   beforeEach(() => {
     role.current = "admin";
+    detail.movements = [];
   });
 
   it("offers payment to admin on a sucursal sale", () => {
@@ -92,5 +94,27 @@ describe("OrderDetailPanel sucursal sales", () => {
     role.current = "sucursal";
     renderPanel({ hidePayment: true });
     expect(screen.queryByRole("button", { name: /registrar cobro/i })).toBeNull();
+  });
+
+  it("opens the details drawer for a stock movement", () => {
+    detail.movements = [
+      {
+        _id: "m1",
+        type: "SALIDA",
+        quantity: 1,
+        stockBefore: 5,
+        stockAfter: 4,
+        reason: "Entrega #o-1",
+        source: "Dashboard",
+        createdAt: "2026-12-24T12:51:00Z",
+        product: { _id: "p1", name: "CHIPA PROTEICO TEST", sku: "CHI-1" },
+      },
+    ];
+    renderPanel();
+    fireEvent.click(screen.getByRole("button", { name: /CHIPA PROTEICO TEST/ }));
+    const dialog = screen.getByRole("dialog", { name: "Movimiento de stock" });
+    expect(within(dialog).getByText("Stock antes")).toBeTruthy();
+    expect(within(dialog).getByText("5")).toBeTruthy();
+    expect(within(dialog).getByText("CHI-1")).toBeTruthy();
   });
 });

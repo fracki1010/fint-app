@@ -30,6 +30,7 @@ export interface OrderMovement {
   stockBefore: number;
   stockAfter: number;
   reason?: string;
+  presentationName?: string;
   source: "WhatsApp" | "Dashboard" | "Sistema";
   createdAt: string;
   product?: {

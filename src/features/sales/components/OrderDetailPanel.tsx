@@ -9,7 +9,8 @@ import {
   Check,
   ReceiptText,
 } from "lucide-react";
-import { useOrderDetail, useOrders } from "@features/sales/hooks/useOrders";
+import { useOrderDetail, useOrders, type OrderMovement } from "@features/sales/hooks/useOrders";
+import { ActionDrawer } from "@shared/components/ActionDrawer";
 import { useSettings } from "@features/settings/hooks/useSettings";
 import { useAuth } from "@features/auth/hooks/useAuth";
 import { useAppToast } from "@features/notifications/components/AppToast";
@@ -70,6 +71,7 @@ export function OrderDetailPanel({
   const { showToast } = useAppToast();
   const { updateOrder, isUpdating, editOrderLines, isEditingLines } = useOrders({ enabled: false });
   const [linesDrawerOpen, setLinesDrawerOpen] = useState(false);
+  const [selectedMovement, setSelectedMovement] = useState<OrderMovement | null>(null);
   // Admin only: show the list price next to the price the sucursal typed (informative, not a balance).
   const { products } = useProducts({ enabled: !hideMoney });
   const { data: locations = [] } = useLocations();
@@ -898,9 +900,11 @@ export function OrderDetailPanel({
               <div className="space-y-1.5">
                 {movements.length > 0 ? (
                   visibleMovements.map((m) => (
-                    <div
+                    <button
                       key={m._id}
-                      className="flex items-center justify-between rounded-xl bg-background/50 px-3 py-2.5"
+                      type="button"
+                      onClick={() => setSelectedMovement(m)}
+                      className="flex w-full items-center justify-between rounded-xl bg-background/50 px-3 py-2.5 text-left transition hover:bg-content2/60"
                     >
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-foreground">
@@ -918,7 +922,7 @@ export function OrderDetailPanel({
                           {formatDate(m.createdAt)}
                         </p>
                       </div>
-                    </div>
+                    </button>
                   ))
                 ) : (
                   <p className="text-sm text-default-500">
@@ -926,6 +930,34 @@ export function OrderDetailPanel({
                   </p>
                 )}
               </div>
+              {selectedMovement && (
+                <ActionDrawer
+                  title="Movimiento de stock"
+                  busy={false}
+                  busyText=""
+                  onClose={() => setSelectedMovement(null)}
+                >
+                  <dl className="space-y-3 text-sm">
+                    {[
+                      ["Producto", selectedMovement.product?.name || "—"],
+                      ["SKU", selectedMovement.product?.sku || "—"],
+                      ["Presentación", selectedMovement.presentationName || "Unidad"],
+                      ["Tipo", selectedMovement.type],
+                      ["Cantidad", String(selectedMovement.quantity)],
+                      ["Stock antes", String(selectedMovement.stockBefore)],
+                      ["Stock después", String(selectedMovement.stockAfter)],
+                      ["Motivo", selectedMovement.reason || "—"],
+                      ["Origen", selectedMovement.source],
+                      ["Fecha", formatDate(selectedMovement.createdAt)],
+                    ].map(([label, value]) => (
+                      <div key={label} className="flex justify-between gap-4">
+                        <dt className="text-default-500">{label}</dt>
+                        <dd className="text-right font-semibold text-foreground">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </ActionDrawer>
+              )}
               {movements.length > MOVEMENTS_PREVIEW_LIMIT && (
                 <button
                   className="mt-3 w-full rounded-xl border border-divider/10 py-2 text-xs font-semibold text-default-500 hover:bg-content2/40 transition"

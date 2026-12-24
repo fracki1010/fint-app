@@ -40,7 +40,7 @@ import {
   PaymentMethod,
 } from "@shared/types";
 import { useCombos } from "@features/combos/hooks/useCombos";
-import { filterCombos, comboAsProduct } from "@features/combos/utils/comboCart";
+import { filterCombos, comboAsProduct, comboContentsText } from "@features/combos/utils/comboCart";
 import { ComboResultRow } from "@features/combos/components/ComboResultRow";
 import { usePlanFeatures } from "@shared/hooks/usePlanFeatures";
 import { useAppToast } from "@features/notifications/components/AppToast";
@@ -85,6 +85,10 @@ export default function NewOperationPage() {
   const navigate = useNavigate();
   const { clients } = useClients();
   const { products } = useProducts();
+  const productNames = useMemo(
+    () => new Map(products.map((p) => [p._id, p.name])),
+    [products],
+  );
   const { createOrder, isCreating } = useOrders();
   const { settings } = useSettings();
   const { showToast } = useAppToast();
@@ -821,6 +825,11 @@ export default function NewOperationPage() {
                               ? "Combo"
                               : `${available} ${available === 1 ? "disponible" : "disponibles"}`}
                           </p>
+                          {item.combo && (
+                            <p className="line-clamp-2 text-xs text-default-500">
+                              {comboContentsText(item.combo, productNames, item.quantity)}
+                            </p>
+                          )}
                         </div>
 
                         <div className="flex items-center gap-1 rounded-xl border border-divider/60 bg-content2/60 p-1">
