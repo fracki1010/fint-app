@@ -14,6 +14,7 @@ import { useSettings } from "@features/settings/hooks/useSettings";
 import { useAuth } from "@features/auth/hooks/useAuth";
 import { useAppToast } from "@features/notifications/components/AppToast";
 import { formatCurrency } from "@shared/utils/currency";
+import axios from "axios";
 import { getErrorMessage } from "@shared/utils/errors";
 import { downloadOrderInvoicePdf } from "@features/sales/utils/invoice";
 import { getClientName, getClientPhone } from "@shared/utils/entity";
@@ -170,9 +171,16 @@ export function OrderDetailPanel({
       showToast({ variant: "success", message: "Venta actualizada." });
       setChangingMethod(false);
     } catch (error) {
+      const code = axios.isAxiosError(error)
+        ? (error.response?.data as { error?: { code?: string } } | undefined)?.error?.code
+        : undefined;
+      const reason = getErrorMessage(error, "No se pudo actualizar.");
       showToast({
         variant: "error",
-        message: getErrorMessage(error, "No se pudo actualizar."),
+        message:
+          code === "INSUFFICIENT_STOCK" && patch.deliveryStatus === "Entregada"
+            ? `No se pudo entregar la venta: ${reason}. Revisá el stock y volvé a intentar.`
+            : reason,
       });
     }
   };
@@ -220,6 +228,7 @@ export function OrderDetailPanel({
   // Sales made at a sucursal are shown with their list price for reference.
   // The API only lets admin and ventas update an order (see orderRoutes PUT /:id).
   const { user } = useAuth();
+  // admin and ventas can collect and deliver every sale, including sucursal ones (sucursal users keep hidePayment).
   const canChangeDelivery = user?.role === "admin" || user?.role === "ventas";
   const isBranchSale =
     !!selectedOrder &&
@@ -571,7 +580,7 @@ export function OrderDetailPanel({
                   )}
 
                   {!hidePayment &&
-                    !isBranchSale &&
+                    (!isBranchSale || canChangeDelivery) &&
                     !cancelled &&
                     sales !== "Pendiente" &&
                     !paid && (
