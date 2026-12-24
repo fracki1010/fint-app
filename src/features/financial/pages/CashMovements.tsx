@@ -64,7 +64,7 @@ export default function CashMovementsPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 max-lg:px-4 max-lg:pt-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <Wallet className="shrink-0 text-primary" size={20} />

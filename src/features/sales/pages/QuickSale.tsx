@@ -388,7 +388,7 @@ export default function QuickSalePage() {
   const isGenericClient = selectedClient?._id === genericClient?._id;
 
   return (
-    <div className="relative flex min-h-dvh flex-col bg-background lg:grid lg:h-dvh lg:grid-cols-[minmax(0,1fr)_420px] lg:overflow-hidden">
+    <div className="relative flex min-h-dvh flex-col bg-background max-lg:pb-24 lg:grid lg:h-dvh lg:grid-cols-[minmax(0,1fr)_420px] lg:overflow-hidden">
       <CashClosedBanner canOpen={!isSucursal} className="lg:col-span-2" />
       {isCreating && (
         <div className="fixed inset-0 z-[300] flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm">
