@@ -423,55 +423,37 @@ export default function CashClosingPage() {
               <p>No hay cierres registrados</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b">
-                    <th className="text-left py-3 px-4 font-medium text-default-700">
-                      Número
-                    </th>
-                    <th className="text-left py-3 px-4 font-medium text-default-700">
-                      Estado
-                    </th>
-                    <th className="text-left py-3 px-4 font-medium text-default-700">
-                      Apertura
-                    </th>
-                    <th className="text-left py-3 px-4 font-medium text-default-700">
-                      Cierre
-                    </th>
-                    <th className="text-right py-3 px-4 font-medium text-default-700">
-                      Ventas
-                    </th>
-                    <th className="text-right py-3 px-4 font-medium text-default-700">
-                      Diferencia
-                    </th>
-                    <th className="text-center py-3 px-4 font-medium text-default-700">
-                      Acciones
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {closings.map((closing) => (
-                    <tr
-                      key={closing._id}
-                      className="border-b last:border-0 hover:bg-default-100"
-                    >
-                      <td className="py-3 px-4 font-medium">
+            <>
+              <ul
+                className="space-y-3 lg:hidden"
+                aria-label="Historial de cierres"
+              >
+                {closings.map((closing) => (
+                  <li
+                    key={closing._id}
+                    className="rounded-xl border border-divider/60 bg-content1 p-4"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="font-medium">
                         {closing.closingNumber}
-                      </td>
-                      <td className="py-3 px-4">
-                        {getStatusChip(closing.status)}
-                      </td>
-                      <td className="py-3 px-4 text-default-600">
+                      </span>
+                      {getStatusChip(closing.status)}
+                    </div>
+                    <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                      <dt className="text-default-500">Apertura</dt>
+                      <dd className="text-right text-default-600">
                         {formatDate(closing.openedAt)}
-                      </td>
-                      <td className="py-3 px-4 text-default-600">
+                      </dd>
+                      <dt className="text-default-500">Cierre</dt>
+                      <dd className="text-right text-default-600">
                         {closing.closedAt ? formatDate(closing.closedAt) : "-"}
-                      </td>
-                      <td className="py-3 px-4 text-right">
+                      </dd>
+                      <dt className="text-default-500">Ventas</dt>
+                      <dd className="text-right">
                         {formatCurrency(closing.totalSales)}
-                      </td>
-                      <td className="py-3 px-4">
+                      </dd>
+                      <dt className="text-default-500">Diferencia</dt>
+                      <dd className="text-right">
                         {closing.status === "closed" ? (
                           <div
                             className={`flex items-center justify-end gap-1 ${
@@ -494,26 +476,120 @@ export default function CashClosingPage() {
                         ) : (
                           <span className="text-default-400">-</span>
                         )}
-                      </td>
-                      <td className="py-3 px-4 text-center">
-                        {closing.status === "closed" ||
-                        closing.status === "reopened" ? (
-                          <Button
-                            size="sm"
-                            variant="light"
-                            onClick={() => handleViewReport(closing)}
-                          >
-                            <FileText className="w-4 h-4" />
-                          </Button>
-                        ) : (
-                          <span className="text-default-400">-</span>
-                        )}
-                      </td>
+                      </dd>
+                    </dl>
+                    {(closing.status === "closed" ||
+                      closing.status === "reopened") && (
+                      <div className="mt-3 flex justify-end">
+                        <Button
+                          size="sm"
+                          variant="flat"
+                          startContent={<FileText className="w-4 h-4" />}
+                          onClick={() => handleViewReport(closing)}
+                        >
+                          Ver reporte
+                        </Button>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <div className="hidden overflow-x-auto lg:block">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b">
+                      <th className="text-left py-3 px-4 font-medium text-default-700">
+                        Número
+                      </th>
+                      <th className="text-left py-3 px-4 font-medium text-default-700">
+                        Estado
+                      </th>
+                      <th className="text-left py-3 px-4 font-medium text-default-700">
+                        Apertura
+                      </th>
+                      <th className="text-left py-3 px-4 font-medium text-default-700">
+                        Cierre
+                      </th>
+                      <th className="text-right py-3 px-4 font-medium text-default-700">
+                        Ventas
+                      </th>
+                      <th className="text-right py-3 px-4 font-medium text-default-700">
+                        Diferencia
+                      </th>
+                      <th className="text-center py-3 px-4 font-medium text-default-700">
+                        Acciones
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {closings.map((closing) => (
+                      <tr
+                        key={closing._id}
+                        className="border-b last:border-0 hover:bg-default-100"
+                      >
+                        <td className="py-3 px-4 font-medium">
+                          {closing.closingNumber}
+                        </td>
+                        <td className="py-3 px-4">
+                          {getStatusChip(closing.status)}
+                        </td>
+                        <td className="py-3 px-4 text-default-600">
+                          {formatDate(closing.openedAt)}
+                        </td>
+                        <td className="py-3 px-4 text-default-600">
+                          {closing.closedAt
+                            ? formatDate(closing.closedAt)
+                            : "-"}
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          {formatCurrency(closing.totalSales)}
+                        </td>
+                        <td className="py-3 px-4">
+                          {closing.status === "closed" ? (
+                            <div
+                              className={`flex items-center justify-end gap-1 ${
+                                (closing.discrepancyTotal || 0) > 0
+                                  ? "text-success"
+                                  : (closing.discrepancyTotal || 0) < 0
+                                    ? "text-danger"
+                                    : "text-default-400"
+                              }`}
+                            >
+                              {getDiscrepancyIcon(
+                                closing.discrepancyTotal || 0,
+                              )}
+                              <span>
+                                {closing.discrepancyTotal
+                                  ? formatCurrency(
+                                      Math.abs(closing.discrepancyTotal),
+                                    )
+                                  : "-"}
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-default-400">-</span>
+                          )}
+                        </td>
+                        <td className="py-3 px-4 text-center">
+                          {closing.status === "closed" ||
+                          closing.status === "reopened" ? (
+                            <Button
+                              size="sm"
+                              variant="light"
+                              onClick={() => handleViewReport(closing)}
+                            >
+                              <FileText className="w-4 h-4" />
+                            </Button>
+                          ) : (
+                            <span className="text-default-400">-</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       </div>
