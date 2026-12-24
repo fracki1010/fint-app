@@ -491,7 +491,7 @@ export default function NewOperationPage() {
   return (
     <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col bg-background pb-48 font-sans lg:max-w-none lg:px-6 lg:pb-8">
       <CashClosedBanner canOpen={!isSucursal} />
-      <header className="app-topbar sticky top-0 z-10 px-6 pt-6 pb-5">
+      <header className="app-topbar sticky top-0 max-lg:top-[57px] z-10 px-6 pt-6 pb-5">
         <div className="flex items-center gap-4">
           <Link
             aria-label="Volver"

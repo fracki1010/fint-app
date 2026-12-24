@@ -515,14 +515,15 @@ select.corp-input {
   }
 }
 
-/* Declared after the base .page-header rule, or the base background wins on phones. */
+/* Declared after the base .page-header rule, or the base background wins on phones.
+   --heroui-* holds bare HSL channels, so it must be wrapped in hsl(); color-mix() with it is invalid and transparent. */
 @media (max-width: 1023px) {
   .app-topbar {
-    background: color-mix(in srgb, var(--heroui-content1) 100%, transparent);
+    background: hsl(var(--heroui-content1));
   }
 
   .page-header {
-    background: color-mix(in srgb, var(--heroui-background) 100%, transparent);
+    background: hsl(var(--heroui-background));
   }
 }
 
