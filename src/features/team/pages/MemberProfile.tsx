@@ -377,6 +377,12 @@ export default function MemberProfilePage() {
             {member.fullName}
           </h1>
           <p className="truncate text-xs text-default-500">{member.email}</p>
+          <Link
+            className="mt-1 inline-block text-xs font-bold text-primary"
+            to={`/sales?seller=${member._id}`}
+          >
+            Ver sus ventas
+          </Link>
           <div className="mt-2 flex flex-wrap gap-3 text-xs text-default-500">
             {member.location && (
               <span className="inline-flex items-center gap-1">

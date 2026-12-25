@@ -16,7 +16,12 @@ import {
   Upload,
   ChevronDown,
 } from "lucide-react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { Button } from "@heroui/button";
 import { BulkImportModal } from "@features/sales/components/BulkImportModal";
 import {
@@ -36,6 +41,7 @@ import { getCommercialStatus } from "@features/sales/utils/salesUtils";
 import { getPaymentLabel } from "@features/sales/utils/payment";
 import { useLocations } from "@features/locations/hooks/useLocations";
 import { formatDate } from "@shared/utils/date";
+import { useTeam } from "@features/team/hooks/useTeam";
 
 const SALES_STATUS_OPTIONS: SalesStatus[] = [
   "Pendiente",
@@ -64,6 +70,9 @@ export default function SalesPage() {
   const isHeaderCompact = useMobileHeaderCompact();
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [placeFilter, setPlaceFilter] = useState<string>("");
+  // Seller lives in the URL so a member profile can link straight to their sales.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sellerFilter = searchParams.get("seller") ?? "";
   const { data: locations = [] } = useLocations();
   const {
     orders,
@@ -72,12 +81,18 @@ export default function SalesPage() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useInfiniteOrders(20, { locationId: placeFilter || undefined });
+  } = useInfiniteOrders(20, {
+    locationId: placeFilter || undefined,
+    sellerId: sellerFilter || undefined,
+  });
   const { settings } = useSettings();
   const currency = settings?.currency || "USD";
   // Sucursal sells at prices it types itself and must not see any sales amounts.
   const { user } = useAuth();
   const isSucursal = user?.role === "sucursal";
+  const { members: teamMembers } = useTeam({ enabled: !isSucursal });
+  const setSellerFilter = (sellerId: string) =>
+    setSearchParams(sellerId ? { seller: sellerId } : {}, { replace: true });
 
   const DESKTOP_PAGE_SIZE = 15;
   const [desktopPage, setDesktopPage] = useState(1);
@@ -96,7 +111,8 @@ export default function SalesPage() {
     (paymentMethodFilter ? 1 : 0) +
     (deliveryFilter ? 1 : 0) +
     (sourceFilter ? 1 : 0) +
-    (placeFilter ? 1 : 0);
+    (placeFilter ? 1 : 0) +
+    (sellerFilter ? 1 : 0);
 
   // Date filters
   type DateFilter =
@@ -672,6 +688,27 @@ export default function SalesPage() {
                     onClick={() => setPlaceFilter(l._id)}
                   >
                     {l.name}
+                  </button>
+                ))}
+              </FilterGroup>
+            )}
+            {/* Seller */}
+            {!isSucursal && (
+              <FilterGroup
+                label="Vendedor"
+                value={
+                  teamMembers.find((m) => m._id === sellerFilter)?.fullName ??
+                  null
+                }
+                onClear={() => setSellerFilter("")}
+              >
+                {teamMembers.map((m) => (
+                  <button
+                    key={m._id}
+                    className={`px-3 py-1.5 text-xs font-bold text-left w-full rounded-lg hover:bg-content2 ${sellerFilter === m._id ? "bg-primary/10 text-primary" : "text-default-500"}`}
+                    onClick={() => setSellerFilter(m._id)}
+                  >
+                    {m.fullName}
                   </button>
                 ))}
               </FilterGroup>
