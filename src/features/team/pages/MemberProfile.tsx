@@ -2,7 +2,15 @@ import type { ProductCommission } from "@shared/types";
 
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, MapPin, Pencil, Percent, Wallet, X } from "lucide-react";
+import {
+  ArrowLeft,
+  MapPin,
+  Pencil,
+  Percent,
+  Receipt,
+  Wallet,
+  X,
+} from "lucide-react";
 import {
   useCommissionPayments,
   useMemberCommissions,
@@ -378,10 +386,10 @@ export default function MemberProfilePage() {
           </h1>
           <p className="truncate text-xs text-default-500">{member.email}</p>
           <Link
-            className="mt-1 inline-block text-xs font-bold text-primary"
+            className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-sm transition hover:opacity-90"
             to={`/sales?seller=${member._id}`}
           >
-            Ver sus ventas
+            <Receipt size={14} /> Ver ventas de {member.fullName.split(" ")[0]}
           </Link>
           <div className="mt-2 flex flex-wrap gap-3 text-xs text-default-500">
             {member.location && (
